@@ -10,6 +10,7 @@ import { publicPreviewSchema, type PublicImportPreview } from "@/lib/import-engi
 import { smartFillCover, smartFillSections } from "@/components/guest/smart-fill";
 import type { PublicSection } from "@/lib/data/public-guide.functions";
 import type { GuideViewData } from "@/components/guest/guide-model";
+import { photoRoleLabels, photoSectionKeys } from "@/lib/import-engine/photo-roles";
 
 export const Route = createFileRoute("/phone-preview")({
   validateSearch: (search: Record<string, unknown>): { lang: Locale } => ({
@@ -70,6 +71,7 @@ function PhoneGuide({
 }) {
   const { locale, t } = useI18n();
   const [serviceId, setServiceId] = useState<string | null>(null);
+  const [failedPhotos, setFailedPhotos] = useState<string[]>([]);
   const fr = locale === "fr";
   const text = preview?.text;
   const items = (...values: (string | undefined)[]) =>
@@ -299,6 +301,52 @@ function PhoneGuide({
         ),
       }
     : demoGuide(createVillaMare(locale));
+  const importedPhotos = (preview?.sourcePhotos ?? []).filter(
+    (photo) => !failedPhotos.includes(photo.url),
+  );
+  if (preview && importedPhotos.length && !photos.length) {
+    for (const [index, photo] of importedPhotos.entries()) {
+      const key = photoSectionKeys(photo.role).find(
+        (key) => key === "welcome" || guide.sections.some((section) => section.key === key),
+      )!;
+      let section = guide.sections.find((section) => section.key === key);
+      if (!section) {
+        section = { id: "welcome", key: "welcome", title: t("section.welcome"), content: {} };
+        guide.sections.unshift(section);
+      }
+      if (!section.media?.some((item) => item.id.startsWith("source-photo-"))) section.media = [];
+      section.media!.push({
+        id: `source-photo-${index}`,
+        type: "image",
+        mimeType: "image/*",
+        path: photo.url,
+        url: photo.url,
+        sortOrder: index,
+        caption: fr ? "Photo de l’annonce" : "Listing photo",
+        altText: photoRoleLabels[photo.role][fr ? 0 : 1],
+      });
+    }
+    const cover = importedPhotos.find((photo) => photo.role === "cover") ?? importedPhotos[0]!;
+    const welcome = guide.sections.find((section) => section.key === "welcome")!;
+    if (!welcome.media?.length)
+      welcome.media = [
+        {
+          id: "source-photo-cover",
+          type: "image",
+          mimeType: "image/*",
+          path: cover.url,
+          url: cover.url,
+          sortOrder: 0,
+        },
+      ];
+    guide.coverUrl = cover.url;
+    guide.subtitle =
+      preview.sourcePhotoUse === "test-evaluation"
+        ? fr
+          ? "TEST · Photos de l’annonce · Droits à vérifier"
+          : "TEST · Listing photos · Reuse rights to verify"
+        : (preview.locality ?? (fr ? "Informations à vérifier" : "Details to review"));
+  }
   if (preview && photos.length) {
     const welcome = guide.sections.find((section) => section.key === "welcome") ?? {
       id: "welcome",
@@ -370,7 +418,17 @@ function PhoneGuide({
     }),
   }));
   return (
-    <div className="nona-phone-document">
+    <div
+      className="nona-phone-document"
+      onError={(event) => {
+        const target = event.target;
+        if (
+          target instanceof HTMLImageElement &&
+          importedPhotos.some((photo) => photo.url === target.src)
+        )
+          setFailedPhotos((previous) => [...new Set([...previous, target.src])]);
+      }}
+    >
       <div hidden={!!serviceId}>
         <GuideView
           key={preview ? JSON.stringify(preview) : "villa"}

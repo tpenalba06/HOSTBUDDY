@@ -72,7 +72,12 @@ export function VillaMarePhone() {
       if (mode === "text") {
         result = previewPastedDocument(value);
       } else {
-        const response = await importPublicPreview({ data: { url: value } });
+        const response = await importPublicPreview({
+          data: {
+            url: value,
+            photoRightsConfirmed: new FormData(event.currentTarget).get("photoRights") === "on",
+          },
+        });
         if (response.status !== "ok") {
           if (response.status !== "limited" && response.status !== "authorization_required") {
             focusTextAfterFallback.current = true;
@@ -202,6 +207,14 @@ export function VillaMarePhone() {
             />
           )}
         </label>
+        {mode === "url" && (
+          <label className="flex items-start gap-2 text-xs">
+            <input type="checkbox" name="photoRights" className="mt-0.5" />
+            {fr
+              ? "Je dispose des droits pour afficher les photos de cette annonce."
+              : "I have permission to display this listing’s photos."}
+          </label>
+        )}
         <button className="btn btn-primary min-h-12 w-full" disabled={pending || !scale}>
           {pending
             ? fr

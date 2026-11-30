@@ -30,6 +30,7 @@ export interface ExtractionResult {
   publicAmenities?: string[];
   publicPlaceNames?: string[];
   photoRightsConfirmed?: boolean;
+  photoEvaluation?: boolean;
   analysis?: {
     engine: "document" | "document+local-ai";
     inputCharacters: number;

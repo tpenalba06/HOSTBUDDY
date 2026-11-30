@@ -25,6 +25,20 @@ Booking conserve l’arrêt sur une réponse de protection. Firecrawl est indép
 
 ## Export HTML du gestionnaire
 
+## Photographies de l’annonce
+
+| Perspective       | Décision                                                                                                                                                                               |
+| ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Architecte        | Le téléphone reçoit les candidats du même extracteur que le gestionnaire. Le classement des rubriques réutilise une fonction partagée.                                                 |
+| Simplificateur    | La couverture et les légendes existantes déterminent la présentation. Une image sans légende rejoint la galerie du logement.                                                           |
+| Développeur       | Le téléphone retombe sur Smart Fill si le chargement échoue. L’import privé utilise une identité stable et peut être rejoué sur un brouillon existant.                                 |
+| Contradicteur     | Les métadonnées ne prouvent aucun droit. La copie en Storage exige la confirmation du gestionnaire. La galerie publique de TEST est transitoire et porte la mention droits à vérifier. |
+| Directeur produit | En TEST isolé, le collage du lien suffit pour voir les véritables références photo sans les enregistrer en base. Hors TEST, une confirmation des droits précède leur affichage.        |
+
+La source doit rester publiquement accessible. Les photos sans légende ne sont pas attribuées à une chambre ou à une cuisine par supposition. Le téléphone de démonstration conserve ses prestations fictives, et son retour à Villa Mare retire les photographies importées.
+
+Firecrawl reste indépendant. Son mode automatique peut réessayer avec un proxy renforcé après un échec. Cette option ne fait pas partie de la recette NONA. Une page Booking qui renvoie un défi anti-robot reste refusée. Les connexions officielles demandent les accès décrits dans la documentation Booking citée ci-dessus.
+
 | Perspective       | Décision                                                                                                                                                                                                                                             |
 | ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Architecte        | La homepage et l’espace gestionnaire partagent la décision d’accès. L’export alimente le même analyseur HTML.                                                                                                                                        |

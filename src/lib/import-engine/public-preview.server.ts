@@ -10,7 +10,7 @@ let windowEnds = 0;
 let total = 0;
 let running = 0;
 
-export async function runPublicPreview(input: string) {
+export async function runPublicPreview(input: string, photoRightsConfirmed = false) {
   setResponseHeader("Cache-Control", "no-store");
   const request = getRequest();
   const origin = request.headers.get("origin");
@@ -45,8 +45,19 @@ export async function runPublicPreview(input: string) {
   running++;
   try {
     const outcome = await runUrlImport({ url, source, localAi: false });
+    const photoEvaluation =
+      process.env["VERCEL_ENV"] === "preview" &&
+      process.env["VITE_SUPABASE_PROJECT_ID"] === "mhhtnqfdkyudwyqlmnce" &&
+      (!process.env["VERCEL_PROJECT_ID"] ||
+        process.env["VERCEL_PROJECT_ID"] === "prj_JNddG5i5NkQyvQI83Blh7X02GVzV");
     return outcome.ok
-      ? ({ status: "ok", preview: publicImportPreview(outcome.result, true) } as const)
+      ? ({
+          status: "ok",
+          preview: publicImportPreview(
+            { ...outcome.result, photoRightsConfirmed, photoEvaluation },
+            true,
+          ),
+        } as const)
       : ({ status: outcome.reason } as const);
   } finally {
     running--;

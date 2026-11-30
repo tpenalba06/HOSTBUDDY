@@ -3,6 +3,34 @@ import { extractDocument } from "./document-extractor";
 import { publicImportPreview, publicPreviewSchema, previewPastedDocument } from "./public-preview";
 
 describe("public import preview", () => {
+  it("reveals source photographs only after explicit reuse confirmation", () => {
+    const result = {
+      propertyName: null,
+      fields: [],
+      photoCandidates: [
+        { url: "https://media.example.org/listing/main.jpg", role: "cover" as const, label: "" },
+      ],
+    };
+    expect(publicImportPreview(result, true).sourcePhotos).toBeUndefined();
+    expect(publicImportPreview({ ...result, photoEvaluation: true }, true).sourcePhotoUse).toBe(
+      "test-evaluation",
+    );
+    expect(
+      publicImportPreview({ ...result, photoRightsConfirmed: true }, true).sourcePhotos,
+    ).toEqual([{ url: result.photoCandidates[0]!.url, role: "cover" }]);
+    expect(
+      publicImportPreview({ ...result, photoRightsConfirmed: true }, true).sourcePhotoUse,
+    ).toBe("authorized");
+    expect(
+      publicImportPreview({ ...result, photoRightsConfirmed: true }, false).sourcePhotos,
+    ).toBeUndefined();
+    expect(
+      publicPreviewSchema.safeParse({
+        sourcePhotos: [{ url: "https://user:password@example.org/photo.jpg", role: "cover" }],
+      }).success,
+    ).toBe(false);
+  });
+
   it.each([
     "Code d'accès",
     "Access code",

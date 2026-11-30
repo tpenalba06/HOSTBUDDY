@@ -619,7 +619,10 @@ export async function createPropertyFromExtraction(
       .limit(1)
       .maybeSingle();
     if (existingError) return fail(existingError);
-    if (existing) return existing;
+    if (existing) {
+      await attachImportedPhotos(existing, source, result, sourceUrl);
+      return existing;
+    }
   }
   const importedId = sourceUrl ? await importedPropertyId(orgId, source, sourceUrl) : undefined;
   const slug = `${slugify(name)}-${crypto.randomUUID().slice(0, 6)}`;
@@ -669,6 +672,16 @@ export async function createPropertyFromExtraction(
     .eq("property_id", property.id);
   if (fieldLoadError) return fail(fieldLoadError);
   await ensureGuideSections(property.id, createdFields ?? []);
+  await attachImportedPhotos(property, source, result, sourceUrl);
+  return property;
+}
+
+async function attachImportedPhotos(
+  property: Property,
+  source: ImportSource,
+  result: ExtractionResult | null,
+  sourceUrl: string | null,
+) {
   if (source !== "pms" && sourceUrl && result?.photos?.length && result.photoRightsConfirmed) {
     const outcome = await importPropertyPhotos({
       data: { propertyId: property.id, sourceUrl, urls: result.photos, rightsConfirmed: true },
@@ -692,7 +705,6 @@ export async function createPropertyFromExtraction(
           .eq("id", welcome.id);
     }
   }
-  return property;
 }
 
 async function syncFieldToGuide(field: PropertyField) {

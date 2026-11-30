@@ -3,6 +3,7 @@ import { z } from "zod";
 import type { ExtractionResult } from "./types";
 import { detectAccommodationMood } from "@/components/guest/property-media";
 import { sourceSentences } from "./rules-extractor";
+import { photoRoleLabels } from "./photo-roles";
 
 // Source evidence and private free text stay out of the marketing preview.
 const amenities = {
@@ -47,6 +48,28 @@ const textKeys = [
 ] as const;
 
 export const publicPreviewSchema = z.object({
+  sourcePhotoUse: z.enum(["authorized", "test-evaluation"]).optional(),
+  sourcePhotos: z
+    .array(
+      z.object({
+        url: z
+          .string()
+          .url()
+          .max(2000)
+          .refine((url) => {
+            const value = new URL(url);
+            return value.protocol === "https:" && !value.username && !value.password && !value.port;
+          }),
+        role: z.enum(
+          Object.keys(photoRoleLabels) as [
+            keyof typeof photoRoleLabels,
+            ...(keyof typeof photoRoleLabels)[],
+          ],
+        ),
+      }),
+    )
+    .max(12)
+    .optional(),
   experimentalPublic: z.literal(true).optional(),
   text: z.record(z.enum(textKeys), z.string().max(MAX_IMPORT_CHARACTERS)).optional(),
   name: z.string().max(100).optional(),
@@ -198,6 +221,16 @@ export function publicImportPreview(
     .filter(Boolean)
     .join("\n");
   return {
+    ...(fromPublicUrl &&
+    (result.photoRightsConfirmed || result.photoEvaluation) &&
+    result.photoCandidates?.length
+      ? {
+          sourcePhotoUse: result.photoRightsConfirmed
+            ? ("authorized" as const)
+            : ("test-evaluation" as const),
+          sourcePhotos: result.photoCandidates.slice(0, 12).map(({ url, role }) => ({ url, role })),
+        }
+      : {}),
     ...(fromPublicUrl && locality && safeLabel(locality) ? { locality } : {}),
     ...(fromPublicUrl && places?.length ? { places: places.slice(0, 12) } : {}),
     ...(description || Object.keys(text).length

@@ -2,7 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import type { ImportSource, UrlImportOutcome } from "./types";
-import { photoRoleLabels } from "./photo-roles";
+import { photoRoleLabels, photoSectionKeys } from "./photo-roles";
 
 export const importFromUrl = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
@@ -41,6 +41,7 @@ export const importPropertyPhotos = createServerFn({ method: "POST" })
       .parse(d),
   )
   .handler(async ({ data, context }) => {
+    const { createHash } = await import("node:crypto");
     const [
       { UA, robotsAllows, fetchAccessibleListingHtml },
       { safePublicFetch },
@@ -109,28 +110,48 @@ export const importPropertyPhotos = createServerFn({ method: "POST" })
           } as Record<string, string>
         )[mime ?? ""];
         if (!file.response.ok || !ext) throw new Error("image");
-        const sectionId =
-          role === "cover" ? welcome : (section(role) ?? section("house") ?? welcome);
-        const path = `${property.organization_id}/${property.id}/${sectionId}/${crypto.randomUUID()}.${ext}`;
+        const sectionId = photoSectionKeys(role).map(section).find(Boolean) ?? welcome;
+        const digest = createHash("sha256").update(url).digest("hex");
+        const path = `${property.organization_id}/${property.id}/${sectionId}/import-${digest}.${ext}`;
+        const identity = createHash("sha256").update(path).digest("hex");
+        const mediaId = [
+          identity.slice(0, 8),
+          identity.slice(8, 12),
+          "4" + identity.slice(13, 16),
+          "8" + identity.slice(17, 20),
+          identity.slice(20, 32),
+        ].join("-");
+        const { data: existing, error: existingError } = await sb
+          .from("section_media")
+          .select("id")
+          .eq("property_id", property.id)
+          .eq("storage_path", path)
+          .maybeSingle();
+        if (existingError) throw existingError;
+        if (existing) {
+          imported++;
+          continue;
+        }
         const { error: uploadError } = await sb.storage
           .from("guide-media")
-          .upload(path, file.buffer, { contentType: mime!, upsert: false });
+          .upload(path, file.buffer, { contentType: mime!, upsert: true });
         if (uploadError) throw uploadError;
-        const { error: insertError } = await sb.from("section_media").insert({
-          organization_id: property.organization_id,
-          property_id: property.id,
-          section_id: sectionId,
-          caption: role === "cover" ? null : photoRoleLabels[role][0],
-          media_type: "image",
-          storage_path: path,
-          mime_type: mime!,
-          file_size: file.buffer.length,
-          sort_order: imported,
-        });
-        if (insertError) {
-          await sb.storage.from("guide-media").remove([path]);
-          throw insertError;
-        }
+        const { error: insertError } = await sb.from("section_media").upsert(
+          {
+            id: mediaId,
+            organization_id: property.organization_id,
+            property_id: property.id,
+            section_id: sectionId,
+            caption: role === "cover" ? null : photoRoleLabels[role][0],
+            media_type: "image",
+            storage_path: path,
+            mime_type: mime!,
+            file_size: file.buffer.length,
+            sort_order: imported,
+          },
+          { onConflict: "id", ignoreDuplicates: true },
+        );
+        if (insertError) throw insertError;
         imported++;
       } catch {
         failed++;

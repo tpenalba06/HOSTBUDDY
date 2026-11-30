@@ -1,7 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
-import { otaListing } from "./ota-listing";
+import { otaListing, sameBookingListing } from "./ota-listing";
 import { importAuthorizedEvaluationUrl } from "./firecrawl.server";
 import { publicPreviewSchema } from "./public-preview";
+import * as urlSource from "./url-source.server";
 
 const locales = [
   ["fr", "Ce que propose ce logement", "Équipements de l'établissement", "Cuisine équipée"],
@@ -12,6 +13,27 @@ const locales = [
   ["pt", "O que este espaço oferece", "Comodidades do", "Cozinha equipada"],
 ] as const;
 const env = { VERCEL_ENV: "preview", VITE_SUPABASE_PROJECT_ID: "mhhtnqfdkyudwyqlmnce" };
+
+it("accepts Booking language variants only for the same property", () => {
+  expect(
+    sameBookingListing(
+      "https://www.booking.com/hotel/gr/amalia.html",
+      "https://www.booking.com/hotel/gr/amalia.en-gb.html",
+    ),
+  ).toBe(true);
+  expect(
+    sameBookingListing(
+      "https://www.booking.com/hotel/fr/negresco.fr.html",
+      "https://www.booking.com/hotel/gr/amalia.en-gb.html",
+    ),
+  ).toBe(false);
+  expect(
+    sameBookingListing(
+      "https://www.booking.com.example.org/hotel/gr/amalia.html",
+      "https://www.booking.com/hotel/gr/amalia.en-gb.html",
+    ),
+  ).toBe(false);
+});
 
 describe.each(["airbnb", "booking"] as const)("%s authorized adapter", (platform) => {
   const prefix = `NONA_${platform.toUpperCase()}_AUTHORIZED`;
@@ -85,7 +107,7 @@ describe.each(["airbnb", "booking"] as const)("%s authorized adapter", (platform
         : "https://www.booking.com/hotel/de/test.de.html";
     const fetcher = vi.fn();
     for (const settings of [
-      env,
+      ...(platform === "airbnb" ? [env] : []),
       { ...configured, VERCEL_ENV: "production" },
       { ...configured, [`${prefix}_ENDPOINT`]: "https://127.0.0.1/data" },
     ]) {
@@ -101,6 +123,25 @@ describe.each(["airbnb", "booking"] as const)("%s authorized adapter", (platform
     }
     expect(fetcher).not.toHaveBeenCalled();
   });
+});
+
+it("stops the keyless Booking transport when source access rules fail", async () => {
+  const policy = vi.spyOn(urlSource, "robotsAllows").mockResolvedValue(false);
+  const fetcher = vi.fn();
+  try {
+    const outcome = await importAuthorizedEvaluationUrl(
+      "https://www.booking.com/hotel/fr/negresco.fr.html",
+      {
+        testEnvironment: true,
+        env,
+        fetcher,
+      },
+    );
+    expect(outcome.status).toBe("blocked");
+    expect(fetcher).not.toHaveBeenCalled();
+  } finally {
+    policy.mockRestore();
+  }
 });
 
 it.each([

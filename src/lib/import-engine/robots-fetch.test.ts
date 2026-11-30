@@ -26,6 +26,8 @@ describe("robots permission fail closed", () => {
         ok: false,
         source: platform,
         reason: "blocked",
+        stage: "http",
+        httpStatus: 403,
       });
       expect(mocks.fetch.mock.calls.map(([requested]) => requested)).toEqual([
         new URL("/robots.txt", url).href,
@@ -48,6 +50,7 @@ describe("robots permission fail closed", () => {
           ok: false,
           source: platform,
           reason: "authorization_required",
+          stage: "configuration",
         });
         expect(mocks.fetch).toHaveBeenCalledTimes(before);
       } finally {
@@ -66,6 +69,7 @@ describe("robots permission fail closed", () => {
       ok: false,
       source: "website",
       reason: "blocked",
+      stage: "robots",
     });
     expect(mocks.fetch).toHaveBeenCalledTimes(1);
     expect(mocks.fetch.mock.calls[0]![0]).toBe("https://source.example.invalid/robots.txt");
@@ -88,6 +92,7 @@ describe("robots permission fail closed", () => {
       ok: false,
       source: "website",
       reason: "unreachable",
+      stage: "network",
     });
     expect(log).toHaveBeenCalledWith(
       expect.objectContaining({ event: "import_source_unavailable" }),

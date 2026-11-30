@@ -253,10 +253,11 @@ export async function fetchAccessibleListingHtml(url: URL) {
     (direct ? target.href !== direct.url : otaPlatformHost(target.hostname))
       ? Promise.resolve(false)
       : robotsAllows(target);
-  if (!(await permitted(url))) return { reason: "blocked" } as const;
+  if (!(await permitted(url))) return { reason: "blocked", stage: "robots" } as const;
 
   let html: string;
   let resolvedUrl = url.href;
+  let httpStatus = 0;
   try {
     const fetched = await safePublicFetch(
       url.toString(),
@@ -269,27 +270,29 @@ export async function fetchAccessibleListingHtml(url: URL) {
       permitted,
     );
     const res = fetched.response;
+    httpStatus = res.status;
     if ([401, 402, 403, 407, 429, 451, 503].includes(res.status))
-      return { reason: "blocked" } as const;
+      return { reason: "blocked", stage: "http", httpStatus } as const;
     const mime = res.headers.get("content-type")?.split(";")[0];
     if (
       !res.ok ||
       (mime !== "text/html" && !(mime === "text/plain" && authorizedEvaluationSource(fetched.url)))
     )
-      return { reason: "unreachable" } as const;
+      return { reason: "unreachable", stage: "http", httpStatus } as const;
     html = new TextDecoder().decode(fetched.buffer);
     resolvedUrl = fetched.url;
   } catch (e) {
     reportOperationalEvent("import_source_unavailable");
     return {
       reason: e instanceof Error && e.message === "blocked" ? "blocked" : "unreachable",
+      stage: "network",
     } as const;
   }
   if (
     accessChallenge.test(html.slice(0, 20_000)) ||
     /cf-challenge|aws-waf/i.test(html.slice(0, 20_000))
   ) {
-    return { reason: "blocked" } as const;
+    return { reason: "blocked", stage: "challenge", httpStatus } as const;
   }
   return { html, resolvedUrl } as const;
 }
@@ -311,13 +314,28 @@ export async function runUrlImport(data: {
   const access = otaImportAccess(url.href);
   if (!access && otaPlatformHost(url.hostname)) return { ok: false, source, reason: "invalid" };
   if (access?.mode === "authorization_required")
-    return { ok: false, source: access.listing.platform, reason: "authorization_required" };
+    return {
+      ok: false,
+      source: access.listing.platform,
+      reason: "authorization_required",
+      stage: "configuration",
+    };
   if (access?.mode === "direct") {
     source = access.listing.platform;
     url = new URL(access.listing.url);
   }
   const fetched = await fetchAccessibleListingHtml(url);
-  if ("reason" in fetched) return { ok: false, source, reason: fetched.reason };
+  if ("reason" in fetched && fetched.reason) {
+    if (source === "booking" && fetched.stage === "challenge" && fetched.httpStatus === 202)
+      return importBookingWithBasicTransport(url.href);
+    return {
+      ok: false,
+      source,
+      reason: fetched.reason,
+      ...(fetched.stage ? { stage: fetched.stage } : {}),
+      ...(fetched.httpStatus ? { httpStatus: fetched.httpStatus } : {}),
+    };
+  }
   const { html, resolvedUrl } = fetched;
 
   let result;
@@ -326,6 +344,7 @@ export async function runUrlImport(data: {
     page = lodgingDom(html);
     result = await extractAccessibleHtml(html, resolvedUrl, data.localAi ?? false, page);
   } catch {
+    if (source === "booking") return importBookingWithBasicTransport(url.href);
     return { ok: false, source, reason: "insufficient" };
   }
   const structured = extractStructuredFields(html, resolvedUrl, page);
@@ -336,11 +355,42 @@ export async function runUrlImport(data: {
   // A recognized listing with a title is enough to prepare a partial draft.
   // Never lower the threshold for a generic page with only site metadata.
   const identifiedListing = structured.lodging || !!sunverGuestDocument(html, resolvedUrl);
-  if (useful < 2 && !(identifiedListing && result.propertyName?.trim()))
+  if (useful < 2 && !(identifiedListing && result.propertyName?.trim())) {
+    if (source === "booking") return importBookingWithBasicTransport(url.href);
     return { ok: false, source, reason: "insufficient" };
+  }
   return {
     ok: true,
     source,
     result,
+  };
+}
+
+/** One basic, keyless retrieval for the isolated Booking experiment. No provider retry. */
+async function importBookingWithBasicTransport(url: string): Promise<UrlImportOutcome> {
+  const { readFirecrawlEvaluationUrl } = await import("./firecrawl.server");
+  const outcome = await readFirecrawlEvaluationUrl(url, { testEnvironment: true });
+  if (outcome.status === "ok")
+    return {
+      ok: true,
+      source: "booking",
+      result: outcome.extraction,
+      preview: outcome.preview,
+      transport: "firecrawl-basic",
+    };
+  const diagnostics = "diagnostics" in outcome ? outcome.diagnostics : undefined;
+  return {
+    ok: false,
+    source: "booking",
+    reason: outcome.status === "insufficient" ? "insufficient" : "blocked",
+    stage:
+      diagnostics?.failureStage === "target_challenge"
+        ? "challenge"
+        : diagnostics?.failureStage === "source_is_search_page"
+          ? "content"
+          : "provider",
+    ...(diagnostics?.targetHttpStatus || diagnostics?.providerHttpStatus
+      ? { httpStatus: diagnostics.targetHttpStatus ?? diagnostics.providerHttpStatus! }
+      : {}),
   };
 }

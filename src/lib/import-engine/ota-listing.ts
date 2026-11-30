@@ -27,3 +27,13 @@ export function otaListing(input: string) {
 export function otaPlatformHost(host: string) {
   return /(^|\.)airbnb\./i.test(host) || /(^|\.)booking\.com$/i.test(host);
 }
+
+/** Booking can report the same property URL with a different language suffix. */
+export function sameBookingListing(first: string | undefined, second: string) {
+  const a = first ? otaListing(first) : null;
+  const b = otaListing(second);
+  if (a?.platform !== "booking" || b?.platform !== "booking") return false;
+  const path = (url: string) =>
+    new URL(url).pathname.replace(/\.[a-z]{2}(?:-[a-z]{2})?\.html$/i, ".html");
+  return path(a.url) === path(b.url);
+}

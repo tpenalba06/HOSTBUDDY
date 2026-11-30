@@ -1,6 +1,6 @@
 # Airbnb and Booking imports in TEST
 
-The homepage recognizes HTTPS accommodation links by domain and path. Airbnb room identifiers and Booking hotel slugs are variable. The public input keeps its original form in the browser, and the automatic TEST importer sends only the canonical listing URL to the shared HTTP fetcher. Search pages, short links and private URLs are outside this version's supported formats.
+The homepage recognizes HTTPS accommodation links by domain and path. Airbnb room identifiers and Booking hotel slugs are variable. The public input keeps its original form in the browser, and the automatic TEST importer sends only the canonical listing URL to the shared HTTP fetcher. Booking can use the existing keyless Firecrawl basic transport after a local HTTP 202 challenge or an accessible response with insufficient content, on the isolated TEST environment. This path has no per-listing list or expiry flag. Search pages, short links and private URLs are outside this version's supported formats.
 
 ## Connecting an authorized source
 

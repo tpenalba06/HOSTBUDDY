@@ -29,7 +29,11 @@ export async function runPublicPreview(input: string, photoRightsConfirmed = fal
   if (!url) return { status: "invalid" } as const;
   const source = pickAdapter(url).source;
   if (access?.mode === "authorization_required")
-    return { status: "authorization_required", platform: access.listing.platform } as const;
+    return {
+      status: "authorization_required",
+      platform: access.listing.platform,
+      stage: "configuration",
+    } as const;
 
   const now = Date.now();
   if (now >= windowEnds) {
@@ -53,12 +57,21 @@ export async function runPublicPreview(input: string, photoRightsConfirmed = fal
     return outcome.ok
       ? ({
           status: "ok",
-          preview: publicImportPreview(
-            { ...outcome.result, photoRightsConfirmed, photoEvaluation },
-            true,
-          ),
+          preview: {
+            ...publicImportPreview(
+              { ...outcome.result, photoRightsConfirmed, photoEvaluation },
+              true,
+            ),
+            ...outcome.preview,
+          },
+          ...(outcome.transport ? { transport: outcome.transport } : {}),
         } as const)
-      : ({ status: outcome.reason } as const);
+      : ({
+          status: outcome.reason,
+          platform: outcome.source,
+          ...("stage" in outcome ? { stage: outcome.stage } : {}),
+          ...("httpStatus" in outcome ? { httpStatus: outcome.httpStatus } : {}),
+        } as const);
   } finally {
     running--;
   }

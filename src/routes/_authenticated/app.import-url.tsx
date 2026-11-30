@@ -10,6 +10,8 @@ import {
 import { ImportProgress, useStageTicker } from "@/components/app/ImportProgress";
 import { useOrg } from "@/components/app/useOrg";
 import { useI18n } from "@/lib/i18n";
+import { importFailureText } from "@/lib/import-engine/import-failure";
+import type { UrlImportOutcome } from "@/lib/import-engine/types";
 
 export const Route = createFileRoute("/_authenticated/app/import-url")({ component: ImportUrl });
 
@@ -25,9 +27,7 @@ function ImportUrl() {
   const [url, setUrl] = useState("");
   const [stage, setStage] = useState<number | null>(null);
   const [error, setError] = useState("");
-  const [fallback, setFallback] = useState<false | "authorization_required" | "different_failure">(
-    false,
-  );
+  const [fallback, setFallback] = useState<Extract<UrlImportOutcome, { ok: false }> | null>(null);
   const [photoRights, setPhotoRights] = useState(false);
   const importing = useRef(false);
 
@@ -35,12 +35,12 @@ function ImportUrl() {
     if (importing.current) return;
     const issue = getImportUrlIssue(url);
     if (issue === "airbnb_search_without_single_listing") {
-      setFallback(false);
+      setFallback(null);
       return setError(t("importFlow.searchLink"));
     }
 
     if (issue === "sunver_staff_link") {
-      setFallback(false);
+      setFallback(null);
       return setError(
         locale === "fr"
           ? "Ce lien Sunver est réservé au personnel. Copie le lien de partage du livret voyageur."
@@ -51,7 +51,7 @@ function ImportUrl() {
     if (!clean) return setError(t("importFlow.invalidLink"));
 
     setError("");
-    setFallback(false);
+    setFallback(null);
     importing.current = true;
     const stop = tick(setStage, stages.length);
     const adapter = pickAdapter(clean);
@@ -72,11 +72,7 @@ function ImportUrl() {
             outcome.reason === "insufficient" ? "insufficient" : "failed",
             { error: outcome.reason },
           ).catch(() => {});
-        setFallback(
-          outcome.reason === "authorization_required"
-            ? "authorization_required"
-            : "different_failure",
-        );
+        setFallback(outcome);
         return;
       }
 
@@ -109,14 +105,10 @@ function ImportUrl() {
         <p className="text-4xl">🔍</p>
         <h1 className="mt-2 text-3xl font-semibold">{t("import.fallbackTitle")}</h1>
         <p className="mt-3 text-lg text-muted-foreground">
-          {fallback === "authorization_required"
-            ? locale === "fr"
-              ? "Lien reconnu. L’accès automatisé à cette plateforme n’est pas activé. Tu peux charger un export HTML que tu es autorisé à utiliser."
-              : "Link recognized. Automated access to this platform is not enabled. You can upload an HTML export you are authorized to use."
-            : t("import.fallbackText")}
+          {importFailureText(fallback, locale === "fr")}
         </p>
         <Link to="/app/import-text" className="btn btn-primary mt-8 w-full text-lg">
-          {fallback === "authorization_required"
+          {fallback.reason === "authorization_required"
             ? locale === "fr"
               ? "Charger un export HTML"
               : "Upload an HTML export"
@@ -127,7 +119,7 @@ function ImportUrl() {
         </Link>
         <button
           className="mt-3 min-h-12 w-full font-medium text-muted-foreground underline"
-          onClick={() => setFallback(false)}
+          onClick={() => setFallback(null)}
         >
           {t("importFlow.anotherLink")}
         </button>

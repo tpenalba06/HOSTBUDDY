@@ -3,9 +3,9 @@
 export function otaDocument(markdown: string, source: string, metadata: Record<string, unknown>) {
   const airbnb = new URL(source).hostname.startsWith("www.airbnb.");
   const equipmentHeading =
-    /^(?:Ce que propose ce logement|Équipements de l'établissement|What this place offers|Facilities of|Was diese Unterkunft bietet|Ausstattung von|Qué ofrece este lugar|Servicios de|Cosa troverai|Servizi di|O que este espaço oferece|Comodidades d)/iu;
+    /^(?:Ce que propose ce logement|Équipements de l[’']établissement|What this place offers|Facilities (?:of|at)|Amenities (?:of|at)|Most popular (?:facilities|amenities)|Was diese Unterkunft bietet|Ausstattung von|Qué ofrece este lugar|Servicios de|Cosa troverai|Servizi di|O que este espaço oferece|Comodidades d)/iu;
   const propertyHeading =
-    /^(?:Environs de l'établissement|Règles de la maison|À savoir|Property surroundings|House rules|The fine print|Umgebung|Hausregeln|Kleingedrucktes|Alrededores|Normas de la casa|A tener en cuenta|Dintorni|Regole della casa|Da sapere|Proximidades|Regras da casa|Pormenores)/iu;
+    /^(?:Environs de l[’']établissement|Règles de la maison|À savoir|Property surroundings|Hotel area info|Restaurants|House rules|The fine print|Umgebung|Hausregeln|Kleingedrucktes|Alrededores|Normas de la casa|A tener en cuenta|Dintorni|Regole della casa|Da sapere|Proximidades|Regras da casa|Pormenores)/iu;
   const allLines = markdown.split("\n");
   const navigationTitle =
     /^# (?:Aller directement|Passer au|Skip to|Airbnb$|Booking\.com$|Menu$|Connexion$)/i;

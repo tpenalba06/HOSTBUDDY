@@ -14,7 +14,7 @@ export function otaImportAccess(input: string) {
   } as const;
 }
 
-function isOtaTestPreview(env: Environment) {
+export function isOtaTestPreview(env: Environment) {
   return (
     env["VERCEL_ENV"] === "preview" &&
     env["VITE_SUPABASE_PROJECT_ID"] === "mhhtnqfdkyudwyqlmnce" &&

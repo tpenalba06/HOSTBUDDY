@@ -46,11 +46,20 @@ export interface Extractor {
 }
 
 export type UrlImportOutcome =
-  | { ok: true; source: ImportSource; result: ExtractionResult }
+  | {
+      ok: true;
+      source: ImportSource;
+      result: ExtractionResult;
+      preview?: import("./public-preview").PublicImportPreview;
+      transport?: "firecrawl-basic";
+    }
   | {
       ok: false;
       source: ImportSource;
       reason: "blocked" | "insufficient" | "unreachable" | "invalid" | "authorization_required";
+      stage?:
+        "configuration" | "robots" | "http" | "challenge" | "network" | "content" | "provider";
+      httpStatus?: number;
     };
 
 /** One adapter per source; official APIs/OAuth can replace an implementation without UI changes. */

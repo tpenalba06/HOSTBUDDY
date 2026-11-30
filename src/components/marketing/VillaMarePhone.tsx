@@ -7,6 +7,7 @@ import {
   type PublicImportPreview,
 } from "@/lib/import-engine/public-preview";
 import { importPublicPreview } from "@/lib/import-engine/public-preview.functions";
+import { importFailureText } from "@/lib/import-engine/import-failure";
 
 export function VillaMarePhone() {
   const { locale, t } = useI18n();
@@ -83,19 +84,7 @@ export function VillaMarePhone() {
             focusTextAfterFallback.current = true;
             setMode("text");
           }
-          setMessage(
-            response.status === "authorization_required"
-              ? fr
-                ? "Lien reconnu. L’import attend une connexion autorisée à cette plateforme."
-                : "Link recognized. Import requires an authorized connection to this platform."
-              : response.status === "limited"
-                ? fr
-                  ? "Réessaie dans une minute."
-                  : "Try again in a minute."
-                : fr
-                  ? "Ce lien n’a pas pu être lu. Tu peux coller le texte de l’annonce."
-                  : "This link could not be read. You can paste the listing text.",
-          );
+          setMessage(importFailureText(response, fr));
           return;
         }
         result = response.preview;

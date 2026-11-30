@@ -1,9 +1,10 @@
 import { z } from "zod";
 import { authorizedEvaluationSource } from "./authorized-source";
 import { previewPastedDocument } from "./public-preview";
-import { extractAccessibleHtml } from "./url-source.server";
+import { extractAccessibleHtml, robotsAllows } from "./url-source.server";
 import { htmlDocumentText } from "./html-document";
-import { authorizedOtaSource } from "./ota-access.server";
+import { authorizedOtaSource, isOtaTestPreview } from "./ota-access.server";
+import { otaListing, sameBookingListing } from "./ota-listing";
 import { safePublicFetch } from "./safe-public-fetch";
 import { analyzeImportDocument } from "./intelligence.server";
 import { publicImportPreview } from "./public-preview";
@@ -15,7 +16,7 @@ const accessChallenge =
 const responseSchema = z.object({
   success: z.literal(true),
   data: z.object({
-    markdown: z.string().max(200_000).optional(),
+    markdown: z.string().max(1_000_000).optional(),
     html: z.string().max(1_500_000).optional(),
     images: z.array(z.string().max(4000)).max(1000).optional(),
     metadata: z
@@ -32,7 +33,16 @@ export async function readFirecrawlEvaluationUrl(
   },
 ) {
   const ota = authorizedOtaSource(url, options.env);
-  const listing = ota;
+  const environment = options.env ?? process.env;
+  const canonical = otaListing(url);
+  const publicBooking =
+    canonical?.platform === "booking" &&
+    isOtaTestPreview(environment) &&
+    !environment["NONA_BOOKING_AUTHORIZED_ENDPOINT"] &&
+    !environment["NONA_BOOKING_AUTHORIZED_TOKEN"]
+      ? canonical
+      : null;
+  const listing = ota ?? publicBooking;
   const experimentalPublic = listing !== null;
   if (!options.testEnvironment || (!authorizedEvaluationSource(url) && !listing))
     return { status: "authorization_required" } as const;
@@ -56,6 +66,14 @@ export async function readFirecrawlEvaluationUrl(
   // Keyless evaluation only: no account credential, purchased credit or paid fallback.
   // No browser actions, stealth proxy, captcha handling, crawl or remote AI.
   try {
+    if (
+      publicBooking &&
+      (!(await robotsAllows(new URL(url))) || !(await robotsAllows(new URL(url), "Firecrawl")))
+    )
+      return {
+        status: "blocked",
+        diagnostics: { ...diagnostics, failureStage: "robots" },
+      } as const;
     const request = {
       method: "POST",
       redirect: "error",
@@ -125,16 +143,22 @@ export async function readFirecrawlEvaluationUrl(
     diagnostics.markdownCharacters = data.markdown?.length ?? 0;
     diagnostics.htmlCharacters = data.html?.length ?? 0;
     diagnostics.discoveredImages = data.images?.length ?? 0;
+    const sameSource = (reported: string | undefined) =>
+      publicBooking ? sameBookingListing(reported, url) : reported === url;
     if (
       data.metadata.statusCode !== 200 ||
       (listing
-        ? data.metadata.sourceURL !== url
-        : !!data.metadata.sourceURL && data.metadata.sourceURL !== url)
+        ? !sameSource(data.metadata.sourceURL)
+        : !!data.metadata.sourceURL && !sameSource(data.metadata.sourceURL))
     )
       return { status: "blocked", diagnostics } as const;
-    if (listing && typeof data.metadata["url"] === "string" && data.metadata["url"] !== url)
+    if (listing && typeof data.metadata["url"] === "string" && !sameSource(data.metadata["url"]))
       return { status: "blocked", diagnostics } as const;
-    if (accessChallenge.test((data.markdown ?? "").slice(0, 2500)))
+    if (
+      accessChallenge.test((data.markdown ?? "").slice(0, 2500)) ||
+      accessChallenge.test(htmlDocumentText(data.html ?? "").slice(0, 2500)) ||
+      /aws-waf|cf-challenge/i.test((data.html ?? "").slice(0, 20000))
+    )
       return {
         status: "blocked",
         diagnostics: { ...diagnostics, failureStage: "target_challenge" },
@@ -160,6 +184,16 @@ export async function readFirecrawlEvaluationUrl(
     const fixtureTitle =
       !listing && typeof data.metadata["title"] === "string" ? data.metadata["title"] : undefined;
     const title = document?.title ?? fixtureTitle ?? extracted?.propertyName;
+    if (
+      publicBooking &&
+      /(?:\d[\d\s,.]*\s+(?:établissements? trouvés|properties found|unterkünfte gefunden|alojamientos encontrados)|search results)/iu.test(
+        title ?? "",
+      )
+    )
+      return {
+        status: "insufficient",
+        diagnostics: { ...diagnostics, failureStage: "source_is_search_page" },
+      } as const;
     const preview = previewPastedDocument(
       [title ? `Nom du logement : ${title}` : "", source].filter(Boolean).join("\n"),
       title ?? undefined,
@@ -215,7 +249,16 @@ export async function readFirecrawlEvaluationUrl(
       ? {
           ...(await analyzeImportDocument(source, { sourceUrl: url, localAi: false })),
           propertyName: title ?? null,
-          ...(document.location ? { publicLocality: document.location } : {}),
+          ...(document.location || extracted?.publicLocality
+            ? { publicLocality: document.location || extracted!.publicLocality! }
+            : {}),
+          ...(extracted
+            ? {
+                photos: extracted.photos,
+                photoCandidates: extracted.photoCandidates,
+                photoRightsConfirmed: false,
+              }
+            : {}),
         }
       : (extracted ?? (await analyzeImportDocument(source, { sourceUrl: url, localAi: false })));
     const locality =

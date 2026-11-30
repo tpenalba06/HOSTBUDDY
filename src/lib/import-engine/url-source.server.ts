@@ -24,7 +24,7 @@ function isPrivateHost(host: string) {
   );
 }
 
-export async function robotsAllows(url: URL, agent?: string): Promise<boolean> {
+async function robotsAccess(url: URL, agent?: string) {
   try {
     const fetched = await safePublicFetch(
       `${url.origin}/robots.txt`,
@@ -35,12 +35,20 @@ export async function robotsAllows(url: URL, agent?: string): Promise<boolean> {
       256_000,
     );
     const r = fetched.response;
-    if (r.status === 404) return true;
-    if (!r.ok || r.headers.get("content-type")?.includes("text/html")) return false;
-    return robotsTextAllows(new TextDecoder().decode(fetched.buffer), url, agent);
+    if (r.status === 404) return { allowed: true, httpStatus: r.status };
+    if (!r.ok || r.headers.get("content-type")?.includes("text/html"))
+      return { allowed: false, httpStatus: r.status };
+    return {
+      allowed: robotsTextAllows(new TextDecoder().decode(fetched.buffer), url, agent),
+      httpStatus: r.status,
+    };
   } catch {
-    return false;
+    return { allowed: false };
   }
+}
+
+export async function robotsAllows(url: URL, agent?: string): Promise<boolean> {
+  return (await robotsAccess(url, agent)).allowed;
 }
 
 const str = (v: unknown): string | null =>
@@ -253,7 +261,9 @@ export async function fetchAccessibleListingHtml(url: URL) {
     (direct ? target.href !== direct.url : otaPlatformHost(target.hostname))
       ? Promise.resolve(false)
       : robotsAllows(target);
-  if (!(await permitted(url))) return { reason: "blocked", stage: "robots" } as const;
+  const rules = await robotsAccess(url);
+  if (!rules.allowed)
+    return { reason: "blocked", stage: "robots", httpStatus: rules.httpStatus } as const;
 
   let html: string;
   let resolvedUrl = url.href;

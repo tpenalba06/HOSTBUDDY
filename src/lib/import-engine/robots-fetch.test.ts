@@ -70,6 +70,7 @@ describe("robots permission fail closed", () => {
       source: "website",
       reason: "blocked",
       stage: "robots",
+      httpStatus: 200,
     });
     expect(mocks.fetch).toHaveBeenCalledTimes(1);
     expect(mocks.fetch.mock.calls[0]![0]).toBe("https://source.example.invalid/robots.txt");

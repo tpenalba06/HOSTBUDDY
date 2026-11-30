@@ -149,7 +149,6 @@ export function lodgingPhotoCandidates(
     page.metadata.get("og:image") ?? page.metadata.get("og:image:secure_url"),
     page.metadata.get("og:image:alt"),
     true,
-    found.size > 0,
   );
   const photos = [...found.values()];
   const cover = photos.findIndex((photo) => photo.role === "cover");

@@ -1,0 +1,42 @@
+{
+  "at": "2026-12-02T14:47:56.704Z",
+  "target": "real Supabase TEST, local corrected UI",
+  "checks": [
+    {
+      "label": "official recovery token and password renewal API",
+      "state": "VALIDATED",
+      "oldPasswordRefused": true,
+      "newPasswordAccepted": true,
+      "tokenReplayRefused": true,
+      "emailDeliveryValidated": false,
+      "resetFormValidated": false
+    },
+    {
+      "label": "new manager first UI login and organisation bootstrap",
+      "state": "VALIDATED",
+      "width": 390,
+      "alerts": 0
+    },
+    {
+      "label": "first property created through mobile manager UI",
+      "state": "VALIDATED",
+      "headings": [
+        "Quelle est l'adresse du logement ?"
+      ],
+      "buttons": [
+        "Se déconnecter",
+        "Valider",
+        "Je compléterai plus tard",
+        "Plus"
+      ]
+    }
+  ],
+  "emailDelivery": "NOT_EXECUTED: fictional recipient, no external email sent",
+  "currentSprintInvitation": {
+    "generatedAndRedeemed": true,
+    "publicSignupEnabled": false,
+    "newFictitiousAccounts": 1,
+    "noEmailSent": true,
+    "evidence": "initial official admin.generateLink(type=invite) followed by verifyOtp(type=invite), same account reused throughout sprint; not an email-delivery test"
+  }
+}

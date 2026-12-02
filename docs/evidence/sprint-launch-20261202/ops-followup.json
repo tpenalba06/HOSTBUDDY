@@ -1,0 +1,56 @@
+{
+  "at": "2026-12-02T15:46:52.141Z",
+  "repository": "tpenalba06/NONA-OPS",
+  "branch": "ops",
+  "database": {
+    "runId": 46760426025,
+    "createdAt": "2026-12-01T22:30:23Z",
+    "conclusion": "success",
+    "dataTables": 77,
+    "requiredAuthData": true,
+    "authenticatedEncryption": true,
+    "retrievedCiphertextVerified": true,
+    "fullRestorationProven": false,
+    "artifact": {
+      "id": 15546572697,
+      "bytes": 748554,
+      "expired": false
+    }
+  },
+  "media": {
+    "runId": 46764581832,
+    "createdAt": "2026-12-01T22:54:29Z",
+    "conclusion": "failure",
+    "exportAndEncryption": "PASS",
+    "objects": 27,
+    "bytes": 6685807,
+    "failure": "Artifact not found by name at download-artifact step after successful upload",
+    "artifact": {
+      "id": 15548976191,
+      "expired": false,
+      "retrievedThroughAuthorizedConnector": true
+    },
+    "fixCommit": "41565dde2e9187ba1508d4936f0af62559d03617",
+    "fix": "download by immutable upload artifact ID, merge into original retrieval directory",
+    "permissionsChanged": false,
+    "workflowRerun": false,
+    "runtimeFixVerification": "NOT_EXECUTED"
+  },
+  "scheduledHealth": {
+    "runId": 46778318452,
+    "at": "2026-12-02T00:22:39Z",
+    "conclusion": "success",
+    "authHealth": "PASS",
+    "signupDisabled": "PASS",
+    "privateStorage": "PASS",
+    "databaseRead": "PASS",
+    "alertInboxRead": "PASS",
+    "publicDemoProbe": "SKIPPED",
+    "independentFreshness": "NOT_VALIDATED"
+  },
+  "currentSprint": {
+    "internalAlertReceived": true,
+    "controlledPilotRowAndStorageRestore": true,
+    "fullDatabaseAuthRestore": false
+  }
+}

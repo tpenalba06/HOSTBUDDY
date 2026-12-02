@@ -1,0 +1,50 @@
+{
+  "at": "2026-12-02T15:33:44.527Z",
+  "target": "corrected local app, real Supabase TEST",
+  "checks": [
+    {
+      "label": "new manager completion, first free publication and return to housing list",
+      "state": "VALIDATED",
+      "width": 390
+    },
+    {
+      "label": "QR generated from public guide link",
+      "state": "VALIDATED"
+    },
+    {
+      "label": "traveller public guide visible on mobile",
+      "state": "VALIDATED"
+    },
+    {
+      "label": "message guest to manager, UI reply, guest read and continuation",
+      "state": "VALIDATED",
+      "http": 200,
+      "externalNotification": false
+    },
+    {
+      "label": "free TEST service request received by manager",
+      "state": "VALIDATED",
+      "amount": 0,
+      "http": 200,
+      "stripeCalls": 0
+    },
+    {
+      "label": "traveller layout",
+      "state": "VALIDATED",
+      "width": 390,
+      "overflow": false
+    },
+    {
+      "label": "traveller layout",
+      "state": "VALIDATED",
+      "width": 1440,
+      "overflow": false
+    }
+  ],
+  "captures": [
+    "sprint-qr-mobile.png",
+    "sprint-pilot-guide-mobile.png",
+    "sprint-message-mobile.png",
+    "sprint-order-mobile.png"
+  ]
+}

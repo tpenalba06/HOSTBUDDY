@@ -1,0 +1,42 @@
+{
+  "at": "2026-12-02T15:34:52.121Z",
+  "target": "Supabase TEST",
+  "checks": [
+    {
+      "label": "recent encrypted pilot snapshot recovered",
+      "state": "VALIDATED",
+      "tables": 11,
+      "ciphertextBytes": 107882,
+      "sha256": "44531caff60a79c5ec33426e3f1cd3629bd7a7e55c150d6dd2e472d6a5f295b4",
+      "outsideGit": true,
+      "keyInSecureVault": true
+    },
+    {
+      "label": "controlled real database row restore",
+      "state": "VALIDATED",
+      "onlyDisposableFixture": true,
+      "realDataOverwritten": false
+    },
+    {
+      "label": "controlled Storage byte restore and digest",
+      "state": "VALIDATED",
+      "privateBucket": true,
+      "originalObjectOverwritten": false
+    },
+    {
+      "label": "existing internal TEST alert receiver",
+      "state": "VALIDATED",
+      "received": true,
+      "anonymousReadRefused": true,
+      "externalDeliveryValidated": false,
+      "schedulerFreshnessValidated": false
+    }
+  ],
+  "scope": "encrypted pilot data API snapshot and controlled fixture restore; NOT a complete PostgreSQL/Auth backup",
+  "remaining": [
+    "Complete PostgreSQL export including Auth identities/password hashes, RLS/functions and grant metadata requires existing database export credentials or access to the existing backup workflow; neither available here.",
+    "Current NONA-OPS workflow path lookup returned 404; no assertion that backups do not exist.",
+    "Human notification and current scheduled monitor execution not validated."
+  ],
+  "followup": "ops-followup.json supersedes the initial missing-access conclusion: NONA-OPS is accessible, complete recent database/Auth backup and scheduled health verified through actual run steps/logs; no current full dump restored here."
+}

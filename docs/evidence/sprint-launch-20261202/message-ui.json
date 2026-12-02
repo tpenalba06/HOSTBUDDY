@@ -1,0 +1,15 @@
+{
+  "at": "2026-12-02T15:43:27.605Z",
+  "target": "local UI with real Supabase TEST",
+  "checks": [
+    {
+      "label": "real mobile traveller message form",
+      "state": "VALIDATED",
+      "http": 200
+    },
+    {
+      "label": "manager UI reply visible in traveller UI",
+      "state": "VALIDATED"
+    }
+  ]
+}

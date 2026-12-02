@@ -1,0 +1,23 @@
+{
+  "at": "2026-12-02T15:32:24.606Z",
+  "canonicalAccessItemWithoutPrivateFlagExcluded": true,
+  "ownerStayDefaultsPreserved": true,
+  "anonymousRpc": true,
+  "remoteUi": {
+    "url": "https://nona-concierge-test-20261020-c5zdibdrj.vercel.app/l/recette-isolation-pilote-a-2f24ac",
+    "verified": true,
+    "publicArrival": "Arrivée de recette à 16 h",
+    "languages": [
+      "fr",
+      "en"
+    ],
+    "privateWifiSectionAbsent": true,
+    "translationsNoPrivateProbe": true
+  },
+  "deployment": {
+    "id": "dpl_DABZU1eQVhin7B5Yg2GHAZtAeYXF",
+    "checkpoint": "f53e265",
+    "ready": true,
+    "staging": true
+  }
+}

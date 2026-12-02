@@ -32,4 +32,48 @@ Les Advisors TEST ont été relus après migration. Les nouveaux RPC privés vé
 
 ## Étape 2 — préparation bêta
 
-En cours : invitation fictive et récupération officielles, première création mobile, publication et QR, messages, commande de test, sauvegarde/restauration et supervision. La bêta reste fermée tant que ces critères ne sont pas prouvés.
+| Critère | Résultat exécuté | Limite restante |
+| --- | --- | --- |
+| Invitation d’un nouvel utilisateur | Invitation officielle `generateLink(type=invite)` et consommation `verifyOtp(type=invite)`, une seule nouvelle identité fictive ; inscriptions publiques toujours fermées | Pas d’e-mail envoyé à un destinataire réel ; livraison non validée |
+| Récupération du compte | Jeton officiel de récupération consommé par l’API ; nouveau mot de passe accepté, ancien refusé, rejeu du jeton refusé ; mot de passe temporaire conservé dans le coffre chiffré existant | Livraison d’e-mail et formulaire de réinitialisation complet non validés ; ne pas assimiler le test API à ces étapes |
+| Premier accès et logement | Connexion normale, création d’organisation au premier accès, création manuelle, questions essentielles, publication gratuite et retour à la liste via l’interface mobile 390 px | Même parcours gestionnaire sur Vercel non exécuté |
+| Publication, QR et visiteur | État publié relu, QR généré, livret ouvert dans un contexte voyageur indépendant, 390/1440 px sans débordement | QR de la capture locale pointant vers loopback ; ne pas le diffuser comme QR distant |
+| Séjour privé | Cinq scénarios par HTTP réel et navigateur mobile contre Supabase TEST ; 200 valide, 404 dans les quatre refus, sans secret | Les cinq réponses HTTP sur le domaine Vercel protégé restent à rejouer |
+| Messagerie | Formulaire voyageur mobile envoyé réellement, réponse gestionnaire dans son interface, réponse reçue dans le dialogue voyageur ; continuation également vérifiée par API et interface gestionnaire | Notification e-mail externe non validée ; parcours intégral distant non exécuté |
+| Service et commande | Service propre au logement créé dans l’interface gestionnaire, explicitement « RECETTE TEST — accueil gratuit », 0 € ; demande réelle sur l’endpoint applicatif, commande reçue dans l’interface du gestionnaire | Aucune prestation réelle ni paiement ; flux payant hors périmètre de ce pilote |
+| Sauvegarde/restauration contrôlée | Copie du pilote chiffrée hors Git, onze tables et octets d’un média privé ; déchiffrement vérifié, modification puis restauration d’une ligne fictive, restauration d’une copie Storage et comparaison de l’empreinte | Il ne s’agit pas d’une restauration complète PostgreSQL/Auth |
+| Sauvegarde complète existante | Run NONA-OPS `46760426025`, 1er décembre 22:30 UTC, succès : 77 tables, données Auth requises présentes, archive chiffrée récupérée et vérifiée par le job ; artifact non expiré | Restauration intégrale de ce dump non réalisée ici ; il précède les migrations de ce sprint, conservées sur GitHub |
+| Médias existants | Run `46764581832` : export et vérification cryptographique PASS, 27 objets ; archive présente et récupérable via le connecteur autorisé | Le job échoue ensuite sur la recherche de l’artifact par nom. Correctif par identifiant immuable sauvegardé, exécution suivante non validée |
+| Supervision | Run planifié de santé `46778318452`, 2 décembre 00:22 UTC : Auth, fermeture des inscriptions, Storage privé, DB et lecture des alertes PASS ; nouvelle alerte interne émise et reçue pendant le sprint, lecture anonyme refusée | Fréquence horaire/fraîcheur indépendante et réception d’une notification par une personne non prouvées |
+
+La première recherche d’un fichier `test.yml` retournait 404 : cela ne signifiait pas que NONA-OPS était inaccessible. La lecture de la branche `ops` a retrouvé les vrais workflows `database.yml`, `backup.yml` et `health.yml`, puis leurs résultats. [Preuves de suivi](evidence/sprint-launch-20261202/ops-followup.json).
+
+Le défaut du job médias est localisé après l’export et l’upload : « Artifact not found for name ». L’archive existe ensuite et son téléchargement via le connecteur réussit. Une indisponibilité de la recherche par nom à cet instant est constatée ; une cause interne GitHub plus précise n’est pas démontrée. Le correctif minimal, documenté par [GitHub](https://github.com/actions/download-artifact/blob/v4/README.md), utilise l’identifiant retourné par l’upload, sans changer les permissions, le calendrier, les secrets ou la destination. Commit NONA-OPS : `41565dde2e9187ba1508d4936f0af62559d03617`. Contenu distant relu et conforme ; aucun job déclenché ni coût engagé, validation d’exécution encore ouverte.
+
+## Preview et sauvegardes Git
+
+- Code déployé : `f53e265a47a89ace4d9cf8f96a8613c87b58a93e`, après `5611f1a`.
+- Preview : https://nona-concierge-test-20261020-c5zdibdrj.vercel.app/
+- Déploiement : `dpl_DABZU1eQVhin7B5Yg2GHAZtAeYXF`, READY, staging, projet TEST, `live=false`.
+- Protection SSO relue : activée, `all_except_custom_domains`. Aucun secret de bypass ni nouveau lien de partage créé.
+- Livret distant réellement manipulé : `/l/recette-isolation-pilote-a-2f24ac`, arrivée publique conservée, rubriques Wi-Fi privées absentes, langues FR/EN sans traduction confidentielle. Les marqueurs ont ensuite été retirés et le livret original republié.
+- Les cinq scénarios privés et le parcours gestionnaire ont été vérifiés en local contre le backend TEST réel, **pas** intégralement sur Vercel. `vercel whoami` constate une CLI déconnectée ; la session SSO du navigateur permet le contrôle public. Aucun autre mécanisme de protection n’a été contourné.
+- Les scripts PowerShell préexistants n’ont pas été modifiés par ce sprint. Les preuves sauvegardées ne contiennent ni mot de passe, clé, jeton, session ni archive de données privées.
+
+Le premier essai de déploiement a échoué à l’installation : `npm ci` exigeait un verrou npm absent. Le déploiement READY utilise le `bun.lock` existant figé et `NITRO_PRESET=vercel`. Aucune dépendance ni architecture ajoutée.
+
+Le dernier `npm run check` passe avec la configuration publique TEST explicite : 31 migrations, 781 tests Vitest réussis/4 ignorés, 23 tests Node réussis/1 ignoré, lint sans erreur, TypeScript, build et smoke SSR. Scan de 136 fichiers publics compilés : zéro occurrence de la clé administrative connue, zéro motif de secret, zéro référence de connexion au projet de production. Une précédente compilation sans configuration TEST reprenait les valeurs par défaut du dépôt ; elle n’a pas été déployée et a été remplacée pour cette vérification.
+
+## Décision de sortie du sprint
+
+**P0-01 : corrigé et validé en TEST sur les chemins exercés.** Les originaux et l’archive privée sont conservés, les anciennes et nouvelles publications sont filtrées, les cinq séjours restent protégés. Les contrôles d’isolation acquis avant ce sprint sont préservés ; seuls les nouveaux accès privés de récupération ont été retestés.
+
+**Bêta privée : NON OUVERTE.** Aucun gestionnaire externe invité. Les preuves manquantes restantes sont :
+
+1. Livraison d’une invitation et récupération via e-mail/formulaire avec une boîte de recette autorisée ; les tests sur `example.invalid` ne peuvent pas le prouver. Conserver les inscriptions publiques fermées et utiliser le parcours administratif d’invitation déjà exercé.
+2. Recette intégrale sur le domaine Vercel protégé avec une authentification d’automatisation normale autorisée : nouveau gestionnaire, cinq séjours, messages et commande. La CLI n’a pas de session ; ne pas remplacer cette connexion par une modification SSO. Aucune clé à communiquer dans le chat.
+3. Restauration contrôlée complète du dump PostgreSQL/Auth dans une destination TEST autorisée si exigée par le protocole de récupération, validation du correctif de téléchargement médias, contrôle de fraîcheur et réception de l’alerte par le responsable. La restauration d’une ligne et de médias ainsi que la sauvegarde complète récente sont déjà prouvées séparément.
+
+Ces points sont des validations opérationnelles manquantes, pas de nouvelles fuites déclarées. Aucune nouvelle fonction commerciale n’est requise pour les fermer. Le pilote reste limité à un logement gratuit, sans paiement réel ni IA activée implicitement. Les décisions contractuelles, coûts continus et production restent séparées conformément à la liste fermée de l’audit.
+
+Les résultats et captures sont dans [le dossier de preuves](evidence/sprint-launch-20261202/README.md).

@@ -43,4 +43,34 @@ describe("public guide confidentiality boundary", () => {
       ).toEqual({ items: [{ label: "Adresse", text: "Nice" }] });
     },
   );
+  it("keeps arrival hours but excludes canonical access instructions and entire marked sections", () => {
+    expect(
+      publicGuideProjection({
+        sections: [
+          {
+            key: "arrival",
+            content: {
+              items: [
+                { fieldKey: "access", label: "Entrée", text: "Sous le pot rouge" },
+                { label: "Clés et accès", text: "Près du portail" },
+                { fieldKey: "arrival", label: "Heure", text: "16 h" },
+              ],
+            },
+          },
+          {
+            key: "custom",
+            title: "Note",
+            content: { visibility: "private", text: "Consigne réservée" },
+          },
+        ],
+      }),
+    ).toEqual({
+      sections: [
+        {
+          key: "arrival",
+          content: { items: [{ fieldKey: "arrival", label: "Heure", text: "16 h" }] },
+        },
+      ],
+    });
+  });
 });

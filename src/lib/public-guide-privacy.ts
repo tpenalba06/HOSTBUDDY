@@ -12,6 +12,12 @@ export function redactPublicValue(value: unknown): unknown {
   if (!value || typeof value !== "object") return value;
   const source = value as Record<string, unknown>;
   if (
+    (source["content"] as Record<string, unknown> | undefined)?.["visibility"] === "private" ||
+    (source["content"] as Record<string, unknown> | undefined)?.["private"] === true ||
+    /^(wifi|access|keys)$/i.test(String(source["fieldKey"] ?? "")) ||
+    /cl[eé]s?.*acc[eè]s|key collection|entry instructions|schl[üu]ssel.*zugang|entrega.*llaves|ritiro.*chiavi|entrega.*chaves/i.test(
+      String(source["label"] ?? ""),
+    ) ||
     source["visibility"] === "private" ||
     source["private"] === true ||
     ["label", "title", "fieldKey"].some((key) => confidentialText(String(source[key] ?? ""))) ||

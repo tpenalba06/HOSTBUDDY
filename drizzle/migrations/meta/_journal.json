@@ -211,6 +211,13 @@
       "when": 1791231753010,
       "tag": "0029_public_guide_privacy",
       "breakpoints": true
+    },
+    {
+      "idx": 30,
+      "version": "7",
+      "when": 1791231753011,
+      "tag": "0030_private_access_fields",
+      "breakpoints": true
     }
   ]
 }

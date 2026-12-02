@@ -120,6 +120,10 @@
     {
       "tag": "0029_public_guide_privacy",
       "sha256": "25a79f9e67d67430824b2cf4bde37067ef2a825d9c9e83ebba61834e5db7030f"
+    },
+    {
+      "tag": "0030_private_access_fields",
+      "sha256": "13c09213aff468045f1595556324f1826df79aab745857e379b988eaa190a8db"
     }
   ]
 }

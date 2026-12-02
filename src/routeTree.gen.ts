@@ -20,6 +20,7 @@ import { Route as OfflineRouteImport } from './routes/offline'
 import { Route as PhonePreviewRouteImport } from './routes/phone-preview'
 import { Route as AuthenticatedAppRouteImport } from './routes/_authenticated/app'
 import { Route as ApiBillingSyncRouteImport } from './routes/api/billing-sync'
+import { Route as ApiBookingNetworkTestRouteImport } from './routes/api/booking-network-test'
 import { Route as ApiStripeWebhookRouteImport } from './routes/api/stripe-webhook'
 import { Route as LSlugRouteImport } from './routes/l.$slug'
 import { Route as PayTokenRouteImport } from './routes/pay.$token'
@@ -103,6 +104,11 @@ const AuthenticatedAppRoute = AuthenticatedAppRouteImport.update({
 const ApiBillingSyncRoute = ApiBillingSyncRouteImport.update({
   id: '/api/billing-sync',
   path: '/api/billing-sync',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiBookingNetworkTestRoute = ApiBookingNetworkTestRouteImport.update({
+  id: '/api/booking-network-test',
+  path: '/api/booking-network-test',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiStripeWebhookRoute = ApiStripeWebhookRouteImport.update({
@@ -278,6 +284,7 @@ export interface FileRoutesByFullPath {
   '/phone-preview': typeof PhonePreviewRoute
   '/app': typeof AuthenticatedAppRouteWithChildren
   '/api/billing-sync': typeof ApiBillingSyncRoute
+  '/api/booking-network-test': typeof ApiBookingNetworkTestRoute
   '/api/stripe-webhook': typeof ApiStripeWebhookRoute
   '/l/$slug': typeof LSlugRoute
   '/pay/$token': typeof PayTokenRoute
@@ -319,6 +326,7 @@ export interface FileRoutesByTo {
   '/offline': typeof OfflineRoute
   '/phone-preview': typeof PhonePreviewRoute
   '/api/billing-sync': typeof ApiBillingSyncRoute
+  '/api/booking-network-test': typeof ApiBookingNetworkTestRoute
   '/api/stripe-webhook': typeof ApiStripeWebhookRoute
   '/l/$slug': typeof LSlugRoute
   '/pay/$token': typeof PayTokenRoute
@@ -363,6 +371,7 @@ export interface FileRoutesById {
   '/phone-preview': typeof PhonePreviewRoute
   '/_authenticated/app': typeof AuthenticatedAppRouteWithChildren
   '/api/billing-sync': typeof ApiBillingSyncRoute
+  '/api/booking-network-test': typeof ApiBookingNetworkTestRoute
   '/api/stripe-webhook': typeof ApiStripeWebhookRoute
   '/l/$slug': typeof LSlugRoute
   '/pay/$token': typeof PayTokenRoute
@@ -407,6 +416,7 @@ export interface FileRouteTypes {
     | '/phone-preview'
     | '/app'
     | '/api/billing-sync'
+    | '/api/booking-network-test'
     | '/api/stripe-webhook'
     | '/l/$slug'
     | '/pay/$token'
@@ -448,6 +458,7 @@ export interface FileRouteTypes {
     | '/offline'
     | '/phone-preview'
     | '/api/billing-sync'
+    | '/api/booking-network-test'
     | '/api/stripe-webhook'
     | '/l/$slug'
     | '/pay/$token'
@@ -491,6 +502,7 @@ export interface FileRouteTypes {
     | '/phone-preview'
     | '/_authenticated/app'
     | '/api/billing-sync'
+    | '/api/booking-network-test'
     | '/api/stripe-webhook'
     | '/l/$slug'
     | '/pay/$token'
@@ -534,6 +546,7 @@ export interface RootRouteChildren {
   OfflineRoute: typeof OfflineRoute
   PhonePreviewRoute: typeof PhonePreviewRoute
   ApiBillingSyncRoute: typeof ApiBillingSyncRoute
+  ApiBookingNetworkTestRoute: typeof ApiBookingNetworkTestRoute
   ApiStripeWebhookRoute: typeof ApiStripeWebhookRoute
   LSlugRoute: typeof LSlugRoute
   PayTokenRoute: typeof PayTokenRoute
@@ -627,6 +640,13 @@ declare module '@tanstack/react-router' {
       path: '/api/billing-sync'
       fullPath: '/api/billing-sync'
       preLoaderRoute: typeof ApiBillingSyncRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/booking-network-test': {
+      id: '/api/booking-network-test'
+      path: '/api/booking-network-test'
+      fullPath: '/api/booking-network-test'
+      preLoaderRoute: typeof ApiBookingNetworkTestRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/stripe-webhook': {
@@ -905,6 +925,7 @@ const rootRouteChildren: RootRouteChildren = {
   OfflineRoute: OfflineRoute,
   PhonePreviewRoute: PhonePreviewRoute,
   ApiBillingSyncRoute: ApiBillingSyncRoute,
+  ApiBookingNetworkTestRoute: ApiBookingNetworkTestRoute,
   ApiStripeWebhookRoute: ApiStripeWebhookRoute,
   LSlugRoute: LSlugRoute,
   PayTokenRoute: PayTokenRoute,

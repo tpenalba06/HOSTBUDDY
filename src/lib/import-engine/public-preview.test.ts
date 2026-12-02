@@ -3,6 +3,15 @@ import { extractDocument } from "./document-extractor";
 import { publicImportPreview, publicPreviewSchema, previewPastedDocument } from "./public-preview";
 
 describe("public import preview", () => {
+  it("keeps returning keys at departure out of the arrival instructions", () => {
+    const preview = previewPastedDocument(
+      "Bienvenue à la Maison des Pins. Arrivée : 16h. Départ : 10h. Avant de partir, fermez les fenêtres et déposez les clés à l'accueil.",
+    );
+    expect(preview.text?.departure).toContain("Avant de partir");
+    expect(preview.text?.access ?? "").not.toContain("Avant de partir");
+    expect(preview.arrival).toBe("16:00");
+    expect(preview.departure).toBe("10:00");
+  });
   it("reveals source photographs only after explicit reuse confirmation", () => {
     const result = {
       propertyName: null,

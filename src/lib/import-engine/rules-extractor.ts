@@ -3,6 +3,9 @@
 import type { ExtractedField, ExtractionResult, Extractor } from "./types";
 import { FIELD_DEFS } from "./fields";
 
+export const DEPARTURE_INSTRUCTIONS =
+  /(?:avant de partir|avant (?:votre|le) départ|before (?:you )?leave|before (?:your )?departure|antes de (?:salir|partir)|vor (?:der )?abreise|prima di partire|antes de sair)/iu;
+
 const RAW_RULES: Record<string, RegExp> = {
   address:
     /\b(adresse\s*[:-]|address\s*[:-]|direcci[oó]n\s*[:-]|anschrift\s*[:-]|indirizzo\s*[:-]|morada\s*[:-]|\d{1,4},?\s+(rue|avenue|av\.|boulevard|bd|chemin|impasse|route|allée|place|road|street|lane|drive|calle|avenida|straße|strasse|weg|platz|via|viale|piazza|rua|avenida)\b)/i,
@@ -177,7 +180,11 @@ export function extractFromText(text: string, baseConfidence = 0.85): Extraction
     const rule = RULES[def.key];
     const hits = rule
       ? snippets.filter((snippet) => {
-          if (!rule.test(snippet)) return false;
+          if (
+            !rule.test(snippet) &&
+            !(def.key === "departure" && DEPARTURE_INSTRUCTIONS.test(snippet))
+          )
+            return false;
           if (!TIME_FIELDS.has(def.key)) return true;
           const markers = timeMarkers(snippet);
           return !markers.length || markers.some((marker) => marker.key === def.key);

@@ -226,6 +226,16 @@ const copy: Record<Locale, readonly string[]> = {
   ],
 };
 export function addV1Copy(translations: Record<Locale, Record<string, string>>) {
+  const signupClosed: Record<Locale, string> = {
+    fr: "Les inscriptions publiques sont fermées pendant la bêta privée. Utilisez votre compte invité ou contactez l’équipe NONA.",
+    en: "Public registration is closed during the private beta. Use your invited account or contact the NONA team.",
+    es: "El registro público está cerrado durante la beta privada. Usa tu cuenta invitada o contacta con el equipo NONA.",
+    de: "Die öffentliche Registrierung ist während der privaten Beta geschlossen. Nutze dein eingeladenes Konto oder kontaktiere das NONA-Team.",
+    it: "Le iscrizioni pubbliche sono chiuse durante la beta privata. Usa il tuo account invitato o contatta il team NONA.",
+    pt: "As inscrições públicas estão fechadas durante a beta privada. Usa a tua conta convidada ou contacta a equipa NONA.",
+  };
+  for (const locale of Object.keys(signupClosed) as Locale[])
+    translations[locale]["auth.signupClosed"] = signupClosed[locale];
   const emptyCopies: Record<Locale, string> = {
     fr: "Aucun guide enregistré. Ouvrez un guide en ligne et choisissez « Enregistrer hors connexion ».",
     en: "No saved guides. Open a guide online and choose ‘Save offline’.",

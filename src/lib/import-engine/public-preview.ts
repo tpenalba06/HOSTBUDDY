@@ -2,7 +2,7 @@ import { extractDocument, MAX_IMPORT_CHARACTERS } from "./document-extractor";
 import { z } from "zod";
 import type { ExtractionResult } from "./types";
 import { detectAccommodationMood } from "@/components/guest/property-media";
-import { sourceSentences } from "./rules-extractor";
+import { sourceSentences, DEPARTURE_INSTRUCTIONS } from "./rules-extractor";
 import { photoRoleLabels } from "./photo-roles";
 
 // Source evidence and private free text stay out of the marketing preview.
@@ -184,6 +184,7 @@ export function publicImportPreview(
             (quote) =>
               quote &&
               !sensitive.test(quote) &&
+              (key !== "access" || !DEPARTURE_INSTRUCTIONS.test(quote)) &&
               (key !== "access" ||
                 !/bo[iî]te|portail|\bgate\b|\bportal\b|cache|hidden|versteck|escond/iu.test(quote)),
           );

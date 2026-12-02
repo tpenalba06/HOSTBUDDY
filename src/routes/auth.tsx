@@ -126,15 +126,18 @@ function AuthPage() {
     } catch (err) {
       const msg = (err as { message?: string }).message ?? "";
       setError(
-        /already registered/i.test(msg)
-          ? t("auth.existingError")
-          : /invalid login/i.test(msg)
-            ? t("auth.invalidLogin")
-            : /not confirmed/i.test(msg)
-              ? t("auth.confirmEmail")
-              : /weak|pwned/i.test(msg)
-                ? t("auth.weakPassword")
-                : t("auth.failed"),
+        (err as { code?: string }).code === "signup_disabled" ||
+          /signups? (?:not allowed|disabled|are disabled)/i.test(msg)
+          ? t("auth.signupClosed")
+          : /already registered/i.test(msg)
+            ? t("auth.existingError")
+            : /invalid login/i.test(msg)
+              ? t("auth.invalidLogin")
+              : /not confirmed/i.test(msg)
+                ? t("auth.confirmEmail")
+                : /weak|pwned/i.test(msg)
+                  ? t("auth.weakPassword")
+                  : t("auth.failed"),
       );
     } finally {
       setBusy(false);

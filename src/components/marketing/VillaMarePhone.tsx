@@ -9,9 +9,79 @@ import {
 import { importPublicPreview } from "@/lib/import-engine/public-preview.functions";
 import { importFailureText } from "@/lib/import-engine/import-failure";
 
+const formCopy = {
+  fr: [
+    "Essayez avec votre logement",
+    "Aperçu gratuit et sans compte. Si le lien est bloqué, collez le texte de l’annonce.",
+    "Coller un lien",
+    "Coller du texte",
+    "Lien public du logement",
+    "Texte de l’annonce",
+    "Je dispose des droits pour afficher les photos de cette annonce.",
+    "Lecture…",
+    "Générer mon aperçu",
+  ],
+  en: [
+    "Try it with your property",
+    "Free preview, no account needed. If a link is blocked, paste the listing text.",
+    "Paste a link",
+    "Paste text",
+    "Public listing URL",
+    "Listing text",
+    "I have permission to display this listing’s photos.",
+    "Reading…",
+    "Generate preview",
+  ],
+  es: [
+    "Pruébalo con tu alojamiento",
+    "Vista previa gratuita y sin cuenta. Si el enlace está bloqueado, pega el texto del anuncio.",
+    "Pegar un enlace",
+    "Pegar texto",
+    "Enlace público del alojamiento",
+    "Texto del anuncio",
+    "Tengo permiso para mostrar las fotos de este anuncio.",
+    "Leyendo…",
+    "Generar mi vista previa",
+  ],
+  de: [
+    "Mit deiner Unterkunft ausprobieren",
+    "Kostenlose Vorschau ohne Konto. Ist der Link gesperrt, füge den Anzeigentext ein.",
+    "Link einfügen",
+    "Text einfügen",
+    "Öffentlicher Unterkunftslink",
+    "Anzeigentext",
+    "Ich darf die Fotos dieser Anzeige anzeigen.",
+    "Wird gelesen…",
+    "Vorschau erstellen",
+  ],
+  it: [
+    "Prova con il tuo alloggio",
+    "Anteprima gratuita senza account. Se il link è bloccato, incolla il testo dell’annuncio.",
+    "Incolla un link",
+    "Incolla testo",
+    "Link pubblico dell’alloggio",
+    "Testo dell’annuncio",
+    "Ho il permesso di mostrare le foto di questo annuncio.",
+    "Lettura…",
+    "Genera la mia anteprima",
+  ],
+  pt: [
+    "Experimenta com o teu alojamento",
+    "Pré-visualização gratuita e sem conta. Se a ligação estiver bloqueada, cola o texto do anúncio.",
+    "Colar uma ligação",
+    "Colar texto",
+    "Ligação pública do alojamento",
+    "Texto do anúncio",
+    "Tenho autorização para mostrar as fotografias deste anúncio.",
+    "A ler…",
+    "Gerar a minha pré-visualização",
+  ],
+} as const;
+
 export function VillaMarePhone() {
   const { locale, t } = useI18n();
   const fr = locale === "fr";
+  const copy = formCopy[locale];
   const screen = useRef<HTMLDivElement>(null);
   const frame = useRef<HTMLIFrameElement>(null);
   const pastedText = useRef<HTMLTextAreaElement>(null);
@@ -136,14 +206,8 @@ export function VillaMarePhone() {
         onSubmit={submit}
         className="min-w-0 space-y-3 rounded-2xl bg-card p-4 text-foreground shadow-soft xl:order-2"
       >
-        <h2 className="font-display text-2xl">
-          {fr ? "Essayez avec votre logement" : "Try it with your property"}
-        </h2>
-        <p className="text-sm text-muted-foreground">
-          {fr
-            ? "Aperçu gratuit et sans compte. Si le lien est bloqué, collez le texte de l’annonce."
-            : "Free preview, no account needed. If a link is blocked, paste the listing text."}
-        </p>
+        <h2 className="font-display text-2xl">{copy[0]}</h2>
+        <p className="text-sm text-muted-foreground">{copy[1]}</p>
         <div className="flex flex-wrap gap-2">
           <button
             type="button"
@@ -152,7 +216,7 @@ export function VillaMarePhone() {
             className={`btn min-h-11 ${mode === "url" ? "btn-primary" : "btn-secondary"}`}
             onClick={() => setMode("url")}
           >
-            {fr ? "Coller un lien" : "Paste a link"}
+            {copy[2]}
           </button>
           <button
             type="button"
@@ -161,19 +225,11 @@ export function VillaMarePhone() {
             className={`btn min-h-11 ${mode === "text" ? "btn-primary" : "btn-secondary"}`}
             onClick={() => setMode("text")}
           >
-            {fr ? "Coller du texte" : "Paste text"}
+            {copy[3]}
           </button>
         </div>
         <label className="block space-y-1 text-sm font-semibold">
-          <span>
-            {mode === "url"
-              ? fr
-                ? "Lien public du logement"
-                : "Public listing URL"
-              : fr
-                ? "Texte de l’annonce"
-                : "Listing text"}
-          </span>
+          <span>{mode === "url" ? copy[4] : copy[5]}</span>
           {mode === "url" ? (
             <input
               key="url"
@@ -199,19 +255,11 @@ export function VillaMarePhone() {
         {mode === "url" && (
           <label className="flex items-start gap-2 text-xs">
             <input type="checkbox" name="photoRights" className="mt-0.5" />
-            {fr
-              ? "Je dispose des droits pour afficher les photos de cette annonce."
-              : "I have permission to display this listing’s photos."}
+            {copy[6]}
           </label>
         )}
         <button className="btn btn-primary min-h-12 w-full" disabled={pending || !scale}>
-          {pending
-            ? fr
-              ? "Lecture…"
-              : "Reading…"
-            : fr
-              ? "Générer mon aperçu"
-              : "Generate preview"}
+          {pending ? copy[7] : copy[8]}
         </button>
         {message && (
           <p className="text-sm" role="status">

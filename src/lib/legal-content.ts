@@ -117,7 +117,7 @@ export const legalDocuments: LegalDocument[] = [
       {
         title: "Offre et prix de l’abonnement",
         paragraphs: [
-          "Un logement est gratuit, sans carte bancaire. L’offre payante affiche 9,99 € par mois pour deux logements, puis 2,99 € par mois par logement supplémentaire. Ces montants sont les tarifs retenus. Le maintien de la franchise de TVA historique et la mention fiscale applicable restent à confirmer avant commercialisation ; ce brouillon n’ajoute aucune TVA aux montants annoncés.",
+          "Le premier logement est gratuit, sans carte bancaire. L’offre payante affiche 9,99 € par mois pour trois logements inclus, puis 2,99 € par mois par logement supplémentaire au-delà de trois. Ces montants sont les tarifs retenus. Le maintien de la franchise de TVA historique et la mention fiscale applicable restent à confirmer avant commercialisation ; ce brouillon n’ajoute aucune TVA aux montants annoncés.",
           "Les logements en brouillon et publiés sont comptés ; les logements archivés sont exclus. Au-delà de la capacité déjà payée pour la période, une augmentation donne lieu à une facturation au prorata et la capacité supplémentaire exige son paiement. Une diminution prépare le prochain renouvellement : elle ne déclenche pas de crédit automatique pour la période en cours. Le retour à un logement ou moins programme l’arrêt de l’offre payante à l’échéance, sous réserve de la synchronisation effective.",
           "Ces règles décrivent le fonctionnement examiné. Les prix, taxes et conséquences d’un changement doivent être communiqués avant l’engagement ; les modalités commerciales définitives restent à approuver.",
         ],

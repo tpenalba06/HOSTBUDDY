@@ -1,0 +1,9 @@
+{
+  "target": "local app, real TEST Auth",
+  "at": "2026-12-02T12:50:57.137Z",
+  "http": [
+    422
+  ],
+  "message": "Les inscriptions publiques sont fermées pendant la bêta privée. Utilisez votre compte invité ou contactez l’équipe NONA.",
+  "closedBetaMessage": true
+}

@@ -1,0 +1,93 @@
+{
+  "at": "2026-12-02T12:48:02.820Z",
+  "target": "local application",
+  "checks": [
+    {
+      "label": "conversion locale en",
+      "title": "Try it with your property"
+    },
+    {
+      "label": "conversion locale es",
+      "title": "Pruébalo con tu alojamiento"
+    },
+    {
+      "label": "conversion locale de",
+      "title": "Mit deiner Unterkunft ausprobieren"
+    },
+    {
+      "label": "conversion locale it",
+      "title": "Prova con il tuo alloggio"
+    },
+    {
+      "label": "conversion locale pt",
+      "title": "Experimenta com o teu alojamento"
+    },
+    {
+      "label": "conversion locale fr",
+      "title": "Essayez avec votre logement"
+    },
+    {
+      "label": "Petit-déjeuner · Démo",
+      "width": 1440,
+      "total": 45,
+      "simulatedConfirmation": true
+    },
+    {
+      "label": "Transfert · Démo",
+      "width": 1440,
+      "total": 35,
+      "simulatedConfirmation": true
+    },
+    {
+      "label": "Départ tardif · Démo",
+      "width": 1440,
+      "total": 25,
+      "simulatedConfirmation": true
+    },
+    {
+      "label": "reset and isolation",
+      "width": 1440,
+      "reset": true,
+      "financialRequests": 0,
+      "overflow": false
+    },
+    {
+      "label": "Petit-déjeuner · Démo",
+      "width": 390,
+      "total": 45,
+      "simulatedConfirmation": true
+    },
+    {
+      "label": "Transfert · Démo",
+      "width": 390,
+      "total": 35,
+      "simulatedConfirmation": true
+    },
+    {
+      "label": "Départ tardif · Démo",
+      "width": 390,
+      "total": 25,
+      "simulatedConfirmation": true
+    },
+    {
+      "label": "reset and isolation",
+      "width": 390,
+      "reset": true,
+      "financialRequests": 0,
+      "overflow": false
+    }
+  ],
+  "captures": [
+    "audit-import-fixed-1440-20261202.png",
+    "audit-service-45-1440-20261202.png",
+    "audit-service-35-1440-20261202.png",
+    "audit-service-25-1440-20261202.png",
+    "audit-import-fixed-390-20261202.png",
+    "audit-service-45-390-20261202.png",
+    "audit-service-35-390-20261202.png",
+    "audit-service-25-390-20261202.png"
+  ],
+  "fatal": {
+    "errorKind": "TimeoutError"
+  }
+}

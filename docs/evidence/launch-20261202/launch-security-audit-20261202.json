@@ -1,0 +1,380 @@
+{
+  "at": "2026-12-02T12:11:58.403Z",
+  "project": "mhhtnqfdkyudwyqlmnce",
+  "checks": [
+    {
+      "label": "two real authenticated sessions, separate organisations",
+      "state": "VALIDATED",
+      "accounts": 2,
+      "administrativeCreation": false
+    },
+    {
+      "label": "seed A/B 0",
+      "state": "VALIDATED",
+      "fixturePresent": true
+    },
+    {
+      "label": "seed A/B 1",
+      "state": "VALIDATED",
+      "fixturePresent": true
+    },
+    {
+      "label": "API isolation guide_sections",
+      "state": "VALIDATED",
+      "directions": [
+        {
+          "direction": "A to B",
+          "ownRows": 1,
+          "foreignRows": 0,
+          "patchHttp": 200,
+          "deleteHttp": 200,
+          "unchanged": true
+        },
+        {
+          "direction": "B to A",
+          "ownRows": 1,
+          "foreignRows": 0,
+          "patchHttp": 200,
+          "deleteHttp": 200,
+          "unchanged": true
+        }
+      ]
+    },
+    {
+      "label": "API isolation property_fields",
+      "state": "VALIDATED",
+      "directions": [
+        {
+          "direction": "A to B",
+          "ownRows": 1,
+          "foreignRows": 0,
+          "patchHttp": 200,
+          "deleteHttp": 200,
+          "unchanged": true
+        },
+        {
+          "direction": "B to A",
+          "ownRows": 1,
+          "foreignRows": 0,
+          "patchHttp": 200,
+          "deleteHttp": 200,
+          "unchanged": true
+        }
+      ]
+    },
+    {
+      "label": "API isolation services",
+      "state": "VALIDATED",
+      "directions": [
+        {
+          "direction": "A to B",
+          "ownRows": 1,
+          "foreignRows": 0,
+          "patchHttp": 200,
+          "deleteHttp": 200,
+          "unchanged": true
+        },
+        {
+          "direction": "B to A",
+          "ownRows": 1,
+          "foreignRows": 0,
+          "patchHttp": 200,
+          "deleteHttp": 200,
+          "unchanged": true
+        }
+      ]
+    },
+    {
+      "label": "API isolation orders",
+      "state": "VALIDATED",
+      "directions": [
+        {
+          "direction": "A to B",
+          "ownRows": 1,
+          "foreignRows": 0,
+          "patchHttp": 403,
+          "deleteHttp": 403,
+          "unchanged": true
+        },
+        {
+          "direction": "B to A",
+          "ownRows": 1,
+          "foreignRows": 0,
+          "patchHttp": 403,
+          "deleteHttp": 403,
+          "unchanged": true
+        }
+      ]
+    },
+    {
+      "label": "API isolation conversations",
+      "state": "VALIDATED",
+      "directions": [
+        {
+          "direction": "A to B",
+          "ownRows": 1,
+          "foreignRows": 0,
+          "patchHttp": 200,
+          "deleteHttp": 200,
+          "unchanged": true
+        },
+        {
+          "direction": "B to A",
+          "ownRows": 1,
+          "foreignRows": 0,
+          "patchHttp": 200,
+          "deleteHttp": 200,
+          "unchanged": true
+        }
+      ]
+    },
+    {
+      "label": "API isolation messages",
+      "state": "VALIDATED",
+      "directions": [
+        {
+          "direction": "A to B",
+          "ownRows": 1,
+          "foreignRows": 0,
+          "patchHttp": 403,
+          "deleteHttp": 403,
+          "unchanged": true
+        },
+        {
+          "direction": "B to A",
+          "ownRows": 1,
+          "foreignRows": 0,
+          "patchHttp": 403,
+          "deleteHttp": 403,
+          "unchanged": true
+        }
+      ]
+    },
+    {
+      "label": "API isolation section_media",
+      "state": "VALIDATED",
+      "directions": [
+        {
+          "direction": "A to B",
+          "ownRows": 1,
+          "foreignRows": 0,
+          "patchHttp": 200,
+          "deleteHttp": 200,
+          "unchanged": true
+        },
+        {
+          "direction": "B to A",
+          "ownRows": 1,
+          "foreignRows": 0,
+          "patchHttp": 200,
+          "deleteHttp": 200,
+          "unchanged": true
+        }
+      ]
+    },
+    {
+      "label": "API isolation organization_payment_accounts",
+      "state": "VALIDATED",
+      "directions": [
+        {
+          "direction": "A to B",
+          "ownRows": 1,
+          "foreignRows": 0,
+          "patchHttp": 403,
+          "unchanged": true
+        },
+        {
+          "direction": "B to A",
+          "ownRows": 1,
+          "foreignRows": 0,
+          "patchHttp": 403,
+          "unchanged": true
+        }
+      ]
+    },
+    {
+      "label": "API isolation properties",
+      "state": "VALIDATED",
+      "directions": [
+        {
+          "direction": "A to B",
+          "ownRows": 1,
+          "foreignRows": 0,
+          "patchHttp": 200,
+          "deleteHttp": 403,
+          "unchanged": true
+        },
+        {
+          "direction": "B to A",
+          "ownRows": 1,
+          "foreignRows": 0,
+          "patchHttp": 200,
+          "deleteHttp": 403,
+          "unchanged": true
+        }
+      ]
+    },
+    {
+      "label": "private Storage downloads and signed URLs",
+      "state": "VALIDATED",
+      "directions": [
+        {
+          "ownDownload": true,
+          "foreignDownload": false,
+          "foreignSignedUrl": false
+        },
+        {
+          "ownDownload": true,
+          "foreignDownload": false,
+          "foreignSignedUrl": false
+        }
+      ]
+    },
+    {
+      "label": "five private stay scenarios via real REST RPC",
+      "state": "VALIDATED",
+      "cases": [
+        {
+          "case": "valid",
+          "http": 200,
+          "secretReturned": true
+        },
+        {
+          "case": "expired",
+          "http": 404,
+          "secretReturned": false
+        },
+        {
+          "case": "revoked",
+          "http": 404,
+          "secretReturned": false
+        },
+        {
+          "case": "nonexistent",
+          "http": 404,
+          "secretReturned": false
+        },
+        {
+          "case": "other property",
+          "http": 404,
+          "secretReturned": false
+        }
+      ],
+      "publicGuidesExcludeSecrets": true,
+      "anonymousDirectRpcDenied": true,
+      "foreignOriginHttp": 403,
+      "httpTarget": "local application against real Supabase TEST",
+      "protectedVercelHttpEndpoints": "NOT_EXECUTED"
+    },
+    {
+      "label": "cross-organisation publish RPC refused",
+      "state": "VALIDATED",
+      "directions": 2
+    },
+    {
+      "label": "logout and new session 0",
+      "state": "VALIDATED",
+      "logout": true,
+      "reconnected": true,
+      "method": "official magic link, no email sent"
+    },
+    {
+      "label": "logout and new session 1",
+      "state": "VALIDATED",
+      "logout": true,
+      "reconnected": true,
+      "method": "official magic link, no email sent"
+    }
+  ],
+  "fixtures": "temporary, administrative seed, real user API checks",
+  "cleanup": [
+    {
+      "table": "guest_stay_access",
+      "revoked": true
+    },
+    {
+      "table": "guest_stay_access",
+      "revoked": true
+    },
+    {
+      "table": "guest_stay_access",
+      "revoked": true
+    },
+    {
+      "table": "organization_payment_accounts",
+      "removed": true
+    },
+    {
+      "table": "section_media",
+      "removed": true
+    },
+    {
+      "table": "messages",
+      "removed": true
+    },
+    {
+      "table": "conversations",
+      "removed": true
+    },
+    {
+      "table": "orders",
+      "removed": true
+    },
+    {
+      "table": "services",
+      "removed": true
+    },
+    {
+      "table": "property_fields",
+      "removed": true
+    },
+    {
+      "table": "guide_sections",
+      "removed": true
+    },
+    {
+      "table": "properties",
+      "removed": true
+    },
+    {
+      "table": "organization_payment_accounts",
+      "removed": true
+    },
+    {
+      "table": "section_media",
+      "removed": true
+    },
+    {
+      "table": "messages",
+      "removed": true
+    },
+    {
+      "table": "conversations",
+      "removed": true
+    },
+    {
+      "table": "orders",
+      "removed": true
+    },
+    {
+      "table": "services",
+      "removed": true
+    },
+    {
+      "table": "property_fields",
+      "removed": true
+    },
+    {
+      "table": "guide_sections",
+      "removed": true
+    },
+    {
+      "table": "properties",
+      "removed": true
+    },
+    {
+      "table": "Storage fixtures",
+      "removed": true
+    }
+  ]
+}

@@ -1,0 +1,140 @@
+{
+  "at": "2026-12-02T12:15:27.369Z",
+  "target": "local application, real Supabase TEST",
+  "checks": [
+    {
+      "label": "signup configuration and real form",
+      "state": "VALIDATED",
+      "settingsHttp": 200,
+      "publicSignupDisabled": true,
+      "formVisible": true,
+      "accountCreation": "NOT_EXECUTED"
+    },
+    {
+      "label": "password recovery form",
+      "state": "VALIDATED",
+      "formVisible": true,
+      "emailDelivery": "NOT_EXECUTED",
+      "passwordReset": "NOT_EXECUTED"
+    },
+    {
+      "label": "manager 0 initial dashboard",
+      "state": "NOT_VALIDATED",
+      "errorKind": "TimeoutError"
+    },
+    {
+      "label": "manager 0 /app/messages",
+      "state": "VALIDATED",
+      "loaded": true,
+      "headings": [
+        "Messages"
+      ]
+    },
+    {
+      "label": "manager 0 /app/orders",
+      "state": "VALIDATED",
+      "loaded": true,
+      "headings": [
+        "Commandes",
+        "Commandes en retard (1)",
+        "Aujourd’hui (0)"
+      ]
+    },
+    {
+      "label": "manager 0 /app/payments",
+      "state": "VALIDATED",
+      "loaded": true,
+      "headings": [
+        "Paiements",
+        "Abonnement HostBuddy",
+        "Paiements voyageurs"
+      ]
+    },
+    {
+      "label": "manager 0 /app/team",
+      "state": "VALIDATED",
+      "loaded": true,
+      "headings": []
+    },
+    {
+      "label": "manager 0 edit and republish existing TEST guide",
+      "state": "VALIDATED",
+      "editedAndRestored": true,
+      "publishClicked": true,
+      "published": true
+    },
+    {
+      "label": "manager 0 foreign direct URL",
+      "state": "VALIDATED",
+      "foreignNameNotShown": true
+    },
+    {
+      "label": "traveller 0 desktop and mobile",
+      "state": "NOT_VALIDATED",
+      "errorKind": "TimeoutError"
+    },
+    {
+      "label": "manager 1 initial dashboard",
+      "state": "NOT_VALIDATED",
+      "errorKind": "TimeoutError"
+    },
+    {
+      "label": "manager 1 /app/messages",
+      "state": "VALIDATED",
+      "loaded": true,
+      "headings": [
+        "Messages"
+      ]
+    },
+    {
+      "label": "manager 1 /app/orders",
+      "state": "VALIDATED",
+      "loaded": true,
+      "headings": [
+        "Commandes",
+        "Commandes en retard (1)",
+        "Aujourd’hui (0)"
+      ]
+    },
+    {
+      "label": "manager 1 /app/payments",
+      "state": "VALIDATED",
+      "loaded": true,
+      "headings": [
+        "Paiements",
+        "Abonnement HostBuddy",
+        "Paiements voyageurs"
+      ]
+    },
+    {
+      "label": "manager 1 /app/team",
+      "state": "VALIDATED",
+      "loaded": true,
+      "headings": []
+    },
+    {
+      "label": "manager 1 edit and republish existing TEST guide",
+      "state": "VALIDATED",
+      "editedAndRestored": true,
+      "publishClicked": true,
+      "published": true
+    },
+    {
+      "label": "manager 1 foreign direct URL",
+      "state": "VALIDATED",
+      "foreignNameNotShown": true
+    },
+    {
+      "label": "traveller 1 desktop and mobile",
+      "state": "NOT_VALIDATED",
+      "errorKind": "TimeoutError"
+    }
+  ],
+  "captures": [
+    "audit-signup-20261202.png",
+    "audit-recovery-20261202.png",
+    "audit-editor-0-20261202.png",
+    "audit-editor-1-20261202.png"
+  ],
+  "signupDisabled": true
+}

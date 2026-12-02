@@ -1,0 +1,66 @@
+{
+  "at": "2026-12-02T12:20:59.721Z",
+  "target": "local app with real TEST backend",
+  "checks": [
+    {
+      "label": "initial dashboard 0",
+      "urlPath": "/app",
+      "headings": [],
+      "alerts": [],
+      "ownNameVisible": false
+    },
+    {
+      "label": "traveller 0",
+      "width": 1440,
+      "visible": true,
+      "overflow": false
+    },
+    {
+      "label": "traveller 0",
+      "width": 390,
+      "visible": true,
+      "overflow": false
+    },
+    {
+      "label": "initial dashboard 1",
+      "urlPath": "/app",
+      "headings": [
+        "Mes hébergements",
+        "Recette Isolation Pilote B"
+      ],
+      "alerts": [],
+      "ownNameVisible": true
+    },
+    {
+      "label": "traveller 1",
+      "width": 1440,
+      "visible": true,
+      "overflow": false
+    },
+    {
+      "label": "traveller 1",
+      "width": 390,
+      "visible": true,
+      "overflow": false
+    },
+    {
+      "label": "structured Wi-Fi confidentiality at publication",
+      "state": "FAIL_P0",
+      "syntheticSecretPubliclyReadable": true,
+      "transport": "anonymous Supabase REST RPC",
+      "secretLogged": false
+    },
+    {
+      "label": "confidentiality probe cleanup",
+      "restored": true
+    }
+  ],
+  "captures": [
+    "audit-dashboard-0-20261202.png",
+    "audit-traveller-0-1440-20261202.png",
+    "audit-traveller-0-390-20261202.png",
+    "audit-dashboard-1-20261202.png",
+    "audit-traveller-1-1440-20261202.png",
+    "audit-traveller-1-390-20261202.png"
+  ]
+}

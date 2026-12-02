@@ -9,6 +9,7 @@ import { resolvePublishedMedia } from "./data/published-media.server";
 import { conciergeIdentity } from "./concierge-identity.server";
 import { createHostedOllamaTestDependencies } from "./concierge-ollama-hosted.server";
 import { createHostedOllamaMonthlyDependencies } from "./concierge-ollama-monthly.server";
+import { publicGuideProjection } from "./public-guide-privacy";
 
 // Early per-isolate throttle; cloud spend additionally requires the distributed
 // ledger, a reviewed billing envelope and an explicit server-side enable gate.
@@ -64,7 +65,7 @@ export async function conciergeResponse(request: Request) {
     const { data, error } = await client.rpc("get_public_guide", { _slug: parsed.data.slug });
     if (error) throw new Error("unavailable");
     if (!data) return Response.json({ error: "guide_unavailable" }, { status: 404, headers });
-    const guide = data as unknown as PublicGuide;
+    const guide = publicGuideProjection(data as unknown as PublicGuide);
     const dependencies = process.env["NONA_OLLAMA_TEST_ENABLE"]
       ? createHostedOllamaTestDependencies(identity)
       : process.env["NONA_OLLAMA_MONTHLY_ENABLE"]

@@ -739,6 +739,18 @@ function SectionRow({
                       <Trash2 />
                     </Button>
                   </div>
+                  <label className="mt-3 flex min-h-11 items-center gap-2 text-sm">
+                    <input
+                      type="checkbox"
+                      checked={item.visibility === "private"}
+                      onChange={(event) =>
+                        updateItem(index, {
+                          visibility: event.target.checked ? "private" : "public",
+                        })
+                      }
+                    />
+                    Confidentiel — réservé aux accès privés de séjour
+                  </label>
                 </div>
               ))}
             </div>

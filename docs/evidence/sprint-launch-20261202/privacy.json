@@ -1,0 +1,96 @@
+{
+  "at": "2026-12-02T14:42:02.284Z",
+  "project": "mhhtnqfdkyudwyqlmnce",
+  "target": "real Supabase TEST and local corrected application",
+  "checks": [
+    {
+      "label": "existing publication sanitized for anonymous and both authenticated sessions",
+      "state": "VALIDATED",
+      "clients": 3,
+      "publicFactPreserved": true
+    },
+    {
+      "label": "private authoring originals retained",
+      "state": "VALIDATED"
+    },
+    {
+      "label": "pre-migration publication archived, owner readable and cross-organisation/anonymous denied",
+      "state": "VALIDATED"
+    },
+    {
+      "label": "private stay defaults owner-only; raw legacy builders not callable",
+      "state": "VALIDATED"
+    },
+    {
+      "label": "new publication sanitized after fix",
+      "state": "VALIDATED"
+    },
+    {
+      "label": "confidential section media not public or downloadable anonymously",
+      "state": "VALIDATED"
+    },
+    {
+      "label": "public guide HTTP SSR excludes synthetic secrets",
+      "state": "VALIDATED",
+      "http": 200,
+      "cacheControl": "private, no-store"
+    },
+    {
+      "label": "unauthorized concierge receives no private fact",
+      "state": "VALIDATED",
+      "http": 200,
+      "providerCalls": 0
+    },
+    {
+      "label": "private stay valid",
+      "state": "VALIDATED",
+      "http": 200,
+      "browser": true,
+      "width": 390,
+      "confidentialReturned": true,
+      "noStore": true,
+      "fragmentRemoved": true
+    },
+    {
+      "label": "private stay expired",
+      "state": "VALIDATED",
+      "http": 404,
+      "browser": true,
+      "width": 390,
+      "confidentialReturned": false,
+      "noStore": true,
+      "fragmentRemoved": true
+    },
+    {
+      "label": "private stay revoked",
+      "state": "VALIDATED",
+      "http": 404,
+      "browser": true,
+      "width": 390,
+      "confidentialReturned": false,
+      "noStore": true,
+      "fragmentRemoved": true
+    },
+    {
+      "label": "private stay nonexistent",
+      "state": "VALIDATED",
+      "http": 404,
+      "browser": true,
+      "width": 390,
+      "confidentialReturned": false,
+      "noStore": true,
+      "fragmentRemoved": true
+    },
+    {
+      "label": "private stay other property",
+      "state": "VALIDATED",
+      "http": 404,
+      "browser": true,
+      "width": 390,
+      "confidentialReturned": false,
+      "noStore": true,
+      "fragmentRemoved": true
+    }
+  ],
+  "pendingCase": "other property"
+}

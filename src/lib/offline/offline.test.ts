@@ -10,6 +10,7 @@ import {
   restoreGuide,
   verifySnapshot,
   type OfflineSnapshot,
+  OFFLINE_DB,
 } from "./store";
 const snapshot = async (): Promise<OfflineSnapshot> => {
   const blob = new Blob(["complete media bytes"], { type: "video/mp4" });
@@ -50,6 +51,37 @@ beforeEach(async () => {
   for (const item of await listSnapshots()) await deleteSnapshot(item.slug);
 });
 describe("complete persistent offline snapshots", () => {
+  it("invalidates pre-privacy downloads and strips secrets from new saved guides", async () => {
+    await new Promise<void>((resolve, reject) => {
+      const request = indexedDB.deleteDatabase(OFFLINE_DB);
+      request.onsuccess = () => resolve();
+      request.onerror = () => reject(request.error);
+    });
+    await new Promise<void>((resolve, reject) => {
+      const request = indexedDB.open(OFFLINE_DB, 1);
+      request.onupgradeneeded = () =>
+        request.result.createObjectStore("guides", { keyPath: "slug" });
+      request.onsuccess = () => {
+        const tx = request.result.transaction("guides", "readwrite");
+        tx.objectStore("guides").put({ slug: "legacy", guide: { password: "old-secret" } });
+        tx.oncomplete = () => {
+          request.result.close();
+          resolve();
+        };
+      };
+      request.onerror = () => reject(request.error);
+    });
+    expect(await listSnapshots()).toEqual([]);
+    const value = await snapshot();
+    value.guide.sections.push({
+      id: "private",
+      key: "wifi",
+      title: "Wi-Fi",
+      content: { items: [{ label: "Mot de passe", text: "new-secret" }] },
+    });
+    await putSnapshot(value);
+    expect(JSON.stringify((await readSnapshot(value.slug))?.guide)).not.toContain("new-secret");
+  });
   it("survives closing and reopening the database; locally restores media without signed URLs", async () => {
     const value = await snapshot();
     await putSnapshot(value);

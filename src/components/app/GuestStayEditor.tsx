@@ -7,6 +7,27 @@ export function GuestStayEditor({ id, slug }: { id: string; slug: string }) {
   const [link, setLink] = useState("");
   const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState(false);
+  const [instructions, setInstructions] = useState("");
+  async function loadPrivateInstructions() {
+    setBusy(true);
+    try {
+      const { data, error } = await supabase.rpc("get_guest_stay_defaults", { _property: id });
+      if (error || !data || typeof data !== "object" || Array.isArray(data))
+        throw new Error("unavailable");
+      const text = data["entryInstructions"];
+      if (typeof text !== "string") throw new Error("unavailable");
+      setInstructions(text);
+      setNotice(
+        text.length > 4000
+          ? "Les originaux sont conservés. Réduis ces consignes à 4 000 caractères pour ce séjour."
+          : "Consignes privées chargées. Vérifie-les avant de créer le lien.",
+      );
+    } catch {
+      setNotice("Consignes privées indisponibles.");
+    } finally {
+      setBusy(false);
+    }
+  }
   const stays = useQuery({
     queryKey: ["guest-stay-access", id],
     enabled: open,
@@ -53,6 +74,7 @@ export function GuestStayEditor({ id, slug }: { id: string; slug: string }) {
       if (error || !token || !/^[0-9a-f]{64}$/.test(token)) throw new Error("unavailable");
       setLink(`${location.origin}/l/${encodeURIComponent(slug)}#stay=${token}`);
       form.reset();
+      setInstructions("");
       await stays.refetch();
     } catch {
       setNotice("Impossible de créer cet accès. Vérifie les dates ou réessaie.");
@@ -95,6 +117,18 @@ export function GuestStayEditor({ id, slug }: { id: string; slug: string }) {
             Ajoute ici les consignes et identifiants réservés au voyageur. Partage le lien
             uniquement avec lui.
           </p>
+          <p className="text-sm">
+            Les rubriques Wi-Fi et Accès et clés restent privées. Elles ne sont pas publiées dans le
+            livret public.
+          </p>
+          <button
+            type="button"
+            className="btn btn-secondary min-h-11"
+            disabled={busy}
+            onClick={() => void loadPrivateInstructions()}
+          >
+            Reprendre les consignes privées du logement
+          </button>
           <form className="grid gap-3" onSubmit={issue}>
             <div className="grid gap-3 sm:grid-cols-2">
               <label>
@@ -108,7 +142,14 @@ export function GuestStayEditor({ id, slug }: { id: string; slug: string }) {
             </div>
             <label>
               Consignes privées d’arrivée
-              <textarea className={input} name="instructions" maxLength={4000} rows={3} />
+              <textarea
+                className={input}
+                name="instructions"
+                maxLength={4000}
+                rows={3}
+                value={instructions}
+                onChange={(event) => setInstructions(event.target.value)}
+              />
             </label>
             <div className="grid gap-3 sm:grid-cols-2">
               <label>

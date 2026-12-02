@@ -1,4 +1,5 @@
 import type { GuideViewData } from "@/components/guest/guide-model";
+import { publicGuideProjection } from "@/lib/public-guide-privacy";
 import { MEDIA_LIMITS } from "@/components/guest/property-media";
 import { validateMediaUpload } from "@/lib/data/media-validation";
 import {
@@ -151,6 +152,7 @@ async function performSaveGuideOffline(
   signal?: AbortSignal,
 ) {
   if (!/^[a-zA-Z0-9_-]{1,80}$/.test(slug)) throw new Error("Ce guide ne peut pas être enregistré.");
+  guide = publicGuideProjection(guide);
   onProgress("Préparation du guide…");
   const previous = await listSnapshots();
   const used = previous

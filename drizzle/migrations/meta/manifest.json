@@ -116,6 +116,10 @@
     {
       "tag": "0028_list_guest_stay_access",
       "sha256": "da0ff4470591b41ed41b26a0799f627227ba1c4868ab843a55ab3da74e105737"
+    },
+    {
+      "tag": "0029_public_guide_privacy",
+      "sha256": "25a79f9e67d67430824b2cf4bde37067ef2a825d9c9e83ebba61834e5db7030f"
     }
   ]
 }

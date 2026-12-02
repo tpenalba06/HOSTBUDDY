@@ -1,6 +1,15 @@
 /* Public guest reader only. No caching of manager pages, API responses or credentials. */
 self.addEventListener("install", () => self.skipWaiting());
-self.addEventListener("activate", (event) => event.waitUntil(self.clients.claim()));
+self.addEventListener("activate", (event) =>
+  event.waitUntil(
+    (async () => {
+      // Previously downloaded shells can contain the old unsanitized reader.
+      for (const name of await caches.keys())
+        if (name.startsWith("hb-guest-shell-")) await caches.delete(name);
+      await self.clients.claim();
+    })(),
+  ),
+);
 async function storedShell(request) {
   for (const name of (await caches.keys())
     .filter((value) => value.startsWith("hb-guest-shell-"))
@@ -12,8 +21,12 @@ async function storedShell(request) {
 }
 async function saved(slug) {
   return new Promise((resolve) => {
-    const request = indexedDB.open("hostbuddy-guest-offline-v1", 1);
-    request.onupgradeneeded = () => request.result.createObjectStore("guides", { keyPath: "slug" });
+    const request = indexedDB.open("hostbuddy-guest-offline-v1", 2);
+    request.onupgradeneeded = () => {
+      if (request.result.objectStoreNames.contains("guides"))
+        request.transaction.objectStore("guides").clear();
+      else request.result.createObjectStore("guides", { keyPath: "slug" });
+    };
     request.onerror = () => resolve(false);
     request.onsuccess = () => {
       const db = request.result;

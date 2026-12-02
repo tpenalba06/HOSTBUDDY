@@ -7,6 +7,7 @@ import { reportOperationalEvent } from "@/lib/operational-events.server";
 import { resolvePublishedMedia } from "./published-media.server";
 import type { PropertyMediaConfig } from "@/components/guest/property-media";
 import type { Database } from "@/integrations/supabase/types";
+import { publicGuideProjection } from "@/lib/public-guide-privacy";
 
 export interface PublicSection {
   id: string;
@@ -83,6 +84,7 @@ export interface PublicGuide {
 export const getPublicGuide = createServerFn({ method: "GET" })
   .inputValidator((d) => z.object({ slug: z.string().min(1).max(80) }).parse(d))
   .handler(async ({ data }): Promise<PublicGuide | null> => {
+    setResponseHeader("Cache-Control", "private, no-store");
     const sb = createClient<Database>(
       process.env["SUPABASE_URL"]!,
       process.env["SUPABASE_PUBLISHABLE_KEY"]!,
@@ -96,7 +98,7 @@ export const getPublicGuide = createServerFn({ method: "GET" })
       reportOperationalEvent("guide_snapshot_failed");
       throw new Error("unavailable");
     }
-    const result = (guide as unknown as PublicGuide | null) ?? null;
+    const result = publicGuideProjection((guide as unknown as PublicGuide | null) ?? null);
     if (!result) return null;
     const snapshotMs = performance.now() - started;
     const mediaStarted = performance.now();

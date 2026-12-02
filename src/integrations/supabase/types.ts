@@ -1365,6 +1365,7 @@ export type Database = {
         Returns: { id: string; opens_at: string; expires_at: string; revoked_at: string | null }[]
       }
       revoke_guest_stay_access: { Args: { _property: string; _id: string }; Returns: boolean }
+      get_guest_stay_defaults: { Args: { _property: string }; Returns: Json }
       read_guest_stay_access: { Args: { _slug: string; _token: string }; Returns: Json }
       has_paid_publication_access: { Args: { _org: string }; Returns: boolean }
       invite_organization_member: {

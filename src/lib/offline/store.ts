@@ -1,4 +1,5 @@
 import type { GuideViewData } from "@/components/guest/guide-model";
+import { publicGuideProjection } from "@/lib/public-guide-privacy";
 export const OFFLINE_DB = "hostbuddy-guest-offline-v1";
 export const OFFLINE_STORE = "guides";
 export interface SavedMedia {
@@ -19,9 +20,12 @@ export interface OfflineSnapshot {
 }
 function openDB() {
   return new Promise<IDBDatabase>((resolve, reject) => {
-    const request = indexedDB.open(OFFLINE_DB, 1);
-    request.onupgradeneeded = () =>
-      request.result.createObjectStore(OFFLINE_STORE, { keyPath: "slug" });
+    const request = indexedDB.open(OFFLINE_DB, 2);
+    request.onupgradeneeded = () => {
+      if (request.result.objectStoreNames.contains(OFFLINE_STORE))
+        request.transaction!.objectStore(OFFLINE_STORE).clear();
+      else request.result.createObjectStore(OFFLINE_STORE, { keyPath: "slug" });
+    };
     request.onsuccess = () => resolve(request.result);
     request.onerror = () =>
       reject(new Error("Le stockage local n’est pas disponible sur cet appareil."));
@@ -47,7 +51,9 @@ async function operation<T>(
   }
 }
 export const putSnapshot = (snapshot: OfflineSnapshot) =>
-  operation("readwrite", (store) => store.put(snapshot));
+  operation("readwrite", (store) =>
+    store.put({ ...snapshot, guide: publicGuideProjection(snapshot.guide) }),
+  );
 export const readSnapshot = (slug: string) =>
   operation<OfflineSnapshot | undefined>("readonly", (store) => store.get(slug));
 export const listSnapshots = () =>
@@ -81,9 +87,9 @@ export async function verifySnapshot(snapshot: OfflineSnapshot) {
 export function restoreGuide(snapshot: OfflineSnapshot) {
   const urls = new Map(snapshot.media.map((item) => [item.id, URL.createObjectURL(item.blob)]));
   const guide: GuideViewData = {
-    ...snapshot.guide,
+    ...publicGuideProjection(snapshot.guide),
     ...(urls.has("guide:cover") ? { coverUrl: urls.get("guide:cover")! } : {}),
-    sections: snapshot.guide.sections.map((section) => ({
+    sections: publicGuideProjection(snapshot.guide).sections.map((section) => ({
       ...section,
       media:
         section.media?.map((item) => ({
@@ -93,7 +99,7 @@ export function restoreGuide(snapshot: OfflineSnapshot) {
         })) ?? [],
     })),
     services:
-      snapshot.guide.services?.map((item) => ({
+      publicGuideProjection(snapshot.guide).services?.map((item) => ({
         ...item,
         imagePath: urls.get(`service:${item.id}`) ?? item.imagePath ?? null,
       })) ?? [],

@@ -4,6 +4,7 @@ export type GuideContentItem = {
   label: string;
   text: string;
   fieldKey?: string;
+  visibility?: "public" | "private";
 };
 
 export type GuideContent = {
@@ -26,7 +27,14 @@ export function readGuideContent(value: unknown): GuideContent {
         const label = cleanString(item["label"], 120);
         const text = cleanString(item["text"], 10_000);
         const fieldKey = cleanString(item["fieldKey"], 80);
-        return [{ label, text, ...(fieldKey ? { fieldKey } : {}) }];
+        return [
+          {
+            label,
+            text,
+            ...(fieldKey ? { fieldKey } : {}),
+            ...(item["visibility"] === "private" ? { visibility: "private" as const } : {}),
+          },
+        ];
       })
     : [];
   const phones = Array.isArray(source["phones"])
@@ -69,10 +77,19 @@ export function sanitizeGuideItems(
     if (fieldKey) {
       if (seenFieldKeys.has(fieldKey)) return [];
       seenFieldKeys.add(fieldKey);
-      return [{ label: label || FIELD_BY_KEY[fieldKey]?.label || "", text, fieldKey }];
+      return [
+        {
+          label: label || FIELD_BY_KEY[fieldKey]?.label || "",
+          text,
+          fieldKey,
+          ...(item.visibility === "private" ? { visibility: "private" as const } : {}),
+        },
+      ];
     }
     if (!label && !text) return [];
-    return [{ label, text }];
+    return [
+      { label, text, ...(item.visibility === "private" ? { visibility: "private" as const } : {}) },
+    ];
   });
 }
 
@@ -128,6 +145,7 @@ export function mergeFieldIntoGuideContent(
     fieldKey: field.key,
     label: field.label,
     text: field.value?.trim() ?? "",
+    ...(items[index]?.visibility === "private" ? { visibility: "private" as const } : {}),
   };
   const nextItems = [...items];
   if (index >= 0) {

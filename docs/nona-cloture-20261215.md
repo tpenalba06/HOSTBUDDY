@@ -10,6 +10,10 @@ La demande réelle de récupération depuis le formulaire Vercel sur la boîte d
 
 Pour la recette de livraison, choisir une boîte de test explicitement autorisée et un routage limité à cette boîte sans réactiver les envois aux comptes restaurés. Le service intégré Supabase limite les destinataires aux membres de l’équipe. Ne pas accorder à un pilote externe des permissions d’administration pour recevoir un e-mail. Vérifier invitation, réception, formulaire, refus de l’ancien mot de passe et reconnexion avant ouverture.
 
+### Formulaire de récupération vérifié après 89688d5
+
+Le 15 décembre, génération administrative d’un lien de récupération sur le gestionnaire fictif A, sans envoi externe. Navigateur vierge, interface NONA locale sur localhost:3000 connectée à Supabase TEST réel. Le retour vers /auth?mode=reset a chargé le formulaire et le changement a reçu PUT /auth/v1/user HTTP 200. Redirection /app observée. Ancien mot de passe refusé (invalid_credentials), nouveau accepté pour le même compte, coffre chiffré relu, réutilisation du lien refusée (otp_expired). Cette preuve couvre le formulaire et le backend, sans livraison par e-mail et sans validation du formulaire de réinitialisation sur la Preview distante.
+
 ## Recette distante
 
 [Livret pilote](https://nona-concierge-test-20261020-c5zdibdrj.vercel.app/l/nona-sprint-maison-pilote-fictive-2a7382) sur dpl_DABZU1eQVhin7B5Yg2GHAZtAeYXF, READY staging.
@@ -17,7 +21,7 @@ Pour la recette de livraison, choisir une boîte de test explicitement autorisé
 - Gestionnaire par session Supabase TEST normale avec mot de passe du pilote fictif. Lecture du logement 200 puis publish_property 204. Générateur src/lib/qr.ts avec origine distante, PNG et SVG produits. [PNG](evidence/closing-20261215/qr.png) décodé avec jsQR 1.4.0, destination identique au livret ouvert dans la Preview. Écran gestionnaire Vercel non validé.
 - Navigateur voyageur Vercel, titre du pilote et rubriques affichés. Message envoyé depuis le formulaire. Session pilote, lecture de la conversation 200 avec texte exact, réponse 201, mise à jour 204. Réponse vérifiée dans la conversation du navigateur voyageur.
 - Service de recette gratuit, quantité 1, reçu affiché en attente à 0 EUR. Lecture gestionnaire 200, même référence, total 0 et statut pending. Aucun paiement.
-- Fragment de séjour inexistant de 64 zéros retiré, refus visible. Pas de statut HTTP déduit du rendu. Les cinq réponses HTTP distantes et quatre autres rendus restent à contrôler. Les [preuves précédentes](nona-launch-sprint-20261202.md) concernent une application locale reliée à Supabase TEST. CLI Vercel déconnectée, SSO du navigateur actif.
+- Fragment de séjour inexistant de 64 zéros retiré, refus visible. Pas de statut HTTP déduit du rendu. Les cinq réponses HTTP distantes et quatre autres rendus restent à contrôler. Les [preuves précédentes](nona-launch-sprint-20261202.md) concernent une application locale reliée à Supabase TEST. La CLI Vercel est connectée à une autre équipe. Le projet TEST est absent de son périmètre et la demande de lecture de la Preview a renvoyé 302. Aucune protection désactivée.
 
 ## Exploitation
 

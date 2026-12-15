@@ -4,7 +4,11 @@ Base 6a782c37630f410ad611a5b1b1b9348cd60bfc93 sur work/nona-commercial-beta. Auc
 
 ## Auth
 
-Une génération administrative de lien de récupération sur le pilote fictif a renvoyé localhost dans redirect_to pour la destination demandée https://nona-concierge-test-20261020-c5zdibdrj.vercel.app/auth?mode=reset. Aucun lien envoyé ni consommé. Les formulaires de connexion et récupération sont accessibles sous SSO. CLI et tableau de bord Supabase sans session de gestion. Ajouter uniquement cette URL précise aux redirections TEST, vérifier la destination effective puis tester invitation, livraison, définition et réinitialisation par formulaire, rejet de l’ancien mot de passe et reconnexion. Conserver les inscriptions publiques fermées.
+Après le checkpoint 5a10ba3, la redirection vers localhost a été corrigée pour la Preview. Une seule entrée exacte ajoutée sur Supabase TEST, https://nona-concierge-test-20261020-c5zdibdrj.vercel.app/auth?mode=reset. Aucun joker, aucune modification de Site URL ni des inscriptions. Nouvelle génération administrative de récupération sur le pilote fictif, redirect_to identique à la destination demandée. Ce lien n’a pas été consommé.
+
+La demande réelle de récupération depuis le formulaire Vercel sur la boîte de recette existante a affiché « Sign-in failed. Please try again. ». Journaux du 15 décembre vers 20 h 42 UTC, POST /auth/v1/recover HTTP 403, « External email disabled on isolated recovery TEST ». Fonction nona_recovery_private.block_email vérifiée en lecture seule. La protection de la [cible de reprise](nona-isolated-recovery-permissions-20261009.md) est intentionnelle et reste active. Aucun SMTP personnalisé configuré. Aucune réception observée. Le compte existant n’a pas été modifié. La tentative d’invitation vers un alias distinct a été arrêtée par le contrôle automatique avant exécution.
+
+Pour la recette de livraison, choisir une boîte de test explicitement autorisée et un routage limité à cette boîte sans réactiver les envois aux comptes restaurés. Le service intégré Supabase limite les destinataires aux membres de l’équipe. Ne pas accorder à un pilote externe des permissions d’administration pour recevoir un e-mail. Vérifier invitation, réception, formulaire, refus de l’ancien mot de passe et reconnexion avant ouverture.
 
 ## Recette distante
 

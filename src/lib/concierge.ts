@@ -334,7 +334,19 @@ export function guidedProposal(input: ConciergeRequest, guide: PublicGuide, now 
       /\b(?:aucune urgence|pas d['’ ]urgence|sans (?:aucune )?urgence|sans (?:declencher|creer) (?:une |d['’ ])?urgence)\b/g,
       "",
     );
-  if (emergency.test(emergencyText))
+  // Exclude only the ambiguous noun, never another warning in the same message.
+  const warningText = emergencyText.replace(
+    /\b(?:fireplaces?|feuerstellen?|couvre[- ]feu|bavaria)\b/g,
+    "",
+  );
+  if (
+    emergency.test(warningText) ||
+    /\bfeu\b/.test(warningText) ||
+    (warningText !== emergencyText &&
+      /\b(?:smoke|smoking|burning|flames?|rauch|qualm|brennt|flammen|fumee|brule|flammes?|fumaca|chamas?)\b/.test(
+        warningText,
+      ))
+  )
     return { intent: "emergency", draft, serviceIds: [], factKeys: sectionKeys("contact") };
   if (
     /statut|suivi|status|tracking|ou en est|where.*(?:order|breakfast)|estado|stato|pedido|bestellung/.test(

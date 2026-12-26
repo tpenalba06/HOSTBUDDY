@@ -44,9 +44,9 @@ export const Route = createFileRoute("/_authenticated/app/")({
 });
 
 function Home() {
-  const { locale } = useI18n();
+  const { locale, t } = useI18n();
   const { published } = Route.useSearch();
-  const [copyStatus, setCopyStatus] = useState<"copied" | "failed">();
+  const [copyStatus, setCopyStatus] = useState<{ slug: string; ok: boolean }>();
   const nav = useNavigate();
   const org = useOrg();
   const queryClient = useQueryClient();
@@ -70,10 +70,16 @@ function Home() {
       {publishedProperty && (
         <section className="surface mt-4 flex flex-wrap items-center justify-between gap-3 p-4">
           <p role="status">
-            {locale === "fr"
-              ? `Livret publié · ${publishedProperty.name}`
-              : `Guide published · ${publishedProperty.name}`}
+            {t("manager.guidePublished")} · {publishedProperty.name}
           </p>
+          <a
+            className="btn btn-secondary min-h-11"
+            href={`/l/${encodeURIComponent(publishedProperty.slug)}`}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            {t("manager.openGuide")}
+          </a>
           <button
             type="button"
             className="btn btn-secondary min-h-11"
@@ -82,24 +88,26 @@ function Home() {
                 await navigator.clipboard.writeText(
                   new URL(`/l/${encodeURIComponent(publishedProperty.slug)}`, location.origin).href,
                 );
-                setCopyStatus("copied");
+                setCopyStatus({ slug: publishedProperty.slug, ok: true });
               } catch {
-                setCopyStatus("failed");
+                setCopyStatus({ slug: publishedProperty.slug, ok: false });
               }
             }}
           >
-            {copyStatus === "copied"
-              ? locale === "fr"
-                ? "Lien copié"
-                : "Link copied"
-              : locale === "fr"
-                ? "Copier le lien"
-                : "Copy link"}
+            {copyStatus?.slug === publishedProperty.slug && copyStatus.ok
+              ? t("manager.linkCopied")
+              : t("payments.copy")}
           </button>
-          {copyStatus === "failed" && (
-            <a className="underline" href={`/l/${encodeURIComponent(publishedProperty.slug)}`}>
-              {locale === "fr" ? "Ouvrir le livret" : "Open guide"}
-            </a>
+          {copyStatus?.slug === publishedProperty.slug && !copyStatus.ok && (
+            <input
+              aria-label={t("payments.copy")}
+              className="field w-full"
+              readOnly
+              value={
+                new URL(`/l/${encodeURIComponent(publishedProperty.slug)}`, location.origin).href
+              }
+              onFocus={(event) => event.currentTarget.select()}
+            />
           )}
         </section>
       )}

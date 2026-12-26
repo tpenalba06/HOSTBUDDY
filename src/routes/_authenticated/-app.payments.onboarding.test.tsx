@@ -9,6 +9,7 @@ const state = vi.hoisted(() => ({
   status: null as unknown,
   statusError: false,
   statusFetching: false,
+  propertyCount: 1,
   manage: vi.fn(),
   navigate: vi.fn(),
   refetch: vi.fn(),
@@ -37,7 +38,10 @@ vi.mock("@tanstack/react-query", () => ({
           data: {
             overview: {
               config: { mode: "test", billing: true },
-              quote: { monthlyCents: 0, propertyCount: 1 },
+              quote: {
+                ...subscriptionQuote(state.propertyCount),
+                propertyCount: state.propertyCount,
+              },
               account: { charges_enabled: true },
               confirmedOrders: [{ id: "order-test", total_amount: 15, services: { name: "Test" } }],
               payments: [],
@@ -49,7 +53,13 @@ vi.mock("@tanstack/react-query", () => ({
         },
 }));
 vi.mock("@/components/app/useOrg", () => ({ useOrg: () => state.org }));
-vi.mock("@/lib/i18n", () => ({ useI18n: () => ({ locale: "fr", t: (key: string) => key }) }));
+vi.mock("@/lib/i18n", () => ({
+  useI18n: () => ({
+    locale: "fr",
+    t: (key: string) => (key === "payments.counter" ? "{count} · {amount} / mois" : key),
+  }),
+}));
+import { subscriptionQuote } from "@/lib/integrations/payment-policy";
 vi.mock("@/lib/integrations/payments.functions", () => ({ managePayments: state.manage }));
 import { Route } from "./app.payments";
 const Page = Route.options.component as ComponentType;
@@ -83,6 +93,7 @@ describe("Connect onboarding manager page", () => {
     vi.clearAllMocks();
     window.sessionStorage.clear();
     state.org.role = "owner";
+    state.propertyCount = 1;
     state.search = {};
     state.status = connected();
     state.statusError = false;
@@ -97,6 +108,29 @@ describe("Connect onboarding manager page", () => {
     container.remove();
     vi.unstubAllGlobals();
   });
+
+  it.each([
+    [1, 0],
+    [2, 999],
+    [3, 999],
+    [4, 1298],
+    [10, 3092],
+    [30, 9072],
+    [100, 30002],
+  ])(
+    "shows the quoted monthly amount for %i properties without a conflicting price",
+    async (count, cents) => {
+      state.propertyCount = count;
+      await render();
+      const card = container.querySelector("section")!;
+      const price = new Intl.NumberFormat("fr", { style: "currency", currency: "EUR" }).format(
+        cents / 100,
+      );
+      expect(card.querySelector(".font-display")?.textContent).toBe(
+        count === 1 ? "payments.free" : `${count} · ${price} / mois`,
+      );
+    },
+  );
 
   it("a new manager must choose a country and explicitly consent before connecting", async () => {
     state.status = { config: { connect: true }, account: null, onboarding: null };
@@ -148,9 +182,24 @@ describe("Connect onboarding manager page", () => {
     state.status = connected(true);
     await render();
     expect(container.textContent).toContain("payments.paymentLink");
+    state.manage.mockResolvedValueOnce({ url: "https://example.invalid/order" });
+    await act(async () => button("payments.paymentLink").click());
+    expect(container.textContent).toContain("https://example.invalid/order");
     state.statusError = true;
     await render();
     expect(container.textContent).not.toContain("payments.paymentLink");
+    expect(container.textContent).not.toContain("https://example.invalid/order");
+  });
+  it("does not leave an old link on screen after a failed payment link request", async () => {
+    state.status = connected(true);
+    await render();
+    state.manage.mockResolvedValueOnce({ url: "https://example.invalid/old" });
+    await act(async () => button("payments.paymentLink").click());
+    expect(container.textContent).toContain("https://example.invalid/old");
+    state.manage.mockRejectedValueOnce(new Error("unavailable"));
+    await act(async () => button("payments.paymentLink").click());
+    expect(container.querySelector("[role=alert]")).toBeTruthy();
+    expect(container.textContent).not.toContain("https://example.invalid/old");
   });
   it("refreshing Connect uses only its status endpoint", async () => {
     await render();

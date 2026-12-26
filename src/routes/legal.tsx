@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useI18n } from "@/lib/i18n";
 import { LanguageSelect } from "@/components/i18n/LanguageSelect";
-import { legalDocuments, legalPublicationGaps, legalRevision } from "@/lib/legal-content";
+import { legalDocuments, legalRevision } from "@/lib/legal-content";
 export const Route = createFileRoute("/legal")({
   head: () => ({
     meta: [
@@ -41,16 +41,6 @@ function LegalPreparation() {
             </a>
           ))}
         </nav>
-        <aside aria-labelledby="legal-missing" className="mt-6 rounded-xl border p-4">
-          <h2 id="legal-missing" className="text-xl font-semibold">
-            À compléter avant commercialisation
-          </h2>
-          <ul className="mt-3 list-disc space-y-2 pl-5">
-            {legalPublicationGaps.map((gap) => (
-              <li key={gap}>{gap}</li>
-            ))}
-          </ul>
-        </aside>
         {legalDocuments.map((document) => (
           <section
             key={document.id}

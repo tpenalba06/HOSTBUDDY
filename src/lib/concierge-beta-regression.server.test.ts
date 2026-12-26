@@ -23,6 +23,26 @@ const request = (message: string, locale = "fr") =>
   });
 afterEach(() => vi.useRealTimers());
 
+it.each([
+  ["en", "Is there a fireplace in the living room?"],
+  ["de", "Wo ist die Feuerstelle im Garten?"],
+  ["fr", "Est-ce qu’il y a un couvre-feu ce soir ?"],
+  ["pt", "O apartamento fica na Bavária?"],
+])("keeps ordinary %s guest questions out of emergency guidance", (locale, message) => {
+  expect(guidedProposal(request(message, locale), localGuide()).intent).not.toBe("emergency");
+});
+
+it.each([
+  ["en", "There is a fire in the fireplace and smoke in the room!"],
+  ["en", "Smoke from the fireplace is filling our room!"],
+  ["de", "Die Feuerstelle brennt!"],
+  ["de", "Feuer! Die Feuerstelle brennt."],
+  ["fr", "Au feu !"],
+  ["pt", "Há uma avaria na cozinha."],
+])("still recognises an explicit %s emergency", (locale, message) => {
+  expect(guidedProposal(request(message, locale), localGuide()).intent).toBe("emergency");
+});
+
 it("does not mistake German entspannen for the French emergency word panne", () => {
   const message =
     "Hallo Nona, wir feiern unseren Hochzeitstag und möchten nach der Reise entspannen. Hast du eine schöne Idee?";

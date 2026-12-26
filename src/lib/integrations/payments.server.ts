@@ -545,7 +545,10 @@ export async function createOrderPaymentLink(org: string, orderId: string) {
   const current = await account(org);
   if (!current.stripe_account_id || !current.charges_enabled)
     throw new Error("payment_not_configured");
-  if (current.service_fee_terms_version !== "services-2pct-v1")
+  if (
+    current.service_fee_terms_version !== "services-2pct-v1" ||
+    !current.service_fee_terms_accepted_at
+  )
     throw new Error("fee_terms_required");
   const order = required(
     checked(

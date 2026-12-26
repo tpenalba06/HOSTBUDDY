@@ -3126,3 +3126,18 @@ const findPlaceCopy: Record<Locale, string> = {
   pt: "Encontrar este lugar",
 };
 for (const locale of LOCALES) translations[locale]["guest.findPlace"] = findPlaceCopy[locale];
+
+const publishedGuideCopy: Record<Locale, [string, string, string]> = {
+  fr: ["Livret publié", "Ouvrir le livret", "Lien copié"],
+  en: ["Guide published", "Open guide", "Link copied"],
+  es: ["Guía publicada", "Abrir guía", "Enlace copiado"],
+  de: ["Gästemappe veröffentlicht", "Gästemappe öffnen", "Link kopiert"],
+  it: ["Guida pubblicata", "Apri la guida", "Link copiato"],
+  pt: ["Guia publicado", "Abrir guia", "Link copiado"],
+};
+for (const locale of LOCALES) {
+  const [published, open, copied] = publishedGuideCopy[locale];
+  translations[locale]["manager.guidePublished"] = published;
+  translations[locale]["manager.openGuide"] = open;
+  translations[locale]["manager.linkCopied"] = copied;
+}

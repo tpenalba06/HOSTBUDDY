@@ -19,13 +19,17 @@ export const Route = createFileRoute("/_authenticated/app/payments")({
 });
 function PaymentsPage() {
   const org = useOrg();
+  return <OrganizationPayments key={org.id + ":" + org.role} org={org} />;
+}
+
+function OrganizationPayments({ org }: { org: ReturnType<typeof useOrg> }) {
   const { t, locale } = useI18n();
   const qc = useQueryClient();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(false);
   const [feeAccepted, setFeeAccepted] = useState(false);
   const [country, setCountry] = useState("");
-  const [link, setLink] = useState("");
+  const [link, setLink] = useState<{ orderId: string; url: string }>();
   const search = Route.useSearch();
   const navigate = Route.useNavigate();
   const refreshHandled = useRef(false);
@@ -80,6 +84,7 @@ function PaymentsPage() {
     id?: string,
   ) => {
     if (busy) return;
+    if (action === "payment_link") setLink(undefined);
     setBusy(true);
     setError(false);
     try {
@@ -99,8 +104,10 @@ function PaymentsPage() {
         },
       });
       if ("url" in result) {
-        if (action === "payment_link") setLink(result.url);
-        else window.location.assign(result.url);
+        if (action === "payment_link") {
+          if (!id) throw new Error("Missing order");
+          setLink({ orderId: id, url: result.url });
+        } else window.location.assign(result.url);
       }
       if (action === "connect" || action === "connect_resume")
         await qc.invalidateQueries({ queryKey: ["stripe-connect", org.id] });
@@ -139,16 +146,17 @@ function PaymentsPage() {
       <div className="mt-6 grid gap-5 lg:grid-cols-2">
         <section className="surface p-6">
           <h2 className="text-2xl">{t("payments.subscription")}</h2>
-          <p className="mt-4 font-display text-3xl">
-            {state?.quote.monthlyCents === 0 ? t("payments.free") : t("marketing.price")}
-          </p>
-          <p className="mt-2 text-sm">{t("payments.freeNote")}</p>
           {state && (
-            <p className="mt-3 font-semibold">
-              {t("payments.counter")
-                .replace("{count}", String(state.quote.propertyCount))
-                .replace("{amount}", format(state.quote.monthlyCents))}
+            <p className="mt-4 font-display text-3xl">
+              {state.quote.monthlyCents === 0
+                ? t("payments.free")
+                : t("payments.counter")
+                    .replace("{count}", String(state.quote.propertyCount))
+                    .replace("{amount}", format(state.quote.monthlyCents))}
             </p>
+          )}
+          {state?.quote.monthlyCents === 0 && (
+            <p className="mt-2 text-sm">{t("payments.freeNote")}</p>
           )}
           <p className="mt-2 text-sm text-muted-foreground">{t("payments.syncNote")}</p>
           {state?.syncPending && (
@@ -156,9 +164,12 @@ function PaymentsPage() {
               {t("payments.syncPending")}
             </p>
           )}
-          <p className="mt-2 text-sm text-muted-foreground">{t("marketing.priceNote")}</p>
-          {state?.quote.monthlyCents === 0 && !state.account?.stripe_subscription_id ? null : !state
-              ?.config.billing ? (
+          {state && state.quote.monthlyCents > 0 && (
+            <p className="mt-2 text-sm text-muted-foreground">{t("marketing.priceNote")}</p>
+          )}
+          {!state ||
+          (state.quote.monthlyCents === 0 && !state.account?.stripe_subscription_id) ? null : !state
+              .config.billing ? (
             <p className="mt-5 text-muted-foreground">{t("payments.notConfigured")}</p>
           ) : (
             <>
@@ -273,7 +284,7 @@ function PaymentsPage() {
         !connectQuery.isError &&
         !connectQuery.isFetching &&
         connect?.onboarding?.chargesEnabled &&
-        connect.account?.service_fee_terms_version === "services-2pct-v1" && (
+        canResume && (
           <section className="mt-6 surface p-6">
             <h2 className="text-2xl">{t("payments.paymentLink")}</h2>
             {state.confirmedOrders?.map((order) => (
@@ -287,27 +298,27 @@ function PaymentsPage() {
                 <Button disabled={busy} onClick={() => act("payment_link", order.id)}>
                   {t("payments.paymentLink")}
                 </Button>
+                {link?.orderId === order.id && (
+                  <div className="w-full rounded-xl border bg-card p-4">
+                    <p className="break-all text-sm">{link.url}</p>
+                    <Button
+                      className="mt-3"
+                      onClick={async () => {
+                        try {
+                          await navigator.clipboard.writeText(link.url);
+                        } catch {
+                          setError(true);
+                        }
+                      }}
+                    >
+                      {t("payments.copy")}
+                    </Button>
+                  </div>
+                )}
               </div>
             ))}
           </section>
         )}
-      {link && (
-        <div className="mt-4 rounded-xl border bg-card p-4">
-          <p className="break-all text-sm">{link}</p>
-          <Button
-            className="mt-3"
-            onClick={async () => {
-              try {
-                await navigator.clipboard.writeText(link);
-              } catch {
-                setError(true);
-              }
-            }}
-          >
-            {t("payments.copy")}
-          </Button>
-        </div>
-      )}
       {!!state?.payments?.length && (
         <section className="mt-6 surface p-6">
           <h2 className="text-2xl">{t("payments.receipts")}</h2>

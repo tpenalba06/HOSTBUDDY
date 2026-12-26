@@ -6,39 +6,29 @@ export type LegalDocument = {
   sections: { title: string; paragraphs: string[] }[];
 };
 
-export const legalRevision = "14 octobre 2026 — brouillons à approuver ; dossier privé complété";
-
-export const legalPublicationGaps = [
-  "Éditeur identifié : Tristan Penalba, entrepreneur individuel, SIREN 992856641 / SIRET 99285664100012. Adresse professionnelle confirmée ; intégration depuis le dossier privé après approbation des textes.",
-  "Disponibilité du nom Nona et droits de propriété intellectuelle à vérifier avant lancement.",
-  "Coordonnées professionnelles reprises des pièces connues dans le dossier privé ; aucune nouvelle confirmation demandée. Publication des textes soumise à approbation.",
-  "Entité contractuelle, adresse et téléphone de Lovable Cloud à confirmer sur le contrat d’hébergement avant la publication définitive des mentions.",
-  "Franchise en base probable sur les faits confirmés : deuxième année, chiffre d’affaires déclaré nul, aucune option volontaire. Vérification fiscale internationale nécessaire pour abonnements et commission ; prix inchangés.",
-  "Durées de conservation, procédure d’effacement, prestataires, pays d’hébergement et garanties de transfert.",
-  "Conditions commerciales des gestionnaires professionnels, information des voyageurs avant collecte et avant paiement, et accord de sous-traitance RGPD à valider.",
-];
+export const legalRevision = "26 décembre 2026 — documents provisoires en attente de validation";
 
 export const legalDocuments: LegalDocument[] = [
   {
     id: "mentions-legales",
     title: "Mentions légales",
     intro:
-      "Nona est le nom commercial retenu pour l’application de guides d’accueil numériques anciennement appelée HostBuddy, éditée par Tristan Penalba, entrepreneur individuel. La disponibilité juridique du nom Nona reste à vérifier. Cette version de travail doit être complétée et validée avant commercialisation.",
+      "NONA est une application de livrets d’accueil numériques éditée par Tristan Penalba, entrepreneur individuel. Cette version de travail doit être complétée et validée avant commercialisation.",
     sections: [
       {
         title: "Éditeur et responsable de publication",
         paragraphs: [
           "Éditeur : Tristan Penalba, entrepreneur individuel (EI). Nona est son nom commercial pour cette application ; une organisation cliente de conciergerie n’est pas l’éditeur du logiciel.",
-          "SIREN : 992856641. SIRET du siège : 99285664100012. L’API publique officielle confirme une entreprise individuelle active et un établissement actif à Nice au 9 octobre 2026 ; le nom et l’adresse détaillée sont non diffusibles dans cette réponse. L’identité de l’éditeur est reprise des documents professionnels et de sa confirmation.",
-          "Directeur de publication : Tristan Penalba. Les coordonnées professionnelles ont été établies dans le dossier privé, avec adresse confirmée par l’éditeur. Leur intégration publique attend l’approbation du texte ; aucune nouvelle collecte d’identité n’est nécessaire.",
-          "Les documents professionnels de juin 2026 portent la mention « TVA non applicable, article 293 B du CGI ». Cette mention historique ne confirme pas le régime fiscal actuel ; ne pas la présenter comme définitive sans vérification.",
+          "SIREN : 992856641. SIRET du siège : 99285664100012.",
+          "Directeur de publication : Tristan Penalba. Les coordonnées professionnelles restent à intégrer avant publication définitive.",
+          "La mention fiscale applicable reste à confirmer avant commercialisation.",
           "Le choix du nom Nona ne vaut ni dépôt ni confirmation de disponibilité d’une marque. Les droits antérieurs doivent être examinés séparément de l’immatriculation de l’éditeur.",
         ],
       },
       {
         title: "Hébergement",
         paragraphs: [
-          "L’hébergement actuel de l’application, de son authentification, de sa base de données et de ses médias est fourni par Lovable Cloud, qui utilise notamment l’infrastructure Supabase. La base applicative est actuellement située en Irlande. Le maintien de cet hébergement pour la commercialisation, l’entité contractuelle du fournisseur, son adresse et son téléphone doivent être confirmés avant la publication définitive. La localisation de la base ne garantit pas celle du CDN, des journaux ou du support.",
+          "La bêta privée utilise Vercel pour la Preview et Supabase pour l’authentification et les données de test. Les coordonnées des hébergeurs et les lieux de traitement restent à confirmer pour la version commerciale.",
         ],
       },
       {
@@ -77,7 +67,8 @@ export const legalDocuments: LegalDocument[] = [
         title: "Destinataires et transferts",
         paragraphs: [
           "Les membres autorisés de l’organisation accèdent aux informations nécessaires à leur rôle. Les visiteurs d’un guide accèdent aux contenus que son gestionnaire a publiés. Les conversations et retours privés ne constituent pas des contenus publics du guide.",
-          "Lovable Cloud fournit actuellement l’hébergement applicatif, l’authentification, la base de données et le stockage des médias, notamment au moyen de l’infrastructure Supabase ; la base applicative est située en Irlande. Stripe intervient pour les paiements et les vérifications des vendeurs, avec un rôle de responsable de traitement ou de sous-traitant selon l’opération. Google intervient si la connexion Google est choisie, mais aussi lors du chargement des polices Google Fonts, indépendamment de cette connexion. Les entités contractuelles, autres sous-traitants, pays, fonctions et garanties de transfert doivent être complétés à partir des contrats applicables avant la publication définitive.",
+          "Pour la bêta privée, Vercel héberge la Preview, Supabase gère l’authentification et les données de test, et Resend assure l’envoi des invitations. Aucun paiement réel n’est prévu pendant ce pilote. Les prestataires, leurs rôles, les pays de traitement et les garanties de transfert restent à préciser avant commercialisation.",
+          "Les fonctions prévues pour la version commerciale peuvent faire intervenir Stripe pour les paiements et la vérification des vendeurs, ainsi que Google pour la connexion ou les polices de caractères. Les flux réellement activés restent à confirmer.",
           "Les liens vers Google Maps, WhatsApp, les sites d’avis et d’autres sites externes conduisent vers les services choisis par le visiteur. Leurs traitements et informations s’appliquent alors ; un lien externe ne constitue pas à lui seul un traceur chargé sur la page Nona.",
           "Aucune localisation exclusivement européenne n’est garantie par ce brouillon. Les éventuels transferts hors de l’Espace économique européen et les moyens d’obtenir leurs garanties doivent être identifiés avant publication.",
         ],

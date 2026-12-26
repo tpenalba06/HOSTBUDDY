@@ -65,6 +65,7 @@ vi.mock("stripe", () => ({
 }));
 import {
   checkoutForToken,
+  createOrderPaymentLink,
   paymentSummary,
   startBilling,
   handleStripeEvent,
@@ -110,6 +111,21 @@ describe("service checkout server orchestration (mocked providers)", () => {
       url: "https://checkout.stripe.com/synthetic",
     });
     state.rpc.mockResolvedValue({ data: true, error: null });
+  });
+  it("requires recorded acceptance of the commission before creating a link", async () => {
+    vi.stubEnv("STRIPE_CONNECT_WEBHOOK_SECRET", "whsec_synthetic");
+    state.results = [
+      null,
+      {
+        stripe_account_id: "acct_host",
+        charges_enabled: true,
+        service_fee_terms_version: "services-2pct-v1",
+        service_fee_terms_accepted_at: null,
+      },
+    ];
+    await expect(createOrderPaymentLink("org-1", "order-1")).rejects.toThrow("fee_terms_required");
+    expect(state.queries.some((q) => q.table === "orders")).toBe(false);
+    expect(state.create).not.toHaveBeenCalled();
   });
   it("rejects payment links detached by permanent property deletion before provider calls", async () => {
     for (const resolveLink of [paymentSummary, checkoutForToken]) {

@@ -54,6 +54,25 @@ function AuthForm({ mode }: { mode: "login" | "signup" | "forgot" | "reset" | un
   const [checkEmail, setCheckEmail] = useState(false);
   const isSignup = !mode || mode === "signup";
   const recovery = mode === "forgot" || mode === "reset";
+  const [testLogin, setTestLogin] = useState(false);
+  const [activation, setActivation] = useState("");
+  useEffect(() => {
+    if (
+      mode !== "login" ||
+      import.meta.env["VITE_NONA_OWNER_TRIAL"] !== "1" ||
+      import.meta.env["VITE_SUPABASE_URL"] !== "https://mhhtnqfdkyudwyqlmnce.supabase.co" ||
+      !/^nona-concierge-test-20261020-[a-z0-9]+\.vercel\.app$/.test(location.hostname)
+    )
+      return;
+    setTestLogin(true);
+    // The short label only selects the TEST flow. Supabase alone verifies the
+    // single-use invitation. Never forward the fragment to a server or local storage.
+    const hash = new URLSearchParams(location.hash.slice(1)).get("nona-test");
+    if (hash) {
+      history.replaceState(history.state, "", location.pathname + location.search);
+      if (/^[A-Za-z0-9_-]{32,160}$/.test(hash)) setActivation(hash);
+    }
+  }, [mode]);
   const [resetSent, setResetSent] = useState(false);
   useEffect(() => {
     const url = import.meta.env["VITE_SUPABASE_URL"];
@@ -107,6 +126,25 @@ function AuthForm({ mode }: { mode: "login" | "signup" | "forgot" | "reset" | un
         }
       } catch {
         setError(t("auth.failed"));
+      } finally {
+        setBusy(false);
+      }
+      return;
+    }
+    if (testLogin && form.email.trim().toUpperCase() === "NONA") {
+      if (form.password !== "NONA") return setError(t("auth.invalidLogin"));
+      if (!activation)
+        return setError(
+          "Ouvre le lien privé NONA reçu par e-mail sur cet appareil, puis saisis NONA dans les deux champs.",
+        );
+      setBusy(true);
+      try {
+        const result = await supabase.auth.verifyOtp({ type: "email", token_hash: activation });
+        if (result.error || !result.data.session) throw new Error();
+        setActivation("");
+        await nav({ to: "/app", replace: true });
+      } catch {
+        setError("Lien de connexion expiré ou déjà utilisé. Un nouveau lien privé est nécessaire.");
       } finally {
         setBusy(false);
       }
@@ -260,11 +298,15 @@ function AuthForm({ mode }: { mode: "login" | "signup" | "forgot" | "reset" | un
         )}
         {mode !== "reset" && (
           <label className="block">
-            <span className="mb-1 block font-medium">{t("common.email")}</span>
+            <span className="mb-1 block font-medium">
+              {testLogin ? "Identifiant ou e-mail" : t("common.email")}
+            </span>
             <input
               className="field"
-              type="email"
-              autoComplete="email"
+              type={testLogin ? "text" : "email"}
+              autoCapitalize="none"
+              autoCorrect="off"
+              autoComplete={testLogin ? "username" : "email"}
               value={form.email}
               onChange={(e) => setForm({ ...form, email: e.target.value })}
             />

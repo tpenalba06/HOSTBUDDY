@@ -1,6 +1,7 @@
 import type { Locale } from "./i18n";
 const keys = [
   "manager.searchProperties",
+  "manager.searchShort",
   "manager.noResults",
   "auth.forgot",
   "auth.resetTitle",
@@ -34,6 +35,7 @@ const keys = [
 const copy: Record<Locale, readonly string[]> = {
   fr: [
     "Rechercher un logement",
+    "Rechercher",
     "Aucun logement trouvé",
     "Mot de passe oublié ?",
     "Réinitialiser le mot de passe",
@@ -66,6 +68,7 @@ const copy: Record<Locale, readonly string[]> = {
   ],
   en: [
     "Search properties",
+    "Search",
     "No properties found",
     "Forgot password?",
     "Reset your password",
@@ -98,6 +101,7 @@ const copy: Record<Locale, readonly string[]> = {
   ],
   es: [
     "Buscar alojamientos",
+    "Buscar",
     "No se encontraron alojamientos",
     "¿Olvidaste tu contraseña?",
     "Restablecer contraseña",
@@ -130,6 +134,7 @@ const copy: Record<Locale, readonly string[]> = {
   ],
   de: [
     "Unterkünfte suchen",
+    "Suchen",
     "Keine Unterkünfte gefunden",
     "Passwort vergessen?",
     "Passwort zurücksetzen",
@@ -162,6 +167,7 @@ const copy: Record<Locale, readonly string[]> = {
   ],
   it: [
     "Cerca alloggi",
+    "Cerca",
     "Nessun alloggio trovato",
     "Password dimenticata?",
     "Reimposta password",
@@ -194,6 +200,7 @@ const copy: Record<Locale, readonly string[]> = {
   ],
   pt: [
     "Pesquisar alojamentos",
+    "Pesquisar",
     "Nenhum alojamento encontrado",
     "Esqueceu a palavra-passe?",
     "Redefinir palavra-passe",

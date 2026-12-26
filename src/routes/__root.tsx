@@ -15,6 +15,7 @@ import nonaCss from "../styles/nona-art-direction.css?url";
 import uxCss from "../styles/ux-foundations.css?url";
 import managerUxCss from "../styles/manager-ux.css?url";
 import guestUxCss from "../styles/guest-ux.css?url";
+import roundCss from "../styles/round.css?url";
 import { NavigationFeedback } from "../components/shared/NavigationFeedback";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { hasSupabaseConfig, supabase } from "../integrations/supabase/client";
@@ -100,6 +101,14 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "stylesheet", href: uxCss },
       { rel: "stylesheet", href: managerUxCss },
       { rel: "stylesheet", href: guestUxCss },
+      { rel: "stylesheet", href: roundCss },
+      {
+        rel: "preload",
+        as: "font",
+        type: "font/woff2",
+        href: "/nona/fonts/nunito/files/nunito-latin-wght-normal.woff2",
+        crossOrigin: "anonymous",
+      },
       { rel: "icon", href: "/favicon.png", type: "image/png" },
     ],
   }),

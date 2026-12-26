@@ -205,7 +205,7 @@ export function ManagerShell({
             <NonaWordmark />
           </div>
           <nav className="space-y-1" aria-label={t("demo.manager")}>
-            {role !== "member" && (
+            {role !== "member" && current !== "properties" && (
               <ShellItem
                 item={addProperty}
                 active={current === "new"}
@@ -255,7 +255,21 @@ export function ManagerShell({
         {mobileItems.map((item) => (
           <MobileItem
             key={item.id}
-            item={item}
+            item={
+              item.id === "new"
+                ? {
+                    ...item,
+                    label: {
+                      fr: "Ajouter",
+                      en: "Add",
+                      es: "Añadir",
+                      it: "Aggiungi",
+                      de: "Neu",
+                      pt: "Adicionar",
+                    }[locale],
+                  }
+                : item
+            }
             active={current === item.id}
             onNavigate={onNavigate ? navigate : undefined}
           />

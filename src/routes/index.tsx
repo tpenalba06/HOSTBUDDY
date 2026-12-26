@@ -10,7 +10,6 @@ import {
   ShieldCheck,
   Sparkles,
   Star,
-  WandSparkles,
 } from "lucide-react";
 import { Logo } from "@/components/shared/Logo";
 import { NonaWordmark } from "@/components/shared/NonaBrand";
@@ -52,16 +51,25 @@ function Landing() {
         <nav className="flex min-w-0 items-center gap-1 sm:gap-2">
           <Link
             to="/demo"
-            className="hidden min-h-12 items-center px-3 text-sm font-semibold text-primary sm:inline-flex"
+            className="hidden min-h-12 items-center px-3 text-sm font-semibold sm:inline-flex"
           >
             {ux.explore}
           </Link>
-          <Link
-            to="/integrations"
-            className="hidden min-h-12 items-center whitespace-nowrap px-1 text-sm font-semibold text-foreground hover:text-primary sm:inline-flex sm:px-2 sm:text-base"
+          <a
+            href="#pricing"
+            className="hidden min-h-12 items-center px-3 text-sm font-semibold md:inline-flex"
           >
-            {t("marketing.integrations")}
-          </Link>
+            {
+              {
+                fr: "Tarifs",
+                en: "Pricing",
+                de: "Preise",
+                it: "Prezzi",
+                es: "Precios",
+                pt: "Preços",
+              }[locale]
+            }
+          </a>
           <LanguageSelect compact />
           <Link
             to="/auth"
@@ -74,84 +82,14 @@ function Landing() {
       </header>
 
       <main id="main-content" tabIndex={-1}>
-        <section className="relative mx-auto min-h-[calc(100dvh-5rem)] max-w-[1600px] px-3 pb-8 pt-1 sm:px-5 lg:px-8">
-          <img
-            src="/hostbuddy-media/arrival.webp"
-            fetchPriority="high"
-            alt={t("marketing.arrivalAlt")}
-            width={1536}
-            height={1024}
-            className="absolute inset-x-3 top-1 h-[calc(100%-2rem)] w-[calc(100%-1.5rem)] rounded-xl object-cover object-center sm:inset-x-5 sm:w-[calc(100%-2.5rem)] lg:inset-x-8 lg:w-[calc(100%-4rem)]"
-          />
-          <div className="absolute inset-x-3 top-1 h-[calc(100%-2rem)] rounded-xl bg-gradient-to-r from-ink/95 via-ink/70 to-ink/20 sm:inset-x-5 lg:inset-x-8" />
-          <div className="relative z-10 mx-auto grid max-w-6xl items-center gap-8 px-4 py-8 sm:px-10 sm:py-14 lg:grid-cols-2 lg:px-12">
-            <div className="max-w-2xl text-ink-foreground">
-              <p className="mb-5 inline-flex items-center gap-2 rounded-full bg-card/95 px-4 py-2 text-sm font-bold text-foreground shadow-soft">
-                <WandSparkles className="h-4 w-4 text-primary" />
-                {t("marketing.badge")}
-              </p>
-              <h1 className="text-balance text-4xl font-semibold leading-[1.05] sm:text-7xl">
-                {t("marketing.title")}
-              </h1>
-              <p className="mt-6 max-w-xl text-lg font-medium leading-relaxed text-ink-foreground/90 sm:text-xl">
-                {t("marketing.subtitle")}
-              </p>
-              <div className="mt-5 flex flex-wrap gap-3">
-                <a href="#try-your-property" className="btn btn-primary">
-                  {locale === "fr" ? "Essayer avec mon logement" : "Try it with my property"}
-                  <ArrowRight className="h-5 w-5" />
-                </a>
-                <Link
-                  to="/demo"
-                  search={{ mode: "manager" }}
-                  className="btn border-2 border-ink-foreground/60 bg-ink/20 text-ink-foreground backdrop-blur hover:bg-ink/35"
-                >
-                  {t("marketing.demoManagerAction")}
-                </Link>
-              </div>
-              <ul className="mt-4 hidden gap-2 text-base font-semibold lg:grid lg:grid-cols-2">
-                {[
-                  "marketing.benefit1",
-                  "marketing.benefit2",
-                  "marketing.benefit3",
-                  "marketing.benefit4",
-                ].map((k) => (
-                  <li key={k} className="flex items-center gap-2">
-                    <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-accent text-accent-foreground">
-                      <Check className="h-4 w-4" />
-                    </span>
-                    {t(k)}
-                  </li>
-                ))}
-              </ul>
-              <p className="mt-5 hidden text-sm font-semibold text-ink-foreground/80 lg:block">
-                {t("marketing.paidTier")} ·{" "}
-                <span className="font-display text-2xl font-semibold text-ink-foreground sm:text-3xl">
-                  {t("marketing.price")}
-                </span>
-              </p>
-              <p className="mt-2 hidden text-sm font-semibold text-ink-foreground/80 lg:block">
-                {t("marketing.trial")}
-              </p>
-            </div>
-            <VillaMarePhone />
-          </div>
+        <section className="nona-welcome">
+          <VillaMarePhone />
         </section>
 
-        <section className="border-y bg-card py-6">
-          <div className="mx-auto max-w-6xl px-5 text-center">
-            <p className="text-sm font-bold uppercase tracking-widest text-muted-foreground">
-              {t("marketing.for")}
-            </p>
-            <p className="mt-2 text-balance text-lg font-semibold">{t("marketing.operators")}</p>
-          </div>
-        </section>
-
-        <section className="mx-auto max-w-6xl px-5 py-24">
+        <section id="how" className="nona-steps mx-auto max-w-6xl px-5 py-24">
           <div className="max-w-3xl">
-            <p className="font-bold text-primary">{t("marketing.badge")}</p>
             <h2 className="mt-3 text-balance text-4xl font-semibold sm:text-5xl">
-              {t("marketing.importTitle")}
+              {locale === "fr" ? "Comment ça marche ?" : t("marketing.importTitle")}
             </h2>
           </div>
           <div className="mt-12 grid gap-0 overflow-hidden rounded-2xl border bg-card shadow-soft md:grid-cols-3">
@@ -318,7 +256,7 @@ function Landing() {
                 {t("marketing.proofD")}
               </p>
             </div>
-            <div className="surface p-8">
+            <div id="pricing" className="surface p-8">
               <h3 className="text-3xl font-semibold">{t("marketing.pricing")}</h3>
               <p className="mt-4 font-semibold">{t("payments.free")}</p>
               <p className="mt-1 text-sm text-muted-foreground">{t("payments.freeNote")}</p>

@@ -225,7 +225,7 @@ export function ManagerPropertiesScreen({
             <input
               type="search"
               aria-label={t("manager.searchProperties")}
-              placeholder={t("manager.searchProperties")}
+              placeholder={t("manager.searchShort")}
               value={search}
               onChange={(event) => setSearch(event.target.value)}
             />
@@ -338,12 +338,12 @@ export function ManagerPropertiesScreen({
                   renderEdit(
                     property,
                     "btn btn-primary manager-property-edit",
-                    role === "member" ? t("common.view") : copy.editGuide,
+                    role === "member" ? t("common.view") : t("common.edit"),
                   )
                 ) : (
                   <Button className="manager-property-edit" onClick={() => onEdit(property.id)}>
                     <Pencil size={16} />
-                    {role === "member" ? t("common.view") : copy.editGuide}
+                    {role === "member" ? t("common.view") : t("common.edit")}
                   </Button>
                 )}
                 {property.status === "published" &&
@@ -369,41 +369,15 @@ export function ManagerPropertiesScreen({
                   <MoreHorizontal size={19} />
                 </summary>
                 <div className="manager-property-actions grid gap-2 p-3">
-                  {renderEdit ? (
-                    renderEdit(
-                      property,
-                      "btn btn-primary min-h-12",
-                      role === "member" ? t("common.view") : t("common.edit"),
-                    )
-                  ) : (
-                    <Button className="min-h-12" onClick={() => onEdit(property.id)}>
-                      <Pencil />
-                      {role === "member" ? t("common.view") : t("common.edit")}
-                    </Button>
-                  )}
                   {property.status === "published" ? (
-                    <>
-                      {renderView ? (
-                        renderView(property, "btn btn-secondary min-h-12", t("common.view"))
-                      ) : (
-                        <Button
-                          variant="outline"
-                          className="min-h-12"
-                          onClick={() => onView(property.slug)}
-                        >
-                          <Eye />
-                          {t("common.view")}
-                        </Button>
-                      )}
-                      <Button
-                        variant="outline"
-                        className="min-h-12"
-                        onClick={() => setQr(qr === property.id ? null : property.id)}
-                      >
-                        <QrCode />
-                        QR
-                      </Button>
-                    </>
+                    <Button
+                      variant="outline"
+                      className="min-h-12"
+                      onClick={() => setQr(qr === property.id ? null : property.id)}
+                    >
+                      <QrCode />
+                      QR
+                    </Button>
                   ) : (
                     <p className="self-center text-sm text-muted-foreground @sm:col-span-2">
                       {t("app.publishHint")}

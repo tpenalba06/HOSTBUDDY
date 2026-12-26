@@ -146,7 +146,13 @@ export function VillaMarePhone() {
   const [message, setMessage] = useState("");
 
   useEffect(() => {
-    if (!preview || !window.matchMedia("(max-width: 899px)").matches) return;
+    if (!preview || !previewArea.current) return;
+    if (window.matchMedia("(min-width: 900px)").matches) {
+      if (previewArea.current.getBoundingClientRect().top < 0) {
+        previewArea.current.scrollIntoView({ block: "center" });
+      }
+      return;
+    }
     previewArea.current?.focus({ preventScroll: true });
     previewArea.current?.scrollIntoView({ block: "start" });
   }, [preview]);

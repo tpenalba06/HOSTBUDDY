@@ -20,6 +20,7 @@ import {
   MailPlus,
   MapPin,
   MoreHorizontal,
+  SlidersHorizontal,
   Search,
   MessageCircle,
   PackageCheck,
@@ -32,7 +33,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useI18n } from "@/lib/i18n";
-import { nonaVisualCopy } from "@/lib/nona-visual-copy";
+
 import { uxCopy } from "@/lib/ux-copy";
 import { ambienceFor } from "@/components/guest/visual-library";
 import { INTEGRATIONS } from "@/lib/integrations/registry";
@@ -168,7 +169,7 @@ export function ManagerPropertiesScreen({
   ) => Promise<{ cleanupPending: boolean; billingPending: boolean }>;
 }) {
   const { t, locale } = useI18n();
-  const visual = nonaVisualCopy(locale);
+  const [filters, setFilters] = useState(false);
   const copy = uxCopy(locale);
   const [qr, setQr] = useState<string | null>(null);
   const [deleting, setDeleting] = useState<{ id: string; name: string } | null>(null);
@@ -230,6 +231,20 @@ export function ManagerPropertiesScreen({
               onChange={(event) => setSearch(event.target.value)}
             />
           </label>
+          <button
+            type="button"
+            className="nona-filter-toggle"
+            aria-label={t("manager.sortLabel")}
+            aria-expanded={filters}
+            onClick={() => setFilters(!filters)}
+          >
+            <SlidersHorizontal size={19} />
+            {status !== "all" && t(status === "draft" ? "manager.drafts" : "manager.published")}
+          </button>
+        </div>
+      )}
+      {filters && (
+        <div className="nona-filter-panel">
           <select
             className="manager-property-sort"
             aria-label={t("manager.sortLabel")}
@@ -241,37 +256,33 @@ export function ManagerPropertiesScreen({
             <option value="newest">{t("manager.sortNewest")}</option>
             <option value="oldest">{t("manager.sortOldest")}</option>
           </select>
+          <div className="manager-property-filters" role="group" aria-label={t("app.myProperties")}>
+            {(["all", "published", "draft"] as const).map((value) => (
+              <button
+                key={value}
+                type="button"
+                aria-pressed={status === value}
+                onClick={() => {
+                  setStatus(value);
+                  setQr(null);
+                }}
+                className={`min-h-12 rounded-full px-5 text-sm font-semibold ${status === value ? "bg-card text-primary shadow-sm" : "text-muted-foreground"}`}
+              >
+                {t(
+                  value === "all"
+                    ? "guide.all"
+                    : value === "draft"
+                      ? "manager.drafts"
+                      : "manager.published",
+                )}{" "}
+                <span className="ml-2 opacity-60">
+                  {properties.filter((p) => value === "all" || p.status === value).length}
+                </span>
+              </button>
+            ))}
+          </div>
         </div>
       )}
-
-      <div className="manager-property-filters" role="group" aria-label={t("app.myProperties")}>
-        {(["all", "published", "draft"] as const).map((value) => (
-          <button
-            key={value}
-            type="button"
-            aria-pressed={status === value}
-            onClick={() => {
-              setStatus(value);
-              setQr(null);
-            }}
-            className={`min-h-12 rounded-full px-5 text-sm font-semibold ${status === value ? "bg-card text-primary shadow-sm" : "text-muted-foreground"}`}
-          >
-            {t(
-              value === "all"
-                ? "guide.all"
-                : value === "draft"
-                  ? "manager.drafts"
-                  : "manager.published",
-            )}{" "}
-            <span className="ml-2 opacity-60">
-              {properties.filter((p) => value === "all" || p.status === value).length}
-            </span>
-          </button>
-        ))}
-        <button type="button" disabled title={visual.trashHint} className="manager-trash-tab">
-          {visual.trash}
-        </button>
-      </div>
 
       {properties.length ? (
         <div className="manager-property-grid">
@@ -316,7 +327,7 @@ export function ManagerPropertiesScreen({
                   }}
                 />
               </button>
-              <div className="px-4 pt-4 @sm:px-5">
+              <div className="nona-listing-title px-4 pt-4 @sm:px-5">
                 <h2 className="break-words text-2xl font-semibold leading-tight">
                   {property.name}
                 </h2>

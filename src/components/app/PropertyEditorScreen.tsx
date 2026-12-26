@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { BookOpen, CircleHelp, Home, MessageSquareQuote } from "lucide-react";
+import { BookOpen, Info, ConciergeBell, Pencil, MessageSquareQuote } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useI18n } from "@/lib/i18n";
 import type { PropertyField } from "@/lib/data/properties";
@@ -31,8 +31,8 @@ export function PropertyEditorScreen({
   const { t } = useI18n();
   const tabs = [
     { id: "guide" as const, label: t("app.guide"), icon: BookOpen },
-    { id: "details" as const, label: t("app.information"), icon: CircleHelp },
-    { id: "services" as const, label: t("app.services"), icon: Home },
+    { id: "details" as const, label: t("app.information"), icon: Info },
+    { id: "services" as const, label: t("app.services"), icon: ConciergeBell },
     { id: "reviews" as const, label: t("app.reviews"), icon: MessageSquareQuote },
   ];
 
@@ -56,13 +56,18 @@ export function PropertyEditorScreen({
             >
               {property.status === "published" ? t("app.published") : t("app.draft")}
             </span>
+            <details className="nona-rename">
+              <summary aria-label={t("manager.propertyName")}>
+                <Pencil size={16} />
+              </summary>
+              <NameEditor
+                key={property.id}
+                initial={property.name}
+                onRename={onRename}
+                onSaved={onSaved}
+              />
+            </details>
           </div>
-          <NameEditor
-            key={property.id}
-            initial={property.name}
-            onRename={onRename}
-            onSaved={onSaved}
-          />
         </div>
 
         {property.status === "published" &&

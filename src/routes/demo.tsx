@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowLeft } from "lucide-react";
 import { DemoExperience } from "@/components/demo/DemoExperience";
-import { Logo } from "@/components/shared/Logo";
+
 import { LanguageSelect } from "@/components/i18n/LanguageSelect";
 import { useI18n } from "@/lib/i18n";
 import { uxCopy } from "@/lib/ux-copy";
@@ -44,28 +44,19 @@ function DemoPage() {
       <header className="nona-demo-header">
         <Link to="/" className="inline-flex min-h-12 min-w-0 items-center gap-2 font-semibold">
           <ArrowLeft className="shrink-0" />
-          <span>{t("common.backSite")}</span>
+          <span className="sr-only sm:not-sr-only">{t("common.backSite")}</span>
         </Link>
         <div className="flex shrink-0 items-center gap-2">
           <LanguageSelect compact />
-          <div className="hidden sm:block">
-            <Logo />
-          </div>
+          <Link to="/auth" search={{ mode: "signup" }} className="btn btn-primary nona-demo-create">
+            {ux.createGuide}
+          </Link>
         </div>
       </header>
       <main id="demo-content" className="mx-auto max-w-7xl" tabIndex={-1}>
         <h1 className="sr-only">{t("demo.pageTitle")}</h1>
         <div style={device === "mobile" ? { maxWidth: 390, marginInline: "auto" } : undefined}>
           <DemoExperience
-            action={
-              <Link
-                to="/auth"
-                search={{ mode: "signup" }}
-                className="btn btn-primary nona-demo-create"
-              >
-                {ux.createGuide}
-              </Link>
-            }
             initialMode={mode ?? "guest"}
             onModeChange={(next) => {
               void navigate({

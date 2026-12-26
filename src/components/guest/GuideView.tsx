@@ -6,6 +6,14 @@ import {
   ArrowLeft,
   ArrowRight,
   CalendarDays,
+  House,
+  Compass,
+  Waves,
+  Car,
+  Snowflake,
+  Coffee,
+  BookOpen,
+  ClipboardList,
   ChevronLeft,
   ChevronRight,
   ImageIcon,
@@ -162,7 +170,6 @@ export function GuideView({
   const [entryId, setEntryId] = useState<string | null>(null);
   const [entryCategory, setEntryCategory] = useState<string | null>(null);
   const [menu, setMenu] = useState(false);
-  const [moreOpen, setMoreOpen] = useState(importPreview);
   const [query, setQuery] = useState("");
   const [copied, setCopied] = useState(false);
   const [arrivalRequest, setArrivalRequest] = useState(0);
@@ -600,6 +607,20 @@ export function GuideView({
                     <Search size={20} />
                   </button>
                 </div>
+                {more.length > 0 && (
+                  <section className="nona-guide-topics">
+                    <h2>{t("guide.allInfo")}</h2>
+                    <div className="hb-section-grid">
+                      {more.map((section) => (
+                        <SectionCard
+                          key={section.key}
+                          section={section}
+                          onClick={() => go(section.key)}
+                        />
+                      ))}
+                    </div>
+                  </section>
+                )}
                 {serviceSection && (
                   <section className="nona-home-services" aria-label={t("section.services")}>
                     <div className="nona-services-heading">
@@ -626,26 +647,6 @@ export function GuideView({
                       </button>
                     )}
                   </section>
-                )}
-                {more.length > 0 && (
-                  <details
-                    className="hb-all-info"
-                    open={moreOpen}
-                    onToggle={(event) => setMoreOpen(event.currentTarget.open)}
-                  >
-                    <summary>
-                      {t("guide.allInfo")} <span>{more.length}</span>
-                    </summary>
-                    <div className="hb-section-grid">
-                      {more.map((section) => (
-                        <SectionCard
-                          key={section.key}
-                          section={section}
-                          onClick={() => go(section.key)}
-                        />
-                      ))}
-                    </div>
-                  </details>
                 )}
                 {sections
                   .find((section) => sectionKind(section.key) === "welcome")
@@ -772,14 +773,20 @@ export function GuideView({
 
 function SectionCard({ section, onClick }: { section: PublicSection; onClick: () => void }) {
   const kind = sectionKind(section.key);
-  const Icon =
-    kind === "wifi"
-      ? Wifi
-      : kind === "arrival"
-        ? CalendarDays
-        : kind === "contact"
-          ? Phone
-          : Luggage;
+  const icons: Record<string, typeof Wifi> = {
+    arrival: CalendarDays,
+    wifi: Wifi,
+    departure: Luggage,
+    house: House,
+    places: Compass,
+    contact: Phone,
+    parking: Car,
+    pool: Waves,
+    climate: Snowflake,
+    amenities: Coffee,
+    rules: ClipboardList,
+  };
+  const Icon = icons[kind] ?? BookOpen;
   const title = cleanTitle(section.title);
   return (
     <button

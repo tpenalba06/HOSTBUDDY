@@ -326,6 +326,7 @@ export function GuideEditor({
         </details>
         <Button
           onClick={() => setTemplates(!templates)}
+          variant="outline"
           className="min-h-14 w-full rounded-full text-base"
         >
           <Plus />

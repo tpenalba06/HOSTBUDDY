@@ -40,11 +40,16 @@ const signupSchema = z.object({
 });
 
 function AuthPage() {
+  const { mode } = Route.useSearch();
+  // Recovery status, errors and passwords belong to one form only.
+  return <AuthForm key={mode ?? "signup"} mode={mode} />;
+}
+
+function AuthForm({ mode }: { mode: "login" | "signup" | "forgot" | "reset" | undefined }) {
   const { t } = useI18n();
   // The visual recipe is built with an explicitly fictitious backend. Never
   // contact an external OAuth provider from that isolated preview.
   const visualPreview = import.meta.env["VITE_SUPABASE_URL"] === "https://nona-demo.invalid";
-  const { mode } = Route.useSearch();
   const nav = useNavigate();
   const [form, setForm] = useState({ firstName: "", email: "", password: "" });
   const [error, setError] = useState("");
@@ -295,7 +300,7 @@ function AuthPage() {
         {t("legal.title")}
       </a>
       <p className="mt-6 text-center">
-        {isSignup ? `${t("auth.existing")} ` : `${t("auth.new")} `}
+        {!recovery && (isSignup ? `${t("auth.existing")} ` : `${t("auth.new")} `)}
         <Link
           to="/auth"
           search={{ mode: isSignup || recovery ? "login" : "signup" }}

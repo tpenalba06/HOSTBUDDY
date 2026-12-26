@@ -3,7 +3,6 @@ import { useEffect, useState } from "react";
 import { z } from "zod";
 import { Logo } from "@/components/shared/Logo";
 import { supabase } from "@/integrations/supabase/client";
-import { lovable } from "@/integrations/lovable";
 import { LanguageSelect } from "@/components/i18n/LanguageSelect";
 import { useI18n } from "@/lib/i18n";
 
@@ -47,9 +46,7 @@ function AuthPage() {
 
 function AuthForm({ mode }: { mode: "login" | "signup" | "forgot" | "reset" | undefined }) {
   const { t } = useI18n();
-  // The visual recipe is built with an explicitly fictitious backend. Never
-  // contact an external OAuth provider from that isolated preview.
-  const visualPreview = import.meta.env["VITE_SUPABASE_URL"] === "https://nona-demo.invalid";
+  const [googleEnabled, setGoogleEnabled] = useState(false);
   const nav = useNavigate();
   const [form, setForm] = useState({ firstName: "", email: "", password: "" });
   const [error, setError] = useState("");
@@ -58,6 +55,27 @@ function AuthForm({ mode }: { mode: "login" | "signup" | "forgot" | "reset" | un
   const isSignup = !mode || mode === "signup";
   const recovery = mode === "forgot" || mode === "reset";
   const [resetSent, setResetSent] = useState(false);
+  useEffect(() => {
+    const url = import.meta.env["VITE_SUPABASE_URL"];
+    const apikey = import.meta.env["VITE_SUPABASE_PUBLISHABLE_KEY"];
+    if (recovery || !url || !apikey || url === "https://nona-demo.invalid") return;
+    const controller = new AbortController();
+    // Fail closed without delaying password sign-in or requesting an OAuth session.
+    void fetch(new URL("/auth/v1/settings", url), {
+      headers: { apikey },
+      signal: controller.signal,
+      redirect: "error",
+      cache: "no-store",
+    })
+      .then(async (response) => response.ok && (await response.json())?.external?.google === true)
+      .then((enabled) => {
+        if (!controller.signal.aborted) setGoogleEnabled(enabled);
+      })
+      .catch(() => {
+        /* Email sign-in remains available. */
+      });
+    return () => controller.abort();
+  }, [recovery]);
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => {
       if (data.session && !recovery) nav({ to: "/app", replace: true });
@@ -150,15 +168,15 @@ function AuthForm({ mode }: { mode: "login" | "signup" | "forgot" | "reset" | un
   };
 
   const google = async () => {
-    if (busy) return;
+    if (busy || !googleEnabled) return;
     setBusy(true);
     setError("");
     try {
-      const r = await lovable.auth.signInWithOAuth("google", {
-        redirect_uri: window.location.origin + "/auth",
+      const r = await supabase.auth.signInWithOAuth({
+        provider: "google",
+        options: { redirectTo: window.location.origin + "/auth?mode=login" },
       });
       if (r.error) setError(t("auth.googleFailed"));
-      else if (!r.redirected) nav({ to: "/app" });
     } catch {
       setError(t("auth.googleFailed"));
     } finally {
@@ -209,11 +227,11 @@ function AuthForm({ mode }: { mode: "login" | "signup" | "forgot" | "reset" | un
             : `${t("auth.loginTitle")} 👋`}
       </h1>
       {isSignup && <p className="mt-2 text-muted-foreground">{t("auth.subtitle")}</p>}
-      {!recovery && (
+      {!recovery && googleEnabled && (
         <>
           <button
             type="button"
-            disabled={busy || visualPreview}
+            disabled={busy}
             className="btn btn-secondary mt-6 w-full"
             onClick={google}
           >
@@ -228,7 +246,7 @@ function AuthForm({ mode }: { mode: "login" | "signup" | "forgot" | "reset" | un
           {t("auth.resetSent")}
         </p>
       )}
-      <form onSubmit={submit} className="space-y-4">
+      <form onSubmit={submit} className="mt-5 space-y-4">
         {isSignup && (
           <label className="block">
             <span className="mb-1 block font-medium">{t("auth.firstName")}</span>

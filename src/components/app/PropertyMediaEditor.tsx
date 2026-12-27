@@ -279,10 +279,10 @@ export function PropertyMediaEditor({
         className="presentation-video-editor mb-6 rounded-2xl border p-4"
         aria-label={t("editor.videoTitle")}
       >
-        <div className="mb-2 flex items-center gap-2">
+        <div className="mb-2 flex flex-wrap items-center gap-2">
           <Video size={20} />
-          <h3 className="text-xl">{t("editor.videoTitle")}</h3>
-          <span className="ml-auto text-xs text-muted-foreground">{t("common.optional")}</span>
+          <h3 className="min-w-0 flex-1 basis-36 text-xl">{t("editor.videoTitle")}</h3>
+          <span className="shrink-0 text-xs text-muted-foreground">{t("common.optional")}</span>
         </div>
         <p className="mb-4 text-sm text-muted-foreground">{t("editor.videoHelp")}</p>
         {presentation ? (
@@ -324,7 +324,7 @@ export function PropertyMediaEditor({
           input(t("manager.addVideo"), "video/mp4,video/webm")
         )}
       </div>
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+      <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,12rem),1fr))] gap-3">
         {images.map((item, index) => (
           <div
             key={item.id}
@@ -343,7 +343,7 @@ export function PropertyMediaEditor({
               alt={item.alt_text || `Photo ${index + 1}`}
               className="aspect-[4/3] w-full object-cover"
             />
-            <div className="grid gap-1 p-2">
+            <div className="grid grid-cols-1 gap-1 p-2">
               <Button
                 variant="ghost"
                 disabled={busy}

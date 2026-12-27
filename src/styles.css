@@ -321,8 +321,12 @@
     padding-right: 0.55rem;
   }
 
+  .manager-shell-mobile {
+    grid-template-columns: repeat(4, minmax(0, 1fr)) 44px;
+  }
   .manager-shell-mobile a,
   .manager-shell-mobile button {
+    padding-inline: 1px;
     font-size: 10px;
   }
 
@@ -866,9 +870,8 @@
   font-size: 11px;
 }
 .guide-editor-form .property-media-editor .btn {
-  min-height: 36px;
   padding: 8px 12px;
-  font-size: 11px;
+  font-size: 13px;
   border-radius: 6px;
 }
 .guide-editor-form .property-media-editor > .relative {
@@ -881,8 +884,17 @@
   font-size: 9px;
   padding: 3px 7px;
 }
-.guide-editor-form .property-media-editor > .grid label {
-  min-height: 38px;
+.guide-editor-form .property-media-editor :is(button, label.btn) {
+  min-height: 44px;
+  min-width: 44px;
+  height: auto;
+  white-space: normal;
+  text-align: center;
+  line-height: 1.35;
+}
+.guide-editor-form .property-media-editor label:focus-within {
+  outline: 3px solid var(--primary);
+  outline-offset: 2px;
 }
 .guide-editor-preview h3 {
   font-size: 23px;

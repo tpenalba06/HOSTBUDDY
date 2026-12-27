@@ -79,6 +79,50 @@ function AuthForm({ mode }: { mode: "login" | "signup" | "forgot" | "reset" | un
     }
   }, [mode]);
   const [resetSent, setResetSent] = useState(false);
+  // Only a recovery callback can open this form. A normal session may
+  // still be present after Supabase rejects an expired link.
+  const [recoveryUser, setRecoveryUser] = useState<string | null | undefined>(undefined);
+  useEffect(() => {
+    if (mode !== "reset") return;
+    const failure = [window.location.search, window.location.hash.slice(1)].some((part) => {
+      const params = new URLSearchParams(part);
+      return params.has("error") || params.has("error_code");
+    });
+    if (failure) {
+      setRecoveryUser(null);
+      return;
+    }
+    let disposed = false;
+    let accepted = false;
+    const { data } = supabase.auth.onAuthStateChange((event, session) => {
+      if (disposed) return;
+      if (event === "PASSWORD_RECOVERY" && session) {
+        accepted = true;
+        setRecoveryUser((current) =>
+          current === undefined || current === session.user.id ? session.user.id : null,
+        );
+      } else if (event === "SIGNED_OUT" || (event === "SIGNED_IN" && accepted)) {
+        setRecoveryUser((current) => (current && current === session?.user.id ? current : null));
+      }
+    });
+    // The SDK dispatches PASSWORD_RECOVERY asynchronously after saving the session.
+    let timer: ReturnType<typeof setTimeout>;
+    const expire = () => {
+      if (disposed || accepted) return;
+      data.subscription.unsubscribe();
+      setRecoveryUser(null);
+    };
+    void supabase.auth.getSession().then((result) => {
+      if (disposed || accepted) return;
+      if (result.error || !result.data.session) expire();
+      else timer = setTimeout(expire, 1500);
+    }, expire);
+    return () => {
+      disposed = true;
+      clearTimeout(timer);
+      data.subscription.unsubscribe();
+    };
+  }, [mode]);
   useEffect(() => {
     const url = import.meta.env["VITE_SUPABASE_URL"];
     const apikey = import.meta.env["VITE_SUPABASE_PUBLISHABLE_KEY"];
@@ -104,14 +148,19 @@ function AuthForm({ mode }: { mode: "login" | "signup" | "forgot" | "reset" | un
     return () => controller.abort();
   }, [recovery]);
   useEffect(() => {
+    if (recovery) return;
+    let current = true;
     supabase.auth.getSession().then(({ data }) => {
-      if (data.session && !recovery) nav({ to: destination(), replace: true });
+      if (current && data.session) nav({ to: destination(), replace: true });
     });
+    return () => {
+      current = false;
+    };
   }, [nav, recovery]);
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (busy) return;
+    if (busy || resetSent || (mode === "reset" && !recoveryUser)) return;
     setError("");
     if (recovery) {
       if (mode === "forgot" && !z.string().email().safeParse(form.email.trim()).success)
@@ -127,7 +176,10 @@ function AuthForm({ mode }: { mode: "login" | "signup" | "forgot" | "reset" | un
           setResetSent(true);
         } else {
           const session = await supabase.auth.getSession();
-          if (!session.data.session) return setError(t("auth.recoveryExpired"));
+          if (session.error || session.data.session?.user.id !== recoveryUser) {
+            setRecoveryUser(null);
+            return;
+          }
           const result = await supabase.auth.updateUser({ password: form.password });
           if (result.error) throw result.error;
           nav({ to: destination() });
@@ -309,7 +361,29 @@ function AuthForm({ mode }: { mode: "login" | "signup" | "forgot" | "reset" | un
           <p className="my-5 text-center text-muted-foreground">{t("auth.or")}</p>
         </>
       )}
-      {recovery && <p className="mt-3 mb-6 text-muted-foreground">{t("auth.resetHelp")}</p>}
+      {mode === "forgot" && (
+        <p className="mt-3 mb-6 text-muted-foreground">{t("auth.resetHelp")}</p>
+      )}
+      {mode === "reset" && recoveryUser === undefined && (
+        <p role="status" className="my-4">
+          {t("common.loading")}
+        </p>
+      )}
+      {mode === "reset" && recoveryUser === null && (
+        <div className="my-5 space-y-4">
+          <p role="alert" className="rounded-xl bg-warning-soft p-3">
+            {t("auth.recoveryExpired")}
+          </p>
+          <Link
+            to="/auth"
+            search={{ mode: "forgot" }}
+            replace
+            className="btn btn-primary min-h-12 w-full"
+          >
+            {t("auth.requestNewLink")}
+          </Link>
+        </div>
+      )}
       {recovery && import.meta.env["VITE_SUPABASE_PROJECT_ID"] === "mhhtnqfdkyudwyqlmnce" && (
         <p className="mb-4 text-sm">{t("edit.protected")}</p>
       )}
@@ -318,69 +392,71 @@ function AuthForm({ mode }: { mode: "login" | "signup" | "forgot" | "reset" | un
           {t("auth.resetSent")}
         </p>
       )}
-      <form onSubmit={submit} className="mt-5 space-y-4">
-        {isSignup && (
-          <label className="block">
-            <span className="mb-1 block font-medium">{t("auth.firstName")}</span>
-            <input
-              className="field"
-              autoComplete="given-name"
-              value={form.firstName}
-              onChange={(e) => setForm({ ...form, firstName: e.target.value })}
-            />
-          </label>
-        )}
-        {mode !== "reset" && (
-          <label className="block">
-            <span className="mb-1 block font-medium">
-              {testLogin ? "Identifiant ou e-mail" : t("common.email")}
-            </span>
-            <input
-              className="field"
-              type={testLogin ? "text" : "email"}
-              autoCapitalize="none"
-              autoCorrect="off"
-              autoComplete={testLogin ? "username" : "email"}
-              value={form.email}
-              onChange={(e) => setForm({ ...form, email: e.target.value })}
-            />
-          </label>
-        )}
-        {mode !== "forgot" && (
-          <label className="block">
-            <span className="mb-1 block font-medium">
-              {mode === "reset"
-                ? t("auth.newPassword")
-                : isSignup
-                  ? t("auth.choosePassword")
-                  : t("common.password")}
-            </span>
-            <input
-              className="field"
-              type="password"
-              autoComplete={isSignup || mode === "reset" ? "new-password" : "current-password"}
-              value={form.password}
-              onChange={(e) => setForm({ ...form, password: e.target.value })}
-            />
-          </label>
-        )}
-        {error && (
-          <p role="alert" className="rounded-xl bg-warning-soft p-3">
-            {error}
-          </p>
-        )}
-        <button className="btn btn-primary w-full text-lg" disabled={busy || resetSent}>
-          {busy
-            ? t("common.saving")
-            : mode === "forgot"
-              ? t("auth.sendReset")
-              : mode === "reset"
-                ? t("auth.updatePassword")
-                : isSignup
-                  ? t("auth.create")
-                  : t("auth.signIn")}
-        </button>
-      </form>
+      {(mode !== "reset" || recoveryUser) && (
+        <form onSubmit={submit} className="mt-5 space-y-4">
+          {isSignup && (
+            <label className="block">
+              <span className="mb-1 block font-medium">{t("auth.firstName")}</span>
+              <input
+                className="field"
+                autoComplete="given-name"
+                value={form.firstName}
+                onChange={(e) => setForm({ ...form, firstName: e.target.value })}
+              />
+            </label>
+          )}
+          {mode !== "reset" && (
+            <label className="block">
+              <span className="mb-1 block font-medium">
+                {testLogin ? "Identifiant ou e-mail" : t("common.email")}
+              </span>
+              <input
+                className="field"
+                type={testLogin ? "text" : "email"}
+                autoCapitalize="none"
+                autoCorrect="off"
+                autoComplete={testLogin ? "username" : "email"}
+                value={form.email}
+                onChange={(e) => setForm({ ...form, email: e.target.value })}
+              />
+            </label>
+          )}
+          {mode !== "forgot" && (
+            <label className="block">
+              <span className="mb-1 block font-medium">
+                {mode === "reset"
+                  ? t("auth.newPassword")
+                  : isSignup
+                    ? t("auth.choosePassword")
+                    : t("common.password")}
+              </span>
+              <input
+                className="field"
+                type="password"
+                autoComplete={isSignup || mode === "reset" ? "new-password" : "current-password"}
+                value={form.password}
+                onChange={(e) => setForm({ ...form, password: e.target.value })}
+              />
+            </label>
+          )}
+          {error && (
+            <p role="alert" className="rounded-xl bg-warning-soft p-3">
+              {error}
+            </p>
+          )}
+          <button className="btn btn-primary w-full text-lg" disabled={busy || resetSent}>
+            {busy
+              ? t("common.saving")
+              : mode === "forgot"
+                ? t("auth.sendReset")
+                : mode === "reset"
+                  ? t("auth.updatePassword")
+                  : isSignup
+                    ? t("auth.create")
+                    : t("auth.signIn")}
+          </button>
+        </form>
+      )}
       {mode === "login" && (
         <Link
           to="/auth"

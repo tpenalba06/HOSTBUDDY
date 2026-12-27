@@ -1027,12 +1027,14 @@ export function ManagerConnectionsScreen({
 
 export function ManagerTeamScreen({
   members,
+  pending = [],
   onBack,
   onInvite,
   onRoleChange,
   onRemove,
 }: {
   members: ManagerTeamMember[];
+  pending?: Pick<ManagerTeamMember, "email" | "role">[];
   onBack?: () => void;
   onInvite: (email: string, role: "admin" | "member") => void | Promise<void>;
   onRoleChange: (userId: string, role: "admin" | "member") => void | Promise<void>;
@@ -1043,11 +1045,14 @@ export function ManagerTeamScreen({
   const [email, setEmail] = useState("");
   const [role, setRole] = useState<"admin" | "member">("member");
   const [notice, setNotice] = useState("");
+  const justActivated =
+    notice && members.some((item) => item.email.trim().toLowerCase() === notice);
   const [busy, setBusy] = useState(false);
 
   const change = async (task: () => void | Promise<void>) => {
     if (busy) return;
     setBusy(true);
+    setNotice("");
     setError("");
     try {
       await task();
@@ -1073,13 +1078,23 @@ export function ManagerTeamScreen({
         onSubmit={async (event) => {
           event.preventDefault();
           if (busy || !email.trim()) return;
+          if (
+            [...members, ...pending].some(
+              (item) => item.email.trim().toLowerCase() === email.trim().toLowerCase(),
+            )
+          ) {
+            setNotice("");
+            setError(t("team.duplicate"));
+            return;
+          }
           setBusy(true);
           setNotice("");
           setError("");
           try {
             await onInvite(email.trim(), role);
             setEmail("");
-            setNotice(t("team.notice"));
+            setRole("member");
+            setNotice(email.trim().toLowerCase());
           } catch {
             setError(t("team.error"));
           } finally {
@@ -1094,7 +1109,13 @@ export function ManagerTeamScreen({
             type="email"
             required
             value={email}
-            onChange={(event) => setEmail(event.target.value)}
+            disabled={busy}
+            maxLength={320}
+            onChange={(event) => {
+              setEmail(event.target.value);
+              setError("");
+              setNotice("");
+            }}
             placeholder="prenom@entreprise.fr"
           />
         </label>
@@ -1103,6 +1124,7 @@ export function ManagerTeamScreen({
           <select
             className="field"
             value={role}
+            disabled={busy}
             onChange={(event) => setRole(event.target.value as typeof role)}
           >
             <option value="admin">{t("team.admin")}</option>
@@ -1121,10 +1143,24 @@ export function ManagerTeamScreen({
       )}
       {notice && (
         <p role="status" className="mt-3 rounded-xl bg-success-soft p-3 text-success">
-          {notice}
+          {justActivated ? t("team.activated") : t("team.notice")}
         </p>
       )}
 
+      {pending.length > 0 && (
+        <section className="mt-8 space-y-3">
+          <h2 className="text-xl font-semibold @sm:text-2xl">{t("team.pending")}</h2>
+          {!notice && <p className="text-sm">{t("team.notice")}</p>}
+          {pending.map((item) => (
+            <article key={item.email} className="surface p-4">
+              <p className="font-bold [overflow-wrap:anywhere]">{item.email}</p>
+              <p className="text-sm text-muted-foreground">
+                {item.role === "admin" ? t("team.admin") : t("team.member")}
+              </p>
+            </article>
+          ))}
+        </section>
+      )}
       <div className="mt-8">
         <h2 className="text-xl font-semibold @sm:text-2xl">{t("team.active")}</h2>
         <div className="mt-3 space-y-3">
@@ -1135,7 +1171,7 @@ export function ManagerTeamScreen({
             >
               <Users className="hidden text-primary @sm:block" />
               <div className="min-w-0">
-                <p className="truncate font-bold">{member.email}</p>
+                <p className="font-bold [overflow-wrap:anywhere]">{member.email}</p>
                 <p className="text-sm text-muted-foreground">
                   {member.role === "owner"
                     ? t("team.owner")
@@ -1147,7 +1183,7 @@ export function ManagerTeamScreen({
               {member.role !== "owner" && (
                 <>
                   <select
-                    aria-label={t("team.change")}
+                    aria-label={`${t("team.change")} · ${member.email}`}
                     className="field"
                     disabled={busy}
                     value={member.role}
@@ -1164,6 +1200,7 @@ export function ManagerTeamScreen({
                     variant="ghost"
                     className="min-h-12 text-destructive"
                     disabled={busy}
+                    aria-label={`${t("team.remove")} · ${member.email}`}
                     onClick={() => void change(() => onRemove(member.user_id))}
                   >
                     <Trash2 />

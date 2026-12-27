@@ -120,6 +120,7 @@ export function DemoManager({
   const [conversations, setConversations] = useState(initialOperations.conversations);
   const [feedback, setFeedback] = useState(initialOperations.feedback);
   const [team, setTeam] = useState(initialOperations.team);
+  const [pendingTeam, setPendingTeam] = useState<{ email: string; role: "member" | "admin" }[]>([]);
   const [openConversation, setOpenConversation] = useState<string | null>(null);
   const [newMode, setNewMode] = useState<NewMode>("url");
   const [text, setText] = useState("");
@@ -329,10 +330,9 @@ export function DemoManager({
     screen = (
       <ManagerTeamScreen
         members={team}
+        pending={pendingTeam}
         onBack={() => setArea("properties")}
-        onInvite={(email, role) =>
-          setTeam((items) => [...items, { user_id: `demo-team-${Date.now()}`, email, role }])
-        }
+        onInvite={(email, role) => setPendingTeam((items) => [...items, { email, role }])}
         onRoleChange={(userId, role) =>
           setTeam((items) =>
             items.map((item) => (item.user_id === userId ? { ...item, role } : item)),

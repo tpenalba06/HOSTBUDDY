@@ -1,5 +1,8 @@
 import type { Locale } from "./i18n";
 const keys = [
+  "team.activated",
+  "team.pending",
+  "team.duplicate",
   "team.role",
   "team.owner",
   "team.admin",
@@ -16,6 +19,9 @@ const keys = [
 ] as const;
 const copy: Record<Locale, readonly string[]> = {
   fr: [
+    "Accès actif. Aucun e-mail envoyé.",
+    "Accès en attente",
+    "Cette adresse figure déjà dans l’équipe ou les accès en attente.",
     "Rôle",
     "Propriétaire",
     "Responsable",
@@ -31,6 +37,9 @@ const copy: Record<Locale, readonly string[]> = {
     "Impossible de charger l’équipe. Actualisez avant de modifier les accès.",
   ],
   en: [
+    "Access is active. No email sent.",
+    "Pending access",
+    "This address is already on the team or pending.",
     "Role",
     "Owner",
     "Manager",
@@ -46,6 +55,9 @@ const copy: Record<Locale, readonly string[]> = {
     "Unable to load the team. Refresh before changing access.",
   ],
   es: [
+    "Acceso activo. No se envió ningún correo.",
+    "Accesos pendientes",
+    "Esta dirección ya figura en el equipo o en los accesos pendientes.",
     "Rol",
     "Propietario",
     "Responsable",
@@ -61,6 +73,9 @@ const copy: Record<Locale, readonly string[]> = {
     "No se pudo cargar el equipo. Actualiza antes de modificar los accesos.",
   ],
   de: [
+    "Zugang aktiv. Keine E-Mail gesendet.",
+    "Ausstehende Zugänge",
+    "Diese Adresse gehört bereits zum Team oder hat einen ausstehenden Zugang.",
     "Rolle",
     "Eigentümer",
     "Verantwortlicher",
@@ -76,6 +91,9 @@ const copy: Record<Locale, readonly string[]> = {
     "Das Team konnte nicht geladen werden. Aktualisiere vor einer Zugangsänderung.",
   ],
   it: [
+    "Accesso attivo. Nessuna e-mail inviata.",
+    "Accessi in attesa",
+    "Questo indirizzo è già nel team o tra gli accessi in attesa.",
     "Ruolo",
     "Proprietario",
     "Responsabile",
@@ -91,6 +109,9 @@ const copy: Record<Locale, readonly string[]> = {
     "Impossibile caricare il team. Aggiorna prima di modificare gli accessi.",
   ],
   pt: [
+    "Acesso ativo. Nenhum e-mail enviado.",
+    "Acessos pendentes",
+    "Este endereço já consta da equipa ou dos acessos pendentes.",
     "Função",
     "Proprietário",
     "Responsável",

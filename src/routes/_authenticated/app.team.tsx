@@ -3,7 +3,7 @@ import { createFileRoute, redirect, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { orgQuery, useOrg } from "@/components/app/useOrg";
 import { getTeam, inviteTeamMember, changeTeamRole, removeTeamMember } from "@/lib/team.functions";
-import { ManagerTeamScreen, type ManagerTeamMember } from "@/components/app/ManagerScreens";
+import { ManagerTeamScreen } from "@/components/app/ManagerScreens";
 
 export const Route = createFileRoute("/_authenticated/app/team")({
   head: () => ({
@@ -27,7 +27,7 @@ function TeamPage() {
   const qc = useQueryClient();
   const query = useQuery({
     queryKey: ["team", org.id],
-    queryFn: () => getTeam({ data: { organizationId: org.id } }) as Promise<ManagerTeamMember[]>,
+    queryFn: () => getTeam({ data: { organizationId: org.id } }),
   });
   const refresh = () => qc.invalidateQueries({ queryKey: ["team", org.id] });
 
@@ -44,7 +44,8 @@ function TeamPage() {
 
   return (
     <ManagerTeamScreen
-      members={query.data ?? []}
+      members={query.data.members}
+      pending={query.data.pending}
       onBack={() => nav({ to: "/app" })}
       onInvite={async (email, role) => {
         await inviteTeamMember({ data: { organizationId: org.id, email, role } });

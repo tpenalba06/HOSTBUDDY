@@ -24,5 +24,16 @@ export async function readOrganizationTeam(
   // Preserve the user's JWT: the RPC authorizes access using auth.uid().
   const { data, error } = await client.rpc("get_organization_team", { _org: organizationId });
   if (error) throw new Error("team unavailable");
-  return data;
+  const { data: invitations, error: inviteError } = await client
+    .from("organization_invitations")
+    .select("email,role")
+    .eq("organization_id", organizationId)
+    .is("accepted_at", null);
+  if (inviteError) throw new Error("team unavailable");
+  const members = data ?? [];
+  const active = new Set(members.map((member) => member.email.trim().toLowerCase()));
+  const pending = (invitations ?? []).filter(
+    (invite) => !active.has(invite.email.trim().toLowerCase()),
+  );
+  return { members, pending };
 }

@@ -79,8 +79,16 @@ describe("team loading failures", () => {
   });
   it("shows the loaded team when the read succeeds", async () => {
     state.query.isError = false;
-    state.query.data = [{ user_id: "test-owner", email: "owner@example.invalid", role: "owner" }];
+    state.query.data = {
+      members: [{ user_id: "test-owner", email: "owner@example.invalid", role: "owner" }],
+      pending: [{ email: "pending@example.invalid", role: "admin" }],
+    };
     await render();
+    const pending = [...container.querySelectorAll("article")].find((el) =>
+      el.textContent?.includes("pending@example.invalid"),
+    );
+    expect(pending).toBeDefined();
+    expect(pending?.querySelector("select,button")).toBeNull();
     expect(container.textContent).toContain("owner@example.invalid");
     expect(container.querySelector("form")).not.toBeNull();
   });

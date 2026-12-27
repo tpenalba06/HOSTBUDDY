@@ -1,4 +1,9 @@
-import { readPreview, reviewPreview, forgetPreview } from "@/lib/import-engine/preview-transfer";
+import {
+  previewEditText,
+  readPreview,
+  reviewPreview,
+  forgetPreview,
+} from "@/lib/import-engine/preview-transfer";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState, useRef } from "react";
 import { useQueryClient } from "@tanstack/react-query";
@@ -130,11 +135,7 @@ function ImportText() {
     if (runId)
       await finishImportRun(runId, "insufficient", { error: "review_cancelled" }).catch(() => {});
     if (resumed) {
-      setText(
-        [candidate?.propertyName, ...(candidate?.fields.map((f) => f.value) ?? [])]
-          .filter(Boolean)
-          .join("\n"),
-      );
+      if (candidate) setText(previewEditText(candidate));
       forgetPreview();
       setResumed(false);
     }

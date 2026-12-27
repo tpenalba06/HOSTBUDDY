@@ -1,4 +1,10 @@
-import { readPreview, keepPreview, forgetPreview } from "@/lib/import-engine/preview-transfer";
+import {
+  previewEditText,
+  reviewPreview,
+  readPreview,
+  keepPreview,
+  forgetPreview,
+} from "@/lib/import-engine/preview-transfer";
 import { Link } from "@tanstack/react-router";
 import { ArrowRight, Link2, AlignLeft, Check, Maximize2 } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent } from "react";
@@ -139,23 +145,18 @@ export function VillaMarePhone() {
   const focusTextAfterFallback = useRef(false);
   const [scale, setScale] = useState(0);
   const [mode, setMode] = useState<"url" | "text">("url");
-  useEffect(() => {
+  const [canRestore, setCanRestore] = useState(false);
+  function restorePreview() {
     const restored = readPreview();
+    setCanRestore(false);
     if (restored) {
+      setMessage("");
       setPreview(restored);
       setMode("text");
-      setTextValue(
-        [
-          restored.name,
-          ...Object.values(restored.text ?? {}),
-          restored.arrival && "Arrivée " + restored.arrival,
-          restored.departure && "Départ " + restored.departure,
-        ]
-          .filter(Boolean)
-          .join("\n"),
-      );
+      setTextValue(previewEditText(reviewPreview(restored)));
     }
-  }, []);
+  }
+  useEffect(restorePreview, []);
   const [preview, setPreview] = useState<PublicImportPreview | null>(null);
   const [photos, setPhotos] = useState<string[]>([]);
   const [photoError, setPhotoError] = useState("");
@@ -216,7 +217,7 @@ export function VillaMarePhone() {
     if (pending) return;
     const value = String(new FormData(event.currentTarget).get("listing") ?? "").trim();
     if (!value) return;
-    forgetPreview();
+    setCanRestore(false);
     setPreview(null);
     setPhotos([]);
     setPending(true);
@@ -263,6 +264,7 @@ export function VillaMarePhone() {
         );
         return;
       }
+      forgetPreview();
       setPhotos([]);
       setPhotoError("");
       setPreview(result);
@@ -278,6 +280,7 @@ export function VillaMarePhone() {
           : "Preview unavailable. Check the link or paste the text.",
       );
     } finally {
+      setCanRestore(!!readPreview());
       setPending(false);
     }
   }
@@ -366,6 +369,11 @@ export function VillaMarePhone() {
           <button className="btn btn-primary min-h-12 w-full" disabled={pending || !scale}>
             {pending ? copy[7] : copy[8]} <ArrowRight size={20} />
           </button>
+          {canRestore && (
+            <button type="button" className="min-h-11 underline" onClick={restorePreview}>
+              {fr ? "Retrouver mon aperçu précédent" : "Restore my previous preview"}
+            </button>
+          )}
           {!message && (
             <p className="nona-free">
               <Check size={16} />

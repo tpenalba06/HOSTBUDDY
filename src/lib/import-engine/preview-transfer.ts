@@ -83,7 +83,7 @@ export function reviewPreview(p: PublicImportPreview): ExtractionResult {
   if (!values["arrival"]) add("arrival", p.arrival);
   if (!values["departure"]) add("departure", p.departure);
   if (p.locality && !values["address"]?.includes(p.locality)) add("description", p.locality);
-  if (p.capacity) add("description", p.capacity + " personnes");
+  if (p.capacity) add("capacity", p.capacity + " personnes");
   for (const a of p.amenities ?? [])
     add(["parking", "kitchen", "climate", "pool"].includes(a) ? a : "equipment", labels[a]);
   for (const r of p.rules ?? []) add("rules", labels[r]);
@@ -102,4 +102,21 @@ export function reviewPreview(p: PublicImportPreview): ExtractionResult {
       };
     }),
   };
+}
+
+// Reuse the same public fields when editing a saved preview or returning from review.
+export function previewEditText(candidate: ExtractionResult) {
+  const lines = new Set<string>();
+  if (candidate.propertyName) lines.add(candidate.propertyName);
+  for (const { key, value } of candidate.fields) {
+    if (!value) continue;
+    if ((key === "arrival" || key === "departure") && /^\d{2}:\d{2}$/.test(value)) {
+      lines.add((key === "arrival" ? "Arrivée : " : "Départ : ") + value);
+    } else {
+      for (const line of value.split("\n")) {
+        if (line.trim()) lines.add(line.trim() === "Wi-Fi" ? "Wi-Fi disponible" : line.trim());
+      }
+    }
+  }
+  return [...lines].join("\n");
 }

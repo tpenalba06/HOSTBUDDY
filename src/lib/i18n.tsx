@@ -3144,6 +3144,8 @@ for (const locale of LOCALES) {
 
 const editorLabels: Record<Locale, Record<string, string>> = {
   fr: {
+    fullscreen: "Plein écran",
+    closeFullscreen: "Quitter le plein écran",
     draftSaved: "Brouillon enregistré",
     privateOnly: "Confidentiel — réservé aux accès privés de séjour",
     remaining: "À compléter",
@@ -3180,6 +3182,8 @@ const editorLabels: Record<Locale, Record<string, string>> = {
     photosExcluded: "Le texte sera conservé sans importer les photos.",
   },
   en: {
+    fullscreen: "Full screen",
+    closeFullscreen: "Exit full screen",
     draftSaved: "Draft saved",
     privateOnly: "Private — only visible with stay access",
     remaining: "Still to complete",
@@ -3216,6 +3220,8 @@ const editorLabels: Record<Locale, Record<string, string>> = {
     photosExcluded: "Text will be kept without importing photos.",
   },
   es: {
+    fullscreen: "Pantalla completa",
+    closeFullscreen: "Salir de pantalla completa",
     draftSaved: "Borrador guardado",
     privateOnly: "Privado — solo con acceso a la estancia",
     remaining: "Por completar",
@@ -3252,6 +3258,8 @@ const editorLabels: Record<Locale, Record<string, string>> = {
     photosExcluded: "Se conservará el texto sin importar las fotos.",
   },
   de: {
+    fullscreen: "Vollbild",
+    closeFullscreen: "Vollbild verlassen",
     draftSaved: "Entwurf gespeichert",
     privateOnly: "Vertraulich — nur mit privatem Aufenthaltszugang",
     remaining: "Noch auszufüllen",
@@ -3288,6 +3296,8 @@ const editorLabels: Record<Locale, Record<string, string>> = {
     photosExcluded: "Der Text bleibt ohne Fotoimport erhalten.",
   },
   it: {
+    fullscreen: "Schermo intero",
+    closeFullscreen: "Esci da schermo intero",
     draftSaved: "Bozza salvata",
     privateOnly: "Riservato — solo con accesso privato al soggiorno",
     remaining: "Da completare",
@@ -3324,6 +3334,8 @@ const editorLabels: Record<Locale, Record<string, string>> = {
     photosExcluded: "Il testo sarà conservato senza importare le foto.",
   },
   pt: {
+    fullscreen: "Ecrã inteiro",
+    closeFullscreen: "Sair do ecrã inteiro",
     draftSaved: "Rascunho guardado",
     privateOnly: "Privado — apenas com acesso à estadia",
     remaining: "Por preencher",

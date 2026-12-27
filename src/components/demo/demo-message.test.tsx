@@ -57,3 +57,28 @@ it("opens a message form even after a service request and never sends a network 
   expect(fetch).not.toHaveBeenCalled();
   fetch.mockRestore();
 });
+
+it("keeps the active guide mounted and exposes the exit control in full screen", async () => {
+  host = document.createElement("div");
+  document.body.append(host);
+  root = createRoot(host);
+  const render = (standalone: boolean) =>
+    act(async () => {
+      root.render(
+        <DemoExperience
+          standalone={standalone}
+          action={<a href="/demo">{standalone ? "Exit" : "Expand"}</a>}
+        />,
+      );
+    });
+  await render(false);
+  const content = host.querySelector('[role="tabpanel"] button');
+  expect(content).not.toBeNull();
+  await render(true);
+  expect(host.querySelector('[role="tabpanel"] button')).toBe(content);
+  expect(host.querySelector(".nona-demo-toolbar a")?.textContent).toBe("Exit");
+  expect(host.querySelector<HTMLElement>('[role="tablist"]')?.style.display).toBe("none");
+  await render(false);
+  expect(host.querySelector('[role="tabpanel"] button')).toBe(content);
+  expect(host.querySelector(".nona-demo-toolbar a")?.textContent).toBe("Expand");
+});

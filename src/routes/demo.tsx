@@ -1,5 +1,6 @@
 import { LanguageSelect } from "@/components/i18n/LanguageSelect";
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { useEffect, useRef } from "react";
 import { ArrowLeft } from "lucide-react";
 import { DemoExperience } from "@/components/demo/DemoExperience";
 
@@ -34,8 +35,27 @@ function DemoPage() {
   const ux = uxCopy(locale);
   const { device, preview, mode } = Route.useSearch();
   const navigate = Route.useNavigate();
-  if (preview)
-    return <DemoExperience standalone initialMode={preview === "manager" ? "manager" : "guest"} />;
+  const selected = preview ? (preview === "manager" ? "manager" : "guest") : (mode ?? "guest");
+  const toggle = useRef<HTMLAnchorElement>(null);
+  const previous = useRef(preview);
+  useEffect(() => {
+    if (previous.current !== preview) toggle.current?.focus({ preventScroll: true });
+    previous.current = preview;
+    if (!preview) return;
+    const escape = (event: KeyboardEvent) => {
+      if (
+        event.key !== "Escape" ||
+        event.defaultPrevented ||
+        document.querySelector(
+          '[aria-modal="true"], [role="dialog"][data-state="open"], [role="menu"][data-state="open"]',
+        )
+      )
+        return;
+      toggle.current?.click();
+    };
+    window.addEventListener("keydown", escape);
+    return () => window.removeEventListener("keydown", escape);
+  }, [preview]);
   return (
     <div className="nona-demo-page min-h-screen bg-background text-foreground">
       <a href="#demo-content" className="nona-skip-link">
@@ -44,28 +64,43 @@ function DemoPage() {
 
       <main id="demo-content" className="mx-auto max-w-7xl" tabIndex={-1}>
         <h1 className="sr-only">{t("demo.pageTitle")}</h1>
-        <div style={device === "mobile" ? { maxWidth: 390, marginInline: "auto" } : undefined}>
+        <div
+          style={
+            !preview && device === "mobile" ? { maxWidth: 390, marginInline: "auto" } : undefined
+          }
+        >
           <DemoExperience
+            standalone={!!preview}
             action={
               <div className="flex items-center gap-3">
-                <Link
-                  to="/"
-                  className="inline-flex min-h-11 items-center gap-1"
-                  aria-label={t("common.backSite")}
-                >
-                  <ArrowLeft size={18} />
-                </Link>
-                {mode === "manager" && <LanguageSelect compact />}
+                {!preview && (
+                  <Link
+                    to="/"
+                    className="inline-flex min-h-11 items-center gap-1"
+                    aria-label={t("common.backSite")}
+                  >
+                    <ArrowLeft size={18} />
+                  </Link>
+                )}
+                {!preview && selected === "manager" && <LanguageSelect compact />}
                 <Link
                   to="/demo"
-                  search={{ preview: mode === "manager" ? "manager" : "guide" }}
+                  ref={toggle}
+                  data-demo-exit={preview ? "true" : undefined}
+                  replace={!!preview}
+                  search={{
+                    ...(device ? { device } : {}),
+                    ...(preview
+                      ? { mode: selected }
+                      : { preview: selected === "manager" ? "manager" : "guide" }),
+                  }}
                   className="min-h-11 py-3 text-sm font-bold"
                 >
-                  {locale === "fr" ? "Plein écran" : "Full screen"}
+                  {t(preview ? "edit.closeFullscreen" : "edit.fullscreen")}
                 </Link>
               </div>
             }
-            initialMode={mode ?? "guest"}
+            initialMode={selected}
             onModeChange={(next) => {
               void navigate({
                 search: (previous) => ({ ...previous, mode: next }),

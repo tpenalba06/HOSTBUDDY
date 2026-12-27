@@ -102,13 +102,10 @@ export function DemoExperience({
       data-layout={compact ? "embedded" : "page"}
       data-mode={mode}
     >
-      <div
-        style={standalone ? { display: "none" } : undefined}
-        className="nona-demo-toolbar"
-        ref={toolbar}
-      >
+      <div className="nona-demo-toolbar" ref={toolbar}>
         <div
           className="nona-demo-tabs"
+          style={standalone ? { display: "none" } : undefined}
           role="tablist"
           aria-label={t("demo.pageTitle")}
           onKeyDown={(event) => {
@@ -142,7 +139,7 @@ export function DemoExperience({
             </Button>
           ))}
         </div>
-        {!compact && !standalone && action}
+        {!compact && action}
       </div>
       {!compact && !standalone && (
         <details className="nona-demo-context">

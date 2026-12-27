@@ -1185,3 +1185,25 @@ body {
   white-space: normal;
   overflow-wrap: anywhere;
 }
+
+/* Keep whole words in translated labels, including narrow embedded editors. */
+.manager-shell .property-editor-screen {
+  container-type: inline-size;
+  container-name: guide-editor;
+}
+@container guide-editor (max-width: 640px) {
+  .manager-shell .property-editor-screen .property-editor-tabs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .manager-shell .property-editor-screen .property-editor-tabs button {
+    flex-direction: row;
+    font-size: 14px;
+    min-height: 48px;
+    text-align: center;
+  }
+}
+@container guide-editor (max-width: 330px) {
+  .manager-shell .property-editor-screen .property-editor-tabs button {
+    flex-direction: column;
+  }
+}

@@ -123,6 +123,7 @@ export function GuideEditor({
   onPublish,
   actions = realGuideEditorActions,
   beforeLeave,
+  pendingDraft = false,
   compact = false,
 }: {
   data: EditorData;
@@ -131,6 +132,7 @@ export function GuideEditor({
   onPublish?: () => Promise<void>;
   actions?: GuideEditorActions;
   beforeLeave?: React.MutableRefObject<(() => Promise<boolean>) | null>;
+  pendingDraft?: boolean;
   compact?: boolean;
 }) {
   const { locale, t } = useI18n();
@@ -324,7 +326,7 @@ export function GuideEditor({
             {missing.length
               ? readyMessage(missing, locale)
               : data.property.status === "published"
-                ? changed || newer
+                ? pendingDraft || changed || newer
                   ? t("edit.pending")
                   : t("edit.live")
                 : t("edit.draft")}

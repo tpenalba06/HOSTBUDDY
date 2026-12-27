@@ -4,6 +4,11 @@ export function validStoredDemoProperty(value: unknown): value is DemoProperty {
   if (!value || typeof value !== "object") return false;
   const property = value as Partial<DemoProperty>;
   return (
+    (property.lastPublished === undefined ||
+      (property.lastPublished?.id === property.id &&
+        !!property.lastPublished &&
+        !("lastPublished" in property.lastPublished) &&
+        validStoredDemoProperty(property.lastPublished))) &&
     typeof property.id === "string" &&
     property.id.startsWith("demo-") &&
     typeof property.name === "string" &&

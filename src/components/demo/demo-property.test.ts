@@ -1,8 +1,31 @@
 import { describe, expect, it } from "vitest";
-import { answerDemoField, createDemoProperty } from "./demo-property";
+import {
+  editDemoDraft,
+  publishDemoDraft,
+  answerDemoField,
+  createDemoProperty,
+} from "./demo-property";
 import { getGuideItems } from "@/lib/data/guide-content";
 
+import { validStoredDemoProperty } from "./demo-storage";
 describe("local demo property adapter", () => {
+  it("keeps the previous guest version across edits until publication", () => {
+    const original = publishDemoDraft(
+      createDemoProperty("demo-proof", { propertyName: "Villa", fields: [] }),
+    );
+    const first = editDemoDraft(original, (p) => ({ ...p, name: "Draft" }));
+    const next = editDemoDraft(first, (p) => ({ ...p, name: "Ready" }));
+    const restored = JSON.parse(JSON.stringify(next));
+    expect(validStoredDemoProperty(restored)).toBe(true);
+    expect(restored.lastPublished.name).toBe("Villa");
+    const published = publishDemoDraft(restored);
+    expect(published.name).toBe("Ready");
+    expect(published).not.toHaveProperty("lastPublished");
+    expect(
+      validStoredDemoProperty({ ...restored, lastPublished: { ...restored, id: "demo-other" } }),
+    ).toBe(false);
+    expect(validStoredDemoProperty({ ...restored, lastPublished: restored })).toBe(false);
+  });
   it("retains imported evidence without adding missing facts to the guide", () => {
     const property = createDemoProperty(
       "demo-a",

@@ -78,7 +78,12 @@ export function DemoExperience({
   useEffect(() => {
     if (restoredLocale !== locale) return;
     // Object URLs are ephemeral: do not restore dangling blobs after closing the page.
-    if (villa.media.some((item) => item.storage_path.startsWith("blob:"))) return;
+    if (
+      [...villa.media, ...(villa.lastPublished?.media ?? [])].some((item) =>
+        item.storage_path.startsWith("blob:"),
+      )
+    )
+      return;
     try {
       window.sessionStorage.setItem(storageKey, JSON.stringify(villa));
     } catch {
@@ -168,7 +173,7 @@ export function DemoExperience({
           >
             <GuideView
               onLauncher={setLauncherHost}
-              guide={demoGuide(villa)}
+              guide={demoGuide(villa.lastPublished ?? villa)}
               showWifiQr
               onAskArrival={() => setArrivalRequest((n) => n + 1)}
               sectionKey={section}
@@ -231,7 +236,7 @@ export function DemoExperience({
       <div hidden={mode !== "guest"} className="relative">
         <NonaConcierge
           launcherHost={launcherHost}
-          guide={demoGuide(villa)}
+          guide={demoGuide(villa.lastPublished ?? villa)}
           demo
           arrivalRequest={arrivalRequest}
           onContact={() => setMessageOpen(true)}
@@ -271,7 +276,7 @@ export function DemoExperience({
         </DialogContent>
       </Dialog>
       <DemoServiceBooking
-        guide={demoGuide(villa)}
+        guide={demoGuide(villa.lastPublished ?? villa)}
         serviceId={bookingId}
         onClose={() => setBookingId(null)}
       />

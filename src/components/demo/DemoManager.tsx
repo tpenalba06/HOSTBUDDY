@@ -89,7 +89,9 @@ export function DemoManager({
     if (restoredStorageKey !== storageKey) return;
     if (
       currentProperties.some((property) =>
-        property.media.some((media) => media.storage_path.startsWith("blob:")),
+        [...property.media, ...(property.lastPublished?.media ?? [])].some((media) =>
+          media.storage_path.startsWith("blob:"),
+        ),
       )
     )
       return;

@@ -13,6 +13,7 @@ import type { Json } from "@/integrations/supabase/types";
 
 // Local adapter model. No Supabase client or server mutation is imported here.
 export type DemoProperty = ManagerPropertySummary & {
+  lastPublished?: Omit<DemoProperty, "lastPublished">;
   fields: PropertyField[];
   sections: GuideSection[];
   media: SectionMedia[];
@@ -21,6 +22,22 @@ export type DemoProperty = ManagerPropertySummary & {
   review: { title: string; message: string; is_enabled: boolean } | null;
   destinations: { label: string; url: string }[];
 };
+
+// Stable guest version across edits and reloads. Never chain old revisions.
+export function editDemoDraft(
+  current: DemoProperty,
+  update: (value: DemoProperty) => DemoProperty,
+): DemoProperty {
+  const next = update(current);
+  if (current.status !== "published" || next === current) return next;
+  return { ...next, lastPublished: current.lastPublished ?? current };
+}
+
+export function publishDemoDraft(current: DemoProperty): DemoProperty {
+  const published: DemoProperty = { ...current, status: "published" };
+  delete published.lastPublished;
+  return published;
+}
 
 export function createDemoProperty(
   id: string,

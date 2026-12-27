@@ -17,11 +17,16 @@ import { useI18n } from "@/lib/i18n";
 import type { PropertyField } from "@/lib/data/properties";
 import type { Json } from "@/integrations/supabase/types";
 import { buildGuideContent, fieldUpdatesForGuideSection } from "@/lib/data/guide-content";
-import { answerDemoField, type DemoProperty } from "./demo-property";
+import {
+  editDemoDraft,
+  publishDemoDraft,
+  answerDemoField,
+  type DemoProperty,
+} from "./demo-property";
 
 export function DemoPropertyEditor({
   property,
-  onChange,
+  onChange: commit,
   onBack,
   onPreview,
   guide,
@@ -41,6 +46,8 @@ export function DemoPropertyEditor({
   onServicesChange?: (services: DemoProperty["services"]) => void;
 }) {
   const { t } = useI18n();
+  const onChange = (update: (value: DemoProperty) => DemoProperty) =>
+    commit((current) => (guide ? update(current) : editDemoDraft(current, update)));
   const beforeLeave = useRef<(() => Promise<boolean>) | null>(null);
   const [mode, setMode] = useState<PropertyEditorMode>("guide");
   const [editing, setEditing] = useState<PropertyField | null>(null);
@@ -257,8 +264,9 @@ export function DemoPropertyEditor({
                 media: property.media,
               }}
               actions={actions}
+              pendingDraft={!!property.lastPublished}
               onPublish={async () => {
-                onChange((current) => ({ ...current, status: "published" }));
+                commit(publishDemoDraft);
                 if (property.status === "published") flash();
                 else onBack();
               }}

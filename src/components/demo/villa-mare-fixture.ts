@@ -136,6 +136,7 @@ export function createVillaMare(
   });
   return {
     ...property,
+    originalLocale: locale,
     name: data.name,
     slug: "villa-mare",
     status: "published",
@@ -222,7 +223,7 @@ export function demoGuide(property: DemoProperty): GuideViewData {
     id: property.id,
     name: property.name,
     ...(property.location ? { subtitle: property.location } : {}),
-    originalLocale: "fr",
+    originalLocale: property.originalLocale ?? "fr",
     ...(property.coverUrl ? { coverUrl: property.coverUrl } : {}),
     messagingEnabled: property.messagingEnabled,
     sections: toPublicSections(property.sections, property.media),

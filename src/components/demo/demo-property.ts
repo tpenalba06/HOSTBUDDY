@@ -13,6 +13,7 @@ import type { Json } from "@/integrations/supabase/types";
 
 // Local adapter model. No Supabase client or server mutation is imported here.
 export type DemoProperty = ManagerPropertySummary & {
+  originalLocale?: import("@/lib/i18n").Locale;
   lastPublished?: Omit<DemoProperty, "lastPublished">;
   fields: PropertyField[];
   sections: GuideSection[];

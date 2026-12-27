@@ -1,3 +1,4 @@
+import { editorFieldCopy } from "@/lib/editor-field-copy";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { BookOpen, Info, ConciergeBell, Pencil, MessageSquareQuote } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -166,7 +167,7 @@ export function PropertyInformationScreen({
   onEdit: (field: PropertyField) => void;
   onComplete: () => void;
 }) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const remaining = fields.filter((f) => f.essential && f.status !== "found").length;
   const essentials = fields.filter((f) => f.essential);
   const found = essentials.filter((f) => f.status === "found");
@@ -176,7 +177,7 @@ export function PropertyInformationScreen({
         <li key={f.id} className="surface p-4">
           <div className="flex items-center justify-between gap-2">
             <span className="font-semibold">
-              {f.label}
+              {editorFieldCopy(f, locale).label}
               {f.essential && (
                 <span className="text-muted-foreground"> · {t("property.important")}</span>
               )}
@@ -209,9 +210,7 @@ export function PropertyInformationScreen({
       <div className={`mt-5 rounded-2xl p-4 ${remaining ? "bg-warning-soft" : "bg-success-soft"}`}>
         <div className="flex items-center justify-between gap-3">
           <strong className="text-lg">
-            {remaining
-              ? `${remaining} info${remaining > 1 ? "s" : ""} à compléter`
-              : "Informations principales complétées"}
+            {remaining ? `${t("edit.remaining")} (${remaining})` : t("edit.complete")}
           </strong>
           <span className="text-sm font-semibold text-muted-foreground">
             {found.length}/{essentials.length}
@@ -234,7 +233,7 @@ export function PropertyInformationScreen({
       )}
       <details className="mt-4">
         <summary className="min-h-12 cursor-pointer py-3 font-semibold">
-          Informations facultatives ({fields.length - essentials.length})
+          {t("edit.optional")} ({fields.length - essentials.length})
         </summary>
         {rows(fields.filter((f) => !f.essential))}
       </details>

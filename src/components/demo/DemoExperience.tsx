@@ -71,7 +71,13 @@ export function DemoExperience({
     } catch {
       /* Invalid local demo state never affects real data. */
     }
-    setVilla(property);
+    setVilla({
+      ...property,
+      originalLocale: locale,
+      ...(property.lastPublished
+        ? { lastPublished: { ...property.lastPublished, originalLocale: locale } }
+        : {}),
+    });
     setRestoredLocale(locale);
     setSection(null);
   }, [locale, storageKey]);

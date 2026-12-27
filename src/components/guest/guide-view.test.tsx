@@ -34,6 +34,15 @@ const guide: PublicGuide = {
   sections: [section],
 };
 describe("shared guest guide compatibility", () => {
+  it("names the host language only when showing untranslated content", () => {
+    const fallback = renderToStaticMarkup(
+      <GuideView guide={{ ...guide, originalLocale: "de" }} sectionKey="wifi" />,
+    );
+    expect(fallback).toContain("Texte original de l’hôte · Deutsch");
+    expect(renderToStaticMarkup(<GuideView guide={guide} sectionKey="wifi" />)).not.toContain(
+      "Texte original de l’hôte",
+    );
+  });
   it("renders clearly identified HostBuddy ambience without fabricating property facts", () => {
     const html = renderToStaticMarkup(<GuideView guide={guide} />);
     expect(html).toContain("Maison réelle");

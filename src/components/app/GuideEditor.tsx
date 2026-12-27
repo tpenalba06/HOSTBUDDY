@@ -496,9 +496,7 @@ export function GuideEditor({
           ? t("common.saving")
           : publishedSaved
             ? `✓ ${t("manager.guideUpdated")}`
-            : locale === "fr"
-              ? "✓ Brouillon enregistré"
-              : `✓ ${t("common.saved")}`}
+            : `✓ ${t("edit.draftSaved")}`}
       </div>
     </div>
   );
@@ -807,7 +805,7 @@ function SectionRow({
                         })
                       }
                     />
-                    Confidentiel — réservé aux accès privés de séjour
+                    {t("edit.privateOnly")}
                   </label>
                 </div>
               ))}

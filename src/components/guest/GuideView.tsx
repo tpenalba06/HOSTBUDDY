@@ -31,7 +31,7 @@ import {
 } from "lucide-react";
 import { LanguageSelect } from "@/components/i18n/LanguageSelect";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
-import { useI18n } from "@/lib/i18n";
+import { LOCALE_NAMES, useI18n } from "@/lib/i18n";
 import type { PublicSection } from "@/lib/data/public-guide.functions";
 import {
   ArrivalTemplate,
@@ -482,6 +482,8 @@ export function GuideView({
                       pt: "Texto original do anfitrião",
                     }[locale]
                   }
+                  {Object.hasOwn(LOCALE_NAMES, guide.originalLocale) &&
+                    ` · ${LOCALE_NAMES[guide.originalLocale as keyof typeof LOCALE_NAMES]}`}
                 </p>
               ) : null}
               {["wifi", "arrival"].includes(sectionKind(open.key)) && privateLink}

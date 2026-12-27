@@ -1,3 +1,4 @@
+import { editorFieldCopy } from "@/lib/editor-field-copy";
 import { useI18n } from "@/lib/i18n";
 import { useEffect, useState } from "react";
 import type { PropertyField } from "@/lib/data/properties";
@@ -18,7 +19,8 @@ export function QuestionScreen({
   onSkip?: () => void;
   progress?: { i: number; n: number };
 }) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
+  const { question } = editorFieldCopy(field, locale);
   const [value, setValue] = useState(field.value ?? "");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -53,27 +55,28 @@ export function QuestionScreen({
             />
           </div>
           <p className="mt-3 text-muted-foreground">
-            Question {progress.i + 1} sur {progress.n}
+            {progress.i + 1} / {progress.n}
           </p>
         </>
       )}
-      <h1 className="mt-4 text-3xl font-semibold">{field.question ?? field.label}</h1>
+      <h1 className="mt-4 text-3xl font-semibold">{question}</h1>
       {field.status === "to_verify" && (
-        <p className="mt-3 rounded-xl bg-warning-soft p-3">
-          Nous avons trouvé ceci, mais ce n'est pas certain. Corrigez si besoin puis validez.
-        </p>
+        <p className="mt-3 rounded-xl bg-warning-soft p-3">{t("edit.verifyValue")}</p>
+      )}
+      {["access", "wifi"].includes(field.key) && (
+        <p className="mt-2 text-sm">{t("edit.privateHint")}</p>
       )}
       <textarea
-        aria-label={field.question ?? field.label}
+        aria-label={question}
         className="field mt-6 min-h-40 text-lg"
         value={value}
         onChange={(e) => setValue(e.target.value)}
-        placeholder="Écrivez ici…"
+        placeholder={t("edit.write")}
         autoFocus
       />
       {field.raw_value && field.raw_value !== value && (
         <details className="mt-2 text-muted-foreground">
-          <summary className="min-h-12 cursor-pointer py-3">Voir le texte d'origine</summary>
+          <summary className="min-h-12 cursor-pointer py-3">{t("edit.original")}</summary>
           <p className="whitespace-pre-line">{field.raw_value}</p>
         </details>
       )}
@@ -87,7 +90,7 @@ export function QuestionScreen({
         disabled={!value.trim() || busy}
         onClick={save}
       >
-        {busy ? "Enregistrement…" : "Valider"}
+        {busy ? t("common.saving") : t("edit.confirmValue")}
       </button>
       {onSkip && (
         <button
@@ -95,7 +98,7 @@ export function QuestionScreen({
           disabled={busy}
           onClick={onSkip}
         >
-          Je compléterai plus tard
+          {t("edit.later")}
         </button>
       )}
     </div>

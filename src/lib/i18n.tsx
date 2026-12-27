@@ -3144,6 +3144,16 @@ for (const locale of LOCALES) {
 
 const editorLabels: Record<Locale, Record<string, string>> = {
   fr: {
+    photoRun: "Dernier import",
+    detected: "Photos repérées",
+    copied: "Ajoutées",
+    present: "Déjà présentes",
+    unavailable: "Non récupérées",
+    "photo.empty": "Aucune photo trouvée dans la source.",
+    "photo.excluded": "Droits non confirmés. Aucune photo copiée.",
+    "photo.unknown": "Copie non confirmée. Vérifiez la galerie et les rubriques.",
+    ambienceNote: "Les illustrations NONA ne sont pas comptées.",
+
     fullscreen: "Plein écran",
     closeFullscreen: "Quitter le plein écran",
     draftSaved: "Brouillon enregistré",
@@ -3182,6 +3192,16 @@ const editorLabels: Record<Locale, Record<string, string>> = {
     photosExcluded: "Le texte sera conservé sans importer les photos.",
   },
   en: {
+    photoRun: "Last import",
+    detected: "Photos detected",
+    copied: "Added",
+    present: "Already saved",
+    unavailable: "Unavailable",
+    "photo.empty": "No photos found in the source.",
+    "photo.excluded": "Rights not confirmed. No photos copied.",
+    "photo.unknown": "Copy unconfirmed. Check the gallery and sections.",
+    ambienceNote: "NONA illustrations are not counted.",
+
     fullscreen: "Full screen",
     closeFullscreen: "Exit full screen",
     draftSaved: "Draft saved",
@@ -3220,6 +3240,16 @@ const editorLabels: Record<Locale, Record<string, string>> = {
     photosExcluded: "Text will be kept without importing photos.",
   },
   es: {
+    photoRun: "Última importación",
+    detected: "Fotos detectadas",
+    copied: "Añadidas",
+    present: "Ya guardadas",
+    unavailable: "No recuperadas",
+    "photo.empty": "No se encontraron fotos en la fuente.",
+    "photo.excluded": "Derechos sin confirmar. No se copiaron fotos.",
+    "photo.unknown": "Copia sin confirmar. Revisa la galería y las secciones.",
+    ambienceNote: "Las ilustraciones de NONA no se cuentan.",
+
     fullscreen: "Pantalla completa",
     closeFullscreen: "Salir de pantalla completa",
     draftSaved: "Borrador guardado",
@@ -3258,6 +3288,16 @@ const editorLabels: Record<Locale, Record<string, string>> = {
     photosExcluded: "Se conservará el texto sin importar las fotos.",
   },
   de: {
+    photoRun: "Letzter Import",
+    detected: "Gefundene Fotos",
+    copied: "Hinzugefügt",
+    present: "Bereits vorhanden",
+    unavailable: "Nicht übernommen",
+    "photo.empty": "Keine Fotos in der Quelle gefunden.",
+    "photo.excluded": "Rechte nicht bestätigt. Keine Fotos kopiert.",
+    "photo.unknown": "Übernahme unbestätigt. Bitte Galerie und Abschnitte prüfen.",
+    ambienceNote: "NONA-Illustrationen zählen nicht mit.",
+
     fullscreen: "Vollbild",
     closeFullscreen: "Vollbild verlassen",
     draftSaved: "Entwurf gespeichert",
@@ -3296,6 +3336,16 @@ const editorLabels: Record<Locale, Record<string, string>> = {
     photosExcluded: "Der Text bleibt ohne Fotoimport erhalten.",
   },
   it: {
+    photoRun: "Ultima importazione",
+    detected: "Foto rilevate",
+    copied: "Aggiunte",
+    present: "Già presenti",
+    unavailable: "Non recuperate",
+    "photo.empty": "Nessuna foto trovata nella fonte.",
+    "photo.excluded": "Diritti non confermati. Nessuna foto copiata.",
+    "photo.unknown": "Copia non confermata. Controlla la galleria e le sezioni.",
+    ambienceNote: "Le illustrazioni NONA sono escluse dal conteggio.",
+
     fullscreen: "Schermo intero",
     closeFullscreen: "Esci da schermo intero",
     draftSaved: "Bozza salvata",
@@ -3334,6 +3384,16 @@ const editorLabels: Record<Locale, Record<string, string>> = {
     photosExcluded: "Il testo sarà conservato senza importare le foto.",
   },
   pt: {
+    photoRun: "Última importação",
+    detected: "Fotos detetadas",
+    copied: "Adicionadas",
+    present: "Já guardadas",
+    unavailable: "Não recuperadas",
+    "photo.empty": "Nenhuma foto encontrada na origem.",
+    "photo.excluded": "Direitos não confirmados. Nenhuma foto copiada.",
+    "photo.unknown": "Cópia não confirmada. Verifique a galeria e as secções.",
+    ambienceNote: "As ilustrações NONA não entram na contagem.",
+
     fullscreen: "Ecrã inteiro",
     closeFullscreen: "Sair do ecrã inteiro",
     draftSaved: "Rascunho guardado",

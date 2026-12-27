@@ -6,6 +6,8 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { QrCode } from "lucide-react";
 import {
   getProperty,
+  type PhotoImportReceipt,
+  photoReceiptKey,
   publishProperty,
   renameProperty,
   saveFieldAnswer,
@@ -304,6 +306,7 @@ function PropertyPage() {
           <div className="mt-7">
             <GuideEditor
               beforeLeave={beforeLeave}
+              photoReceipt={qc.getQueryData<PhotoImportReceipt>(photoReceiptKey(org.id, id))}
               data={{ property, fields, sections, media }}
               onChanged={() => qc.invalidateQueries({ queryKey: ["property", id] })}
               onPreview={openPreview}

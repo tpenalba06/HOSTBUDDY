@@ -82,6 +82,7 @@ export const importPropertyPhotos = createServerFn({ method: "POST" })
     const welcome = section("welcome");
     if (sectionError || !welcome) throw new Error("Créez d’abord la rubrique Bienvenue.");
     let imported = 0;
+    let alreadyPresent = 0;
     let failed = 0;
     const ordered = [...new Set(data.urls)].sort(
       (a, b) => Number(candidates.get(b) === "cover") - Number(candidates.get(a) === "cover"),
@@ -129,33 +130,37 @@ export const importPropertyPhotos = createServerFn({ method: "POST" })
           .maybeSingle();
         if (existingError) throw existingError;
         if (existing) {
-          imported++;
+          alreadyPresent++;
           continue;
         }
         const { error: uploadError } = await sb.storage
           .from("guide-media")
           .upload(path, file.buffer, { contentType: mime!, upsert: true });
         if (uploadError) throw uploadError;
-        const { error: insertError } = await sb.from("section_media").upsert(
-          {
-            id: mediaId,
-            organization_id: property.organization_id,
-            property_id: property.id,
-            section_id: sectionId,
-            caption: role === "cover" ? null : photoRoleLabels[role][0],
-            media_type: "image",
-            storage_path: path,
-            mime_type: mime!,
-            file_size: file.buffer.length,
-            sort_order: imported,
-          },
-          { onConflict: "id", ignoreDuplicates: true },
-        );
+        const { data: inserted, error: insertError } = await sb
+          .from("section_media")
+          .upsert(
+            {
+              id: mediaId,
+              organization_id: property.organization_id,
+              property_id: property.id,
+              section_id: sectionId,
+              caption: role === "cover" ? null : photoRoleLabels[role][0],
+              media_type: "image",
+              storage_path: path,
+              mime_type: mime!,
+              file_size: file.buffer.length,
+              sort_order: imported + alreadyPresent,
+            },
+            { onConflict: "id", ignoreDuplicates: true },
+          )
+          .select("id");
         if (insertError) throw insertError;
-        imported++;
+        if (inserted?.length) imported++;
+        else alreadyPresent++;
       } catch {
         failed++;
       }
     }
-    return { imported, failed };
+    return { imported, alreadyPresent, failed };
   });

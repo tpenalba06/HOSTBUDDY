@@ -16,6 +16,7 @@ import {
   updateSectionMedia,
   uploadSectionMedia,
   type GuideSection,
+  type PhotoImportReceipt,
   type PropertyField,
   type SectionMedia,
 } from "@/lib/data/properties";
@@ -123,6 +124,7 @@ export function GuideEditor({
   onPublish,
   actions = realGuideEditorActions,
   beforeLeave,
+  photoReceipt,
   pendingDraft = false,
   compact = false,
 }: {
@@ -132,6 +134,7 @@ export function GuideEditor({
   onPublish?: () => Promise<void>;
   actions?: GuideEditorActions;
   beforeLeave?: React.MutableRefObject<(() => Promise<boolean>) | null>;
+  photoReceipt?: PhotoImportReceipt | undefined;
   pendingDraft?: boolean;
   compact?: boolean;
 }) {
@@ -348,8 +351,30 @@ export function GuideEditor({
         <details hidden={open !== null} className="surface p-4">
           <summary className="min-h-11 cursor-pointer py-3 font-semibold">
             {t("edit.media")}
+            {photoReceipt && (
+              <span className="mt-2 block text-sm font-normal text-foreground" role="status">
+                <span className="block font-semibold">
+                  {t("edit.photoRun")} · {t("edit.detected")} ({photoReceipt.detected})
+                </span>
+                {photoReceipt.status === "complete"
+                  ? [
+                      `${t("edit.copied")} (${photoReceipt.imported})`,
+                      photoReceipt.alreadyPresent
+                        ? `${t("edit.present")} (${photoReceipt.alreadyPresent})`
+                        : "",
+                      photoReceipt.failed
+                        ? `${t("edit.unavailable")} (${photoReceipt.failed})`
+                        : "",
+                    ]
+                      .filter(Boolean)
+                      .join(" · ")
+                  : t("edit.photo." + photoReceipt.status)}
+                <span className="block text-muted-foreground">{t("edit.ambienceNote")}</span>
+              </span>
+            )}
           </summary>
           <PropertyMediaEditor
+            showLegacyWarning={!photoReceipt}
             property={data.property}
             section={sections.find((section) => section.section_key.split("-")[0] === "welcome")}
             media={media}

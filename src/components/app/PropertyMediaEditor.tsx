@@ -11,6 +11,7 @@ import { ambienceFor } from "@/components/guest/visual-library";
 import { useI18n } from "@/lib/i18n";
 
 export function PropertyMediaEditor({
+  showLegacyWarning = true,
   property,
   section,
   media,
@@ -20,6 +21,7 @@ export function PropertyMediaEditor({
   onPreview,
   onBusyChange,
 }: {
+  showLegacyWarning?: boolean;
   property: EditorProperty;
   section: GuideSection | undefined;
   media: SectionMedia[];
@@ -214,11 +216,12 @@ export function PropertyMediaEditor({
           {t("manager.guestPreview")}
         </Button>
       </div>
-      {(section?.content as { mediaImportWarning?: string })?.mediaImportWarning && (
-        <p role="status" className="mb-3 text-sm text-warning">
-          {(section!.content as { mediaImportWarning: string }).mediaImportWarning}
-        </p>
-      )}
+      {showLegacyWarning &&
+        (section?.content as { mediaImportWarning?: string })?.mediaImportWarning && (
+          <p role="status" className="mb-3 text-sm text-warning">
+            {(section!.content as { mediaImportWarning: string }).mediaImportWarning}
+          </p>
+        )}
       {videoProgress && (
         <div role="status" className="mb-3 flex items-center gap-3">
           <span>{videoProgress}</span>

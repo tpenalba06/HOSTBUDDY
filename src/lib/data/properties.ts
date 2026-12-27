@@ -603,12 +603,26 @@ export async function finishImportRun(
     .eq("id", runId);
 }
 
+// An editor-only receipt contains counts, never listing URLs or guest content.
+export type PhotoImportReceipt =
+  | { detected: number; status: "empty" | "excluded" | "unknown" }
+  | {
+      detected: number;
+      status: "complete";
+      imported: number;
+      alreadyPresent: number;
+      failed: number;
+    };
+
+export const photoReceiptKey = (orgId: string, id: string) => ["photo-receipt", orgId, id] as const;
+
 /** Creates a draft property with every catalogue field (missing ones included). */
 export async function createPropertyFromExtraction(
   orgId: string,
   source: ImportSource,
   result: ExtractionResult | null,
   sourceUrl: string | null,
+  onPhotos?: (propertyId: string, receipt: PhotoImportReceipt) => void,
 ) {
   const name = result?.propertyName?.trim() || "Mon logement";
   // Reopening an existing source never overwrites the manager's edits.
@@ -622,7 +636,7 @@ export async function createPropertyFromExtraction(
       .maybeSingle();
     if (existingError) return fail(existingError);
     if (existing) {
-      await attachImportedPhotos(existing, source, result, sourceUrl);
+      await attachImportedPhotos(existing, source, result, sourceUrl, onPhotos);
       return existing;
     }
   }
@@ -674,7 +688,7 @@ export async function createPropertyFromExtraction(
     .eq("property_id", property.id);
   if (fieldLoadError) return fail(fieldLoadError);
   await ensureGuideSections(property.id, createdFields ?? []);
-  await attachImportedPhotos(property, source, result, sourceUrl);
+  await attachImportedPhotos(property, source, result, sourceUrl, onPhotos);
   return property;
 }
 
@@ -683,30 +697,24 @@ async function attachImportedPhotos(
   source: ImportSource,
   result: ExtractionResult | null,
   sourceUrl: string | null,
+  report?: (propertyId: string, receipt: PhotoImportReceipt) => void,
 ) {
-  if (source !== "pms" && sourceUrl && result?.photos?.length && result.photoRightsConfirmed) {
-    const outcome = await importPropertyPhotos({
-      data: { propertyId: property.id, sourceUrl, urls: result.photos, rightsConfirmed: true },
-    }).catch(() => ({ imported: 0, failed: result.photos!.length }));
-    if (outcome.failed) {
-      const { data: welcome } = await supabase
-        .from("guide_sections")
-        .select("id,content")
-        .eq("property_id", property.id)
-        .eq("section_key", "welcome")
-        .maybeSingle();
-      if (welcome)
-        await supabase
-          .from("guide_sections")
-          .update({
-            content: {
-              ...(welcome.content as object),
-              mediaImportWarning: `${outcome.failed} photo(s) n’ont pas pu être importées. Vous pouvez les ajouter ici.`,
-            } as Json,
-          })
-          .eq("id", welcome.id);
-    }
+  if (source === "pms" || !sourceUrl) return;
+  const urls = [...new Set(result?.photos ?? [])];
+  const detected = urls.length;
+  if (!detected || !result?.photoRightsConfirmed) {
+    report?.(property.id, { detected, status: detected ? "excluded" : "empty" });
+    return;
   }
+  const outcome = await importPropertyPhotos({
+    data: { propertyId: property.id, sourceUrl, urls, rightsConfirmed: true },
+  }).catch(() => null);
+  if (!outcome || outcome.imported + outcome.alreadyPresent + outcome.failed !== detected) {
+    report?.(property.id, { detected, status: "unknown" });
+    return;
+  }
+  const { imported, alreadyPresent, failed } = outcome;
+  report?.(property.id, { detected, status: "complete", imported, alreadyPresent, failed });
 }
 
 async function syncFieldToGuide(field: PropertyField) {

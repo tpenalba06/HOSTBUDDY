@@ -4,6 +4,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { getImportUrlIssue, normalizeUrl, pickAdapter } from "@/lib/import-engine/url-adapters";
 import {
   createPropertyFromExtraction,
+  photoReceiptKey,
   finishImportRun,
   startImportRun,
 } from "@/lib/data/properties";
@@ -81,7 +82,10 @@ function ImportUrl() {
         outcome.source,
         { ...outcome.result, photoRightsConfirmed: photoRights },
         clean,
+        (id, receipt) => qc.setQueryData(photoReceiptKey(org.id, id), receipt),
       );
+      // A repeated import can add media to a previously cached guide.
+      qc.removeQueries({ queryKey: ["property", property.id], exact: true });
       if (currentRunId)
         void finishImportRun(currentRunId, "succeeded", { propertyId: property.id }).catch(
           () => {},

@@ -36,7 +36,7 @@ export function DemoServiceBooking({
             }[locale]
           }
         </button>
-        <h2 className="font-display text-2xl">{service.name}</h2>
+        <h2 className="text-2xl font-bold">{service.name}</h2>
         <p>{nonaVisualCopy(locale).local}</p>
         <ServiceBookingForm
           key={service.id}

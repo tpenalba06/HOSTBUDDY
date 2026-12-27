@@ -16,7 +16,7 @@ const localized = {
       ["Restaurant Le Cabanon", "Poisson du jour, réservation conseillée"],
     ],
     services: [
-      ["Petit-déjeuner", "Livré à la villa, par personne"],
+      ["Petit-déjeuner", "Livré à la villa"],
       ["Massage à domicile", "1 heure, au bord de la piscine"],
       ["Transfert", "Aéroport de Nice ↔ villa"],
       ["Départ tardif", "Profitez de la villa jusqu’à 14 h"],
@@ -36,7 +36,7 @@ const localized = {
       ["Le Cabanon Restaurant", "Catch of the day, booking advised"],
     ],
     services: [
-      ["Breakfast", "Delivered to the villa, per person"],
+      ["Breakfast", "Delivered to the villa"],
       ["In-home massage", "1 hour by the pool"],
       ["Transfer", "Nice Airport ↔ villa"],
       ["Late checkout", "Enjoy the villa until 2 pm"],
@@ -57,7 +57,7 @@ const localized = {
       ["Restaurante Le Cabanon", "Pescado del día, se recomienda reservar"],
     ],
     services: [
-      ["Desayuno", "Entrega en la villa, por persona"],
+      ["Desayuno", "Entrega en la villa"],
       ["Masaje a domicilio", "1 hora junto a la piscina"],
       ["Traslado", "Aeropuerto de Niza ↔ villa"],
       ["Salida tardía", "Disfrute de la villa hasta las 14:00"],
@@ -77,7 +77,7 @@ const localized = {
       ["Restaurant Le Cabanon", "Tagesfisch, Reservierung empfohlen"],
     ],
     services: [
-      ["Frühstück", "Lieferung zur Villa, pro Person"],
+      ["Frühstück", "Lieferung zur Villa"],
       ["Massage zu Hause", "1 Stunde am Pool"],
       ["Transfer", "Flughafen Nizza ↔ Villa"],
       ["Später Check-out", "Villa bis 14 Uhr genießen"],
@@ -97,7 +97,7 @@ const localized = {
       ["Ristorante Le Cabanon", "Pesce del giorno, prenotazione consigliata"],
     ],
     services: [
-      ["Colazione", "Consegna alla villa, per persona"],
+      ["Colazione", "Consegna alla villa"],
       ["Massaggio a domicilio", "1 ora a bordo piscina"],
       ["Transfer", "Aeroporto di Nizza ↔ villa"],
       ["Check-out posticipato", "Goditi la villa fino alle 14:00"],
@@ -118,7 +118,7 @@ const localized = {
       ["Restaurante Le Cabanon", "Peixe do dia, reserva aconselhada"],
     ],
     services: [
-      ["Pequeno-almoço", "Entrega na villa, por pessoa"],
+      ["Pequeno-almoço", "Entrega na villa"],
       ["Massagem ao domicílio", "1 hora junto à piscina"],
       ["Transfer", "Aeroporto de Nice ↔ villa"],
       ["Saída tardia", "Desfrute da villa até às 14:00"],

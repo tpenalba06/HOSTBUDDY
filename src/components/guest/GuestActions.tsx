@@ -414,33 +414,11 @@ export function ServiceBookingForm({
           <h3 className="font-semibold">
             {transport.ephemeral ? t("edit.summary") : c("requestReceived")}
           </h3>
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() => {
-              setReceipt(null);
-              setIdentity({
-                requestId: crypto.randomUUID(),
-                receiptToken: Array.from(crypto.getRandomValues(new Uint8Array(32)), (x) =>
-                  x.toString(16).padStart(2, "0"),
-                ).join(""),
-              });
-              setError("");
-              setName("");
-              setContact("");
-              setTermsAccepted(false);
-              try {
-                localStorage.removeItem(storageKey);
-              } catch {
-                /* Local storage can be disabled. */
-              }
-            }}
-          >
-            {c("newRequest")}
-          </Button>
-          <p>
-            {c("reference")} : {receipt.id.slice(0, 8)}
-          </p>
+          {!transport.ephemeral && (
+            <p>
+              {c("reference")} : {receipt.id.slice(0, 8)}
+            </p>
+          )}
           <p>
             {transport.ephemeral
               ? simulatedPaymentNotice
@@ -455,7 +433,9 @@ export function ServiceBookingForm({
                   )[receipt.status as "pending"] ?? "pending",
                 )}
           </p>
-          <p>{currency.format(Number(receipt.amount))}</p>
+          <p className="text-2xl font-bold text-primary">
+            {currency.format(Number(receipt.amount))}
+          </p>
           {transport.ephemeral && (
             <p>
               {service.name} · {quantity} · {config.options.find((o) => o.id === optionId)?.label}
@@ -493,6 +473,7 @@ export function ServiceBookingForm({
             (transport.mode === "demo" ? (
               <Button
                 type="button"
+                className="min-h-12 w-full"
                 onClick={() => {
                   if (transport.simulatePayment)
                     void transport.simulatePayment(receipt.id).then(setReceipt);
@@ -511,8 +492,35 @@ export function ServiceBookingForm({
               </a>
             ))}
           {error && <p role="alert">{error}</p>}
-          <Button type="button" onClick={() => void refresh()}>
-            {c("refresh")}
+          {!transport.ephemeral && (
+            <Button type="button" onClick={() => void refresh()}>
+              {c("refresh")}
+            </Button>
+          )}
+          <Button
+            type="button"
+            className="min-h-11 w-full"
+            variant="outline"
+            onClick={() => {
+              setReceipt(null);
+              setIdentity({
+                requestId: crypto.randomUUID(),
+                receiptToken: Array.from(crypto.getRandomValues(new Uint8Array(32)), (x) =>
+                  x.toString(16).padStart(2, "0"),
+                ).join(""),
+              });
+              setError("");
+              setName(transport.ephemeral ? "Voyageur Démo" : "");
+              setContact(transport.ephemeral ? "demo@example.invalid" : "");
+              setTermsAccepted(!service.revision);
+              try {
+                localStorage.removeItem(storageKey);
+              } catch {
+                /* Local storage can be disabled. */
+              }
+            }}
+          >
+            {c("newRequest")}
           </Button>
         </div>
       ) : (

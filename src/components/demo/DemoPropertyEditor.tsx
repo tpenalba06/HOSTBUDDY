@@ -221,6 +221,7 @@ export function DemoPropertyEditor({
   return (
     <PropertyEditorScreen
       property={property}
+      previewAction={mode === "guide" && !guide ? false : undefined}
       mode={mode}
       onModeChange={async (next) => {
         if (!beforeLeave.current || (await beforeLeave.current())) setMode(next);

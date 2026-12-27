@@ -21,6 +21,7 @@ import { Route as PhonePreviewRouteImport } from './routes/phone-preview'
 import { Route as AuthenticatedAppRouteImport } from './routes/_authenticated/app'
 import { Route as ApiBillingSyncRouteImport } from './routes/api/billing-sync'
 import { Route as ApiBookingNetworkTestRouteImport } from './routes/api/booking-network-test'
+import { Route as ApiOwnerDeviceRouteImport } from './routes/api/owner-device'
 import { Route as ApiStripeWebhookRouteImport } from './routes/api/stripe-webhook'
 import { Route as LSlugRouteImport } from './routes/l.$slug'
 import { Route as PayTokenRouteImport } from './routes/pay.$token'
@@ -109,6 +110,11 @@ const ApiBillingSyncRoute = ApiBillingSyncRouteImport.update({
 const ApiBookingNetworkTestRoute = ApiBookingNetworkTestRouteImport.update({
   id: '/api/booking-network-test',
   path: '/api/booking-network-test',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiOwnerDeviceRoute = ApiOwnerDeviceRouteImport.update({
+  id: '/api/owner-device',
+  path: '/api/owner-device',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiStripeWebhookRoute = ApiStripeWebhookRouteImport.update({
@@ -285,6 +291,7 @@ export interface FileRoutesByFullPath {
   '/app': typeof AuthenticatedAppRouteWithChildren
   '/api/billing-sync': typeof ApiBillingSyncRoute
   '/api/booking-network-test': typeof ApiBookingNetworkTestRoute
+  '/api/owner-device': typeof ApiOwnerDeviceRoute
   '/api/stripe-webhook': typeof ApiStripeWebhookRoute
   '/l/$slug': typeof LSlugRoute
   '/pay/$token': typeof PayTokenRoute
@@ -327,6 +334,7 @@ export interface FileRoutesByTo {
   '/phone-preview': typeof PhonePreviewRoute
   '/api/billing-sync': typeof ApiBillingSyncRoute
   '/api/booking-network-test': typeof ApiBookingNetworkTestRoute
+  '/api/owner-device': typeof ApiOwnerDeviceRoute
   '/api/stripe-webhook': typeof ApiStripeWebhookRoute
   '/l/$slug': typeof LSlugRoute
   '/pay/$token': typeof PayTokenRoute
@@ -372,6 +380,7 @@ export interface FileRoutesById {
   '/_authenticated/app': typeof AuthenticatedAppRouteWithChildren
   '/api/billing-sync': typeof ApiBillingSyncRoute
   '/api/booking-network-test': typeof ApiBookingNetworkTestRoute
+  '/api/owner-device': typeof ApiOwnerDeviceRoute
   '/api/stripe-webhook': typeof ApiStripeWebhookRoute
   '/l/$slug': typeof LSlugRoute
   '/pay/$token': typeof PayTokenRoute
@@ -417,6 +426,7 @@ export interface FileRouteTypes {
     | '/app'
     | '/api/billing-sync'
     | '/api/booking-network-test'
+    | '/api/owner-device'
     | '/api/stripe-webhook'
     | '/l/$slug'
     | '/pay/$token'
@@ -459,6 +469,7 @@ export interface FileRouteTypes {
     | '/phone-preview'
     | '/api/billing-sync'
     | '/api/booking-network-test'
+    | '/api/owner-device'
     | '/api/stripe-webhook'
     | '/l/$slug'
     | '/pay/$token'
@@ -503,6 +514,7 @@ export interface FileRouteTypes {
     | '/_authenticated/app'
     | '/api/billing-sync'
     | '/api/booking-network-test'
+    | '/api/owner-device'
     | '/api/stripe-webhook'
     | '/l/$slug'
     | '/pay/$token'
@@ -547,6 +559,7 @@ export interface RootRouteChildren {
   PhonePreviewRoute: typeof PhonePreviewRoute
   ApiBillingSyncRoute: typeof ApiBillingSyncRoute
   ApiBookingNetworkTestRoute: typeof ApiBookingNetworkTestRoute
+  ApiOwnerDeviceRoute: typeof ApiOwnerDeviceRoute
   ApiStripeWebhookRoute: typeof ApiStripeWebhookRoute
   LSlugRoute: typeof LSlugRoute
   PayTokenRoute: typeof PayTokenRoute
@@ -647,6 +660,13 @@ declare module '@tanstack/react-router' {
       path: '/api/booking-network-test'
       fullPath: '/api/booking-network-test'
       preLoaderRoute: typeof ApiBookingNetworkTestRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/owner-device': {
+      id: '/api/owner-device'
+      path: '/api/owner-device'
+      fullPath: '/api/owner-device'
+      preLoaderRoute: typeof ApiOwnerDeviceRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/stripe-webhook': {
@@ -926,6 +946,7 @@ const rootRouteChildren: RootRouteChildren = {
   PhonePreviewRoute: PhonePreviewRoute,
   ApiBillingSyncRoute: ApiBillingSyncRoute,
   ApiBookingNetworkTestRoute: ApiBookingNetworkTestRoute,
+  ApiOwnerDeviceRoute: ApiOwnerDeviceRoute,
   ApiStripeWebhookRoute: ApiStripeWebhookRoute,
   LSlugRoute: LSlugRoute,
   PayTokenRoute: PayTokenRoute,

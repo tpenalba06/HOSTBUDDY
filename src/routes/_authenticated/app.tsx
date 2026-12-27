@@ -47,7 +47,12 @@ function AppLayout() {
   const signOut = async () => {
     await qc.cancelQueries();
     qc.clear();
-    await supabase.auth.signOut();
+    if (
+      import.meta.env["VITE_NONA_DEVICE"] === "1" &&
+      import.meta.env["VITE_SUPABASE_PROJECT_ID"] === "mhhtnqfdkyudwyqlmnce"
+    )
+      await supabase.auth.signOut({ scope: "local" });
+    else await supabase.auth.signOut();
     nav({ to: "/auth", search: { mode: "login" }, replace: true });
   };
   return (

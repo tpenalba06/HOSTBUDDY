@@ -39,6 +39,16 @@ const signupSchema = z.object({
   password: z.string().min(8, "Le mot de passe doit contenir au moins 8 caractères").max(100),
 });
 
+function deviceRequest(action: "status" | "login" | "forget", pair?: string) {
+  return fetch("/api/owner-device", {
+    method: "POST",
+    credentials: "same-origin",
+    cache: "no-store",
+    redirect: "error",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ action, pair }),
+  });
+}
 function AuthPage() {
   const { mode } = Route.useSearch();
   // Recovery status, errors and passwords belong to one form only.
@@ -60,6 +70,8 @@ function AuthForm({ mode }: { mode: "login" | "signup" | "forgot" | "reset" | un
   const isSignup = !mode || mode === "signup";
   const recovery = mode === "forgot" || mode === "reset";
   const [testLogin, setTestLogin] = useState(false);
+  const [trusted, setTrusted] = useState(false);
+  const [pair, setPair] = useState("");
   const [activation, setActivation] = useState("");
   useEffect(() => {
     if (
@@ -70,8 +82,18 @@ function AuthForm({ mode }: { mode: "login" | "signup" | "forgot" | "reset" | un
     )
       return;
     setTestLogin(true);
-    // The short label only selects the TEST flow. Supabase alone verifies the
-    // single-use invitation. Never forward the fragment to a server or local storage.
+    if (import.meta.env["VITE_NONA_DEVICE"] === "1") {
+      const code = new URLSearchParams(location.hash.slice(1)).get("device");
+      if (code) {
+        history.replaceState(history.state, "", location.pathname + location.search);
+        if (/^[A-Za-z0-9_-]{43}$/.test(code)) setPair(code);
+      }
+      void deviceRequest("status")
+        .then(async (r) => {
+          if (r.ok) setTrusted((await r.json()).trusted === true);
+        })
+        .catch(() => {});
+    }
     const hash = new URLSearchParams(location.hash.slice(1)).get("nona-test");
     if (hash) {
       history.replaceState(history.state, "", location.pathname + location.search);
@@ -193,6 +215,26 @@ function AuthForm({ mode }: { mode: "login" | "signup" | "forgot" | "reset" | un
     }
     if (testLogin && form.email.trim().toUpperCase() === "NONA") {
       if (form.password !== "NONA") return setError(t("auth.invalidLogin"));
+      if (!activation && import.meta.env["VITE_NONA_DEVICE"] === "1") {
+        setBusy(true);
+        try {
+          const response = await deviceRequest("login", pair || undefined);
+          if (response.status === 403)
+            return setError(
+              "Ouvre le mail d’activation NONA dans ce navigateur pour autoriser cet appareil.",
+            );
+          if (!response.ok) throw new Error();
+          const result = await supabase.auth.setSession(await response.json());
+          if (result.error || !result.data.session) throw new Error();
+          setPair("");
+          await nav({ to: destination(), replace: true });
+        } catch {
+          setError("Connexion TEST indisponible. Réessaie dans un instant.");
+        } finally {
+          setBusy(false);
+        }
+        return;
+      }
       if (!activation)
         return setError(
           "Ouvre le lien privé NONA reçu par e-mail sur cet appareil, puis saisis NONA dans les deux champs.",
@@ -456,6 +498,35 @@ function AuthForm({ mode }: { mode: "login" | "signup" | "forgot" | "reset" | un
                     : t("auth.signIn")}
           </button>
         </form>
+      )}
+      {testLogin && (trusted || pair) && (
+        <div className="mt-4 text-sm">
+          {trusted ? (
+            <button
+              type="button"
+              className="min-h-11 underline"
+              disabled={busy}
+              onClick={async () => {
+                try {
+                  const response = await deviceRequest("forget");
+                  if (!response.ok) throw new Error();
+                  setTrusted(false);
+                  setPair("");
+                  setError("");
+                } catch {
+                  setError(t("auth.failed"));
+                }
+              }}
+            >
+              Oublier cet appareil NONA
+            </button>
+          ) : (
+            <p>
+              Appareil personnel uniquement. En te connectant, tu autorises ce navigateur pendant 90
+              jours, même après déconnexion.
+            </p>
+          )}
+        </div>
       )}
       {mode === "login" && (
         <Link

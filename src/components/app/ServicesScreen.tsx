@@ -84,7 +84,7 @@ export function ServicesScreen({
   };
   return (
     <section>
-      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-end gap-3">
+      <div className="grid sm:grid-cols-[minmax(0,1fr)_auto] items-end gap-3">
         <div className="min-w-0">
           <p className="font-bold text-primary">{t("services.eyebrow")}</p>
           <h2 className="mt-1 text-3xl font-semibold">{t("services.title")}</h2>
@@ -100,7 +100,7 @@ export function ServicesScreen({
           className="shrink-0 px-3"
         >
           <Plus />
-          <span className="hidden sm:inline">{t("services.add")}</span>
+          <span>{locale === "fr" ? "Ajouter un service" : t("services.add")}</span>
         </Button>
       </div>
       {open && (
@@ -465,7 +465,11 @@ export function ServicesScreen({
                 )}
               </p>
               <p className="text-sm text-muted-foreground">
-                {Number(service.price).toFixed(2)} € ·{" "}
+                {Number(service.price).toLocaleString(locale, {
+                  minimumFractionDigits: 2,
+                  maximumFractionDigits: 2,
+                })}{" "}
+                € ·{" "}
                 {service.pricing_type === "per_person"
                   ? t("services.perPerson")
                   : t("services.fixed")}

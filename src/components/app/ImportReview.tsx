@@ -2,7 +2,7 @@ import { FIELD_DEFS } from "@/lib/import-engine/fields";
 import type { ExtractionResult } from "@/lib/import-engine/types";
 import { photoRoleLabels } from "@/lib/import-engine/photo-roles";
 import { useI18n } from "@/lib/i18n";
-import { NonaWordmark } from "@/components/shared/NonaBrand";
+import { useState } from "react";
 
 const BADGE_CLASS = {
   found: "bg-success-soft text-success",
@@ -29,6 +29,10 @@ export function ImportReview({
 
   const found = value.fields.filter((field) => field.status === "found").length;
   const verify = value.fields.filter((field) => field.status === "to_verify").length;
+  const [all, setAll] = useState(false);
+  const [initialKeys] = useState(
+    () => new Set(value.fields.filter((f) => f.value).map((f) => f.key)),
+  );
   const missing = value.fields.filter((field) => field.status === "missing").length;
   const essentialMissing = value.fields.filter((field) => {
     const def = FIELD_DEFS.find((item) => item.key === field.key);
@@ -62,35 +66,26 @@ export function ImportReview({
       </button>
 
       <div className="mt-2">
-        <NonaWordmark />
         <h1 className="mt-1 text-3xl font-semibold">{t("importFlow.reviewTitle")}</h1>
         <p className="mt-2 text-muted-foreground">{t("importFlow.reviewHelp")}</p>
       </div>
 
-      <div className="mt-5 grid gap-2 sm:grid-cols-3">
-        <div className="rounded-xl bg-success-soft p-3">
-          <p className="text-sm font-semibold text-success">{t("property.found")}</p>
-          <p className="text-2xl font-semibold">{found}</p>
-        </div>
-        <div className="rounded-xl bg-warning-soft p-3">
-          <p className="text-sm font-semibold text-warning">{t("property.verify")}</p>
-          <p className="text-2xl font-semibold">{verify}</p>
-        </div>
-        <div className="rounded-xl bg-muted p-3">
-          <p className="text-sm font-semibold text-muted-foreground">{t("property.missing")}</p>
-          <p className="text-2xl font-semibold">{missing}</p>
-        </div>
-      </div>
+      <p className="mt-2 text-sm font-bold">
+        {found > 0 && (
+          <>
+            {t("property.found")} · {found}{" "}
+          </>
+        )}
+        {verify > 0 && (
+          <>
+            {t("property.verify")} · {verify}
+          </>
+        )}
+      </p>
       {!!value.analysis?.warnings.length && (
         <p role="status" className="mt-4 rounded-xl bg-warning-soft p-3">
           L’analyse assistée n’a pas pu être terminée. Le contenu détecté reste disponible
           ci-dessous : vérifiez les informations avant de créer votre brouillon.
-        </p>
-      )}
-
-      {essentialMissing > 0 && (
-        <p className="mt-4 rounded-xl bg-warning-soft p-3 font-medium">
-          {t("importFlow.importantMissing").replace("{count}", String(essentialMissing))}
         </p>
       )}
 
@@ -104,6 +99,13 @@ export function ImportReview({
         />
       </label>
 
+      {!value.photos?.length && (
+        <p className="mt-3 text-sm">
+          {locale === "fr"
+            ? "Aucune photo importée. Les visuels NONA sont illustratifs."
+            : "No photos imported. NONA images are illustrative."}
+        </p>
+      )}
       {!!value.photos?.length && (
         <section className="surface mt-6 p-4">
           <h2 className="text-xl">
@@ -143,92 +145,112 @@ export function ImportReview({
         </section>
       )}
       <div className="mt-6 space-y-3">
-        {FIELD_DEFS.map((def) => {
-          const field = value.fields.find((item) => item.key === def.key);
-          if (!field) return null;
-          return (
-            <article key={def.key} className="surface p-4">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div>
-                  <p className="font-semibold">
-                    {t(`field.${def.key}`)}
-                    {def.essential && (
-                      <span className="text-sm text-muted-foreground">
-                        {" "}
-                        · {t("property.important")}
-                      </span>
-                    )}
-                  </p>
-                  {field.rawValue && field.rawValue !== field.value && (
-                    <p className="mt-1 text-xs text-muted-foreground">
-                      {t("importFlow.sourceSaved")}
+        {FIELD_DEFS.filter((def) => all || initialKeys.has(def.key) || initialKeys.size === 0)
+          .sort((a, b) => Number(initialKeys.has(b.key)) - Number(initialKeys.has(a.key)))
+          .map((def) => {
+            const field = value.fields.find((item) => item.key === def.key);
+            if (!field) return null;
+            return (
+              <article key={def.key} className="surface p-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <p className="font-semibold">
+                      {t(`field.${def.key}`)}
+                      {def.essential && (
+                        <span className="text-sm text-muted-foreground">
+                          {" "}
+                          · {t("property.important")}
+                        </span>
+                      )}
                     </p>
-                  )}
-                </div>
-                <span
-                  className={`rounded-full px-3 py-1 text-xs font-bold ${BADGE_CLASS[field.status]}`}
-                >
-                  {t(`property.${field.status === "to_verify" ? "verify" : field.status}`)}
-                </span>
-              </div>
-
-              <textarea
-                className="field mt-3 min-h-24"
-                disabled={busy}
-                value={field.value ?? ""}
-                placeholder={t("importFlow.fieldPrompt").replace("{label}", t(`field.${def.key}`))}
-                aria-label={t(`field.${def.key}`)}
-                onChange={(event) => updateField(def.key, event.target.value)}
-              />
-              {field.status === "to_verify" &&
-                field.value?.trim() &&
-                !field.issues?.includes("conflicting_sources") && (
-                  <button
-                    type="button"
-                    className="mt-2 min-h-12 font-semibold text-primary underline"
-                    disabled={busy}
-                    onClick={() =>
-                      onChange({
-                        ...value,
-                        fields: value.fields.map((item) =>
-                          item.key === field.key
-                            ? { ...item, status: "found", confidence: 1, manuallyVerified: true }
-                            : item,
-                        ),
-                      })
-                    }
+                    {field.rawValue && field.rawValue !== field.value && (
+                      <p className="mt-1 text-xs text-muted-foreground">
+                        {t("importFlow.sourceSaved")}
+                      </p>
+                    )}
+                  </div>
+                  <span
+                    className={`rounded-full px-3 py-1 text-xs font-bold ${BADGE_CLASS[field.status]}`}
                   >
-                    {t("importFlow.confirmField")}
-                  </button>
-                )}
-              {field.issues?.includes("conflicting_sources") && (
-                <p className="mt-2 text-sm text-warning">
-                  Plusieurs informations diffèrent dans la source. Choisissez la bonne valeur.
-                </p>
-              )}
+                    {t(`property.${field.status === "to_verify" ? "verify" : field.status}`)}
+                  </span>
+                </div>
 
-              {field.rawValue && (
-                <details className="mt-2 text-sm text-muted-foreground">
-                  <summary className="cursor-pointer py-2 font-medium">
-                    {t("importFlow.sourceText")}
-                  </summary>
-                  <p className="whitespace-pre-line rounded-lg bg-muted p-3">{field.rawValue}</p>
-                  <p className="mt-2">
-                    Confiance indicative : {Math.round(field.confidence * 100)} % ·{" "}
-                    {field.evidence?.some((item) => item.method === "local-ai")
-                      ? "Classement assisté par l'IA locale"
-                      : "Extraction du document"}
-                  </p>
-                  {value.analysis?.sourceUrl && (
-                    <p className="mt-1 break-all">Source : {value.analysis.sourceUrl}</p>
+                <textarea
+                  className="field mt-3 min-h-24"
+                  disabled={busy}
+                  value={field.value ?? ""}
+                  placeholder={t("importFlow.fieldPrompt").replace(
+                    "{label}",
+                    t(`field.${def.key}`),
                   )}
-                </details>
-              )}
-            </article>
-          );
-        })}
+                  aria-label={t(`field.${def.key}`)}
+                  onChange={(event) => updateField(def.key, event.target.value)}
+                />
+                {field.status === "to_verify" &&
+                  field.value?.trim() &&
+                  !field.issues?.includes("conflicting_sources") && (
+                    <button
+                      type="button"
+                      className="mt-2 min-h-12 font-semibold text-primary underline"
+                      disabled={busy}
+                      onClick={() =>
+                        onChange({
+                          ...value,
+                          fields: value.fields.map((item) =>
+                            item.key === field.key
+                              ? { ...item, status: "found", confidence: 1, manuallyVerified: true }
+                              : item,
+                          ),
+                        })
+                      }
+                    >
+                      {t("importFlow.confirmField")}
+                    </button>
+                  )}
+                {field.issues?.includes("conflicting_sources") && (
+                  <p className="mt-2 text-sm text-warning">
+                    Plusieurs informations diffèrent dans la source. Choisissez la bonne valeur.
+                  </p>
+                )}
+
+                {field.rawValue && (
+                  <details className="mt-2 text-sm text-muted-foreground">
+                    <summary className="cursor-pointer py-2 font-medium">
+                      {t("importFlow.sourceText")}
+                    </summary>
+                    <p className="whitespace-pre-line rounded-lg bg-muted p-3">{field.rawValue}</p>
+                    <p className="mt-2">
+                      Confiance indicative : {Math.round(field.confidence * 100)} % ·{" "}
+                      {field.evidence?.some((item) => item.method === "local-ai")
+                        ? "Classement assisté par l'IA locale"
+                        : "Extraction du document"}
+                    </p>
+                    {value.analysis?.sourceUrl && (
+                      <p className="mt-1 break-all">Source : {value.analysis.sourceUrl}</p>
+                    )}
+                  </details>
+                )}
+              </article>
+            );
+          })}
       </div>
 
+      {missing > 0 && initialKeys.size > 0 && (
+        <button
+          type="button"
+          className="min-h-12 underline"
+          aria-expanded={all}
+          onClick={() => setAll(!all)}
+        >
+          {all ? t("common.back") : t("property.complete") + " (" + missing + ")"}
+        </button>
+      )}
+      {essentialMissing > 0 && (
+        <p className="text-sm">
+          {t("importFlow.importantMissing").replace("{count}", String(essentialMissing))}
+        </p>
+      )}
       <button
         className="btn btn-primary mt-6 w-full text-lg"
         onClick={onConfirm}

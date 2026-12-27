@@ -10,9 +10,9 @@ const threadQuery = (id: string) =>
 export const Route = createFileRoute("/_authenticated/app/messages_/$id")({
   head: () => ({
     meta: [
-      { title: "Conversation — HostBuddy" },
+      { title: "Conversation — NONA" },
       { name: "description", content: "Répondre à un voyageur." },
-      { property: "og:title", content: "Conversation — HostBuddy" },
+      { property: "og:title", content: "Conversation — NONA" },
       { property: "og:description", content: "Répondre à un voyageur." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

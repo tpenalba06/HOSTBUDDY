@@ -1,3 +1,4 @@
+import { readPreview, keepPreview, forgetPreview } from "@/lib/import-engine/preview-transfer";
 import { Link } from "@tanstack/react-router";
 import { ArrowRight, Link2, AlignLeft, Check, Maximize2 } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent } from "react";
@@ -138,6 +139,23 @@ export function VillaMarePhone() {
   const focusTextAfterFallback = useRef(false);
   const [scale, setScale] = useState(0);
   const [mode, setMode] = useState<"url" | "text">("url");
+  useEffect(() => {
+    const restored = readPreview();
+    if (restored) {
+      setPreview(restored);
+      setMode("text");
+      setTextValue(
+        [
+          restored.name,
+          ...Object.values(restored.text ?? {}),
+          restored.arrival && "Arrivée " + restored.arrival,
+          restored.departure && "Départ " + restored.departure,
+        ]
+          .filter(Boolean)
+          .join("\n"),
+      );
+    }
+  }, []);
   const [preview, setPreview] = useState<PublicImportPreview | null>(null);
   const [photos, setPhotos] = useState<string[]>([]);
   const [photoError, setPhotoError] = useState("");
@@ -198,6 +216,9 @@ export function VillaMarePhone() {
     if (pending) return;
     const value = String(new FormData(event.currentTarget).get("listing") ?? "").trim();
     if (!value) return;
+    forgetPreview();
+    setPreview(null);
+    setPhotos([]);
     setPending(true);
     setMessage("");
     try {
@@ -335,6 +356,13 @@ export function VillaMarePhone() {
               {copy[6]}
             </label>
           )}
+          {mode === "url" && /booking\.com/i.test(linkValue) && (
+            <p role="status">
+              {fr
+                ? "Booking peut bloquer la lecture. Le texte de l’annonce reste utilisable."
+                : "Booking may block access. You can also paste the listing text."}
+            </p>
+          )}
           <button className="btn btn-primary min-h-12 w-full" disabled={pending || !scale}>
             {pending ? copy[7] : copy[8]} <ArrowRight size={20} />
           </button>
@@ -359,15 +387,38 @@ export function VillaMarePhone() {
               </a>
               <Link
                 to="/auth"
-                search={{ mode: "signup" }}
-                className="btn btn-secondary min-h-11 w-full"
+                search={{ mode: "login" }}
+                onClick={(event) => {
+                  if (!keepPreview(preview)) {
+                    event.preventDefault();
+                    setMessage(
+                      fr
+                        ? "Le stockage est indisponible. Gardez cet onglet ouvert."
+                        : "Storage unavailable. Keep this tab open.",
+                    );
+                  }
+                }}
+                className="btn btn-primary min-h-11 w-full"
               >
-                {fr ? "Créer mon livret" : "Create my guide"}
+                {fr ? "Reprendre après connexion" : "Continue after login"}
               </Link>
               <p className="text-xs text-muted-foreground">
-                {fr ? "Cet aperçu reste dans cet onglet." : "This preview stays in this tab."}
+                {fr
+                  ? "En continuant, vous gardez les informations publiques 30 min dans cet onglet, sans photos ni contacts. Accès sur invitation."
+                  : "Continue to keep public details in this tab for 30 min, without photos or contacts. Invitation only."}
               </p>
             </div>
+          )}
+          {preview && (
+            <p className="text-sm">
+              {preview.sourcePhotos?.length
+                ? (fr ? "Photos détectées" : "Photos detected") +
+                  " · " +
+                  preview.sourcePhotos.length
+                : fr
+                  ? "Visuels NONA illustratifs sauf photos ajoutées."
+                  : "Illustrations unless you add photos."}
+            </p>
           )}
           {preview && (
             <details className="space-y-2">
@@ -424,6 +475,9 @@ export function VillaMarePhone() {
               type="button"
               className="min-h-11 underline"
               onClick={() => {
+                forgetPreview();
+                setLinkValue("");
+                setTextValue("");
                 setPreview(null);
                 setPhotos([]);
                 setPhotoError("");
@@ -435,7 +489,7 @@ export function VillaMarePhone() {
           )}
         </form>
       </div>
-      <div className="nona-stage">
+      <div className="nona-stage" data-generated={!!preview}>
         <div id="property-preview" ref={previewArea} tabIndex={-1}>
           <div className="hb-marketing-phone shadow-phone">
             <div ref={screen} className="hb-marketing-phone-screen">
@@ -463,9 +517,33 @@ export function VillaMarePhone() {
             </Link>
           )}
           {preview && (
-            <a className="nona-expand min-[900px]:hidden" href="#try-your-property">
-              {fr ? "Modifier ma saisie" : t("common.edit")}
-            </a>
+            <div className="grid gap-2 min-[900px]:hidden">
+              <a className="nona-expand" href="#try-your-property">
+                {fr ? "Modifier ma saisie" : t("common.edit")}
+              </a>
+              <p className="text-sm">
+                {fr
+                  ? "Sur invitation · infos publiques conservées 30 min dans cet onglet, sans photos ni contacts."
+                  : "Invitation only · public details in this tab for 30 min, no photos or contacts."}
+              </p>
+              <Link
+                to="/auth"
+                search={{ mode: "login" }}
+                onClick={(event) => {
+                  if (!keepPreview(preview)) {
+                    event.preventDefault();
+                    setMessage(
+                      fr
+                        ? "Le stockage est indisponible. Gardez cet onglet ouvert."
+                        : "Storage unavailable. Keep this tab open.",
+                    );
+                  }
+                }}
+                className="btn btn-primary min-h-11 w-full"
+              >
+                {fr ? "Reprendre après connexion" : "Continue after login"}
+              </Link>
+            </div>
           )}
         </div>
       </div>

@@ -143,11 +143,13 @@ export function GuideView({
   onMessage,
   onFeedback,
   offlineAction,
+  privateStay,
   conciergeSlug,
   displayName,
   showWifiQr = false,
   importPreview = false,
   onAskArrival,
+  onLauncher,
 }: {
   guide: GuideViewData;
   sectionKey?: string | null;
@@ -156,14 +158,42 @@ export function GuideView({
   onMessage?: () => void;
   onFeedback?: () => void;
   offlineAction?: ReactNode;
+  privateStay?: boolean;
   conciergeSlug?: string;
   displayName?: string;
   showWifiQr?: boolean;
   importPreview?: boolean;
   onAskArrival?: () => void;
+  onLauncher?: (node: HTMLSpanElement | null) => void;
 }) {
   const { locale, t } = useI18n();
+  const [launcherHost, setLauncherHost] = useState<HTMLSpanElement | null>(null);
+  const helpSlot =
+    conciergeSlug || onLauncher ? (
+      <span className="guide-help-slot" ref={onLauncher ?? setLauncherHost} />
+    ) : null;
   const visual = nonaVisualCopy(locale);
+  const privateLink = privateStay && (
+    <button
+      className="hb-button hb-button-light my-2"
+      onClick={() => {
+        const target = document.getElementById("guest-stay-title");
+        target?.focus();
+        target?.scrollIntoView({ block: "start" });
+      }}
+    >
+      {
+        {
+          fr: "Mon séjour privé",
+          en: "My private stay",
+          es: "Mi estancia privada",
+          de: "Mein privater Aufenthalt",
+          it: "Il mio soggiorno privato",
+          pt: "A minha estadia privada",
+        }[locale]
+      }
+    </button>
+  );
   const ux = uxCopy(locale);
   const [heroIndex, setHeroIndex] = useState(0);
   const [localKey, setLocalKey] = useState<string | null>(null);
@@ -229,7 +259,93 @@ export function GuideView({
     )
     ?.text.trim();
   const contact = sections.find((item) => sectionKind(item.key) === "contact");
+  const historyEnabled = () =>
+    typeof window !== "undefined" &&
+    window.self === window.top &&
+    /^\/(?:demo\/?$|l\/)/.test(location.pathname) &&
+    !location.hash;
+  const recordPage = (key: string | null, entry: string | null) => {
+    if (!historyEnabled()) return;
+    const state = { ...history.state, nonaGuide: { key, entry } };
+    if ((key && !open) || entry) history.pushState(state, "");
+    else if (history.state?.nonaGuide) history.replaceState(state, "");
+  };
+  useEffect(() => {
+    if (!historyEnabled()) return;
+    const path = location.pathname + location.search;
+    function restore(event: PopStateEvent) {
+      if (location.pathname + location.search !== path || location.hash) return;
+      const page = event.state?.nonaGuide;
+      const key = page?.key ?? null;
+      navigationIntent.current = !key ? "index" : entryId && !page?.entry ? "list" : "start";
+      setLocalKey(key);
+      onSectionChange?.(key);
+      setEntryId(page?.entry ?? null);
+      setMenu(false);
+      setCopied(false);
+    }
+    window.addEventListener("popstate", restore);
+    return () => window.removeEventListener("popstate", restore);
+  }, [onSectionChange, entryId]);
+  const timeHint = (section: PublicSection) => {
+    if (!["arrival", "departure"].includes(sectionKind(section.key))) return "";
+    const first =
+      section.content.items?.find((i) =>
+        /arriv|départ|departure|check.?in|check.?out|llegada|salida|ankunft|abreise|partenza|chegada|saída/i.test(
+          i.label,
+        ),
+      ) ?? section.content.items?.[0];
+    if (
+      !first ||
+      (/parking|adresse|address|transport|contact|phone|key|clés/i.test(first.label) &&
+        !/arriv|départ|departure|check|salida|llegada/i.test(first.text))
+    )
+      return "";
+    const times = first?.text.match(
+      /\b(?:[01]?\d|2[0-3])(?:\s*h(?:\s*[0-5]\d)?|:[0-5]\d|\s*Uhr|\s*[ap]m)(?:\s*[ap]m)?\b/gi,
+    );
+    return times?.length === 1 ? times[0] : "";
+  };
+  const demoPage = showWifiQr || importPreview || guide.id === "nona-visual-demo";
+  const guestReview = !demoPage && guide.review && guide.review.destinations.length > 0 && (
+    <section className="hb-review">
+      <Star size={24} />
+      <strong>
+        {
+          {
+            fr: "Avis public",
+            en: "Public review",
+            de: "Öffentliche Bewertung",
+            it: "Recensione pubblica",
+            es: "Reseña pública",
+            pt: "Avaliação pública",
+          }[locale]
+        }
+      </strong>
+      <h2>{guide.review.title}</h2>
+      <p>{guide.review.message}</p>
+      {guide.review.destinations.map((destination) => {
+        const href = demoPage ? null : safeWebUrl(destination.url);
+        return href ? (
+          <a
+            key={destination.url}
+            href={href}
+            target="_blank"
+            rel="noreferrer"
+            className="hb-button"
+          >
+            {destination.label}
+          </a>
+        ) : null;
+      })}
+    </section>
+  );
   const go = (key: string | null) => {
+    if (!key && open && historyEnabled() && history.state?.nonaGuide?.key === open.key) {
+      history.back();
+      return;
+    }
+    recordPage(key, null);
     if (key && !open) indexScroll.current = rememberGuidePosition(topRef.current);
     navigationIntent.current = key === null && open ? "index" : "start";
     setLocalKey(key);
@@ -252,6 +368,11 @@ export function GuideView({
     return () => cancelAnimationFrame(frame);
   }, [open?.key, entryId]);
   const selectEntry = (id: string | null) => {
+    if (!id && historyEnabled() && history.state?.nonaGuide?.entry) {
+      history.back();
+      return;
+    }
+    recordPage(open?.key ?? null, id);
     if (id) {
       listScroll.current = rememberGuidePosition(topRef.current);
       navigationIntent.current = "start";
@@ -276,6 +397,7 @@ export function GuideView({
         {open && <span>{t("common.back")}</span>}
       </button>
       <div className="hb-top-actions">
+        {helpSlot}
         <button className="hb-icon-button" onClick={toggleMenu} aria-label={t("guide.search")}>
           <Search size={19} />
         </button>
@@ -288,7 +410,12 @@ export function GuideView({
   const isArrival = !!open && sectionKind(open.key) === "arrival";
   const askArrival =
     onAskArrival ?? (conciergeSlug ? () => setArrivalRequest((n) => n + 1) : undefined);
-  const matchingSections = sections.filter((section) =>
+  const matchingSections = [
+    ...shortcuts.map((x) => x.section),
+    ...more,
+    ...(serviceSection ? [serviceSection] : []),
+    ...sections.filter((s) => sectionKind(s.key) === "welcome"),
+  ].filter((section) =>
     `${section.title} ${(section.content.items ?? []).map((item) => `${item.label} ${item.text}`).join(" ")} ${sectionEntries(
       section,
     )
@@ -304,6 +431,7 @@ export function GuideView({
           {!selected && <header className="hb-guide-header">{navigation}</header>}
           {selected ? (
             <EntryDetail
+              allowPhone={!demoPage}
               section={open}
               entry={selected}
               location={guide.subtitle}
@@ -313,19 +441,13 @@ export function GuideView({
             <div className="hb-guide-body hb-section-page">
               <div className="hb-list-heading">
                 <h1 className="hb-page-title" tabIndex={-1}>
-                  {cleanTitle(open.title)}
+                  {cleanTitle(open.title)}{" "}
+                  {timeHint(open) && <span className="text-primary"> · {timeHint(open)}</span>}
                 </h1>
-                <button
-                  className="hb-icon-button"
-                  onClick={toggleMenu}
-                  aria-label={t("guide.search")}
-                >
-                  <Search size={20} />
-                </button>
               </div>
               {isArrival && (address || askArrival) && (
                 <div className="mb-4 flex flex-wrap gap-2">
-                  {address && (
+                  {address && !demoPage && (
                     <a
                       className="hb-button hb-button-light"
                       target="_blank"
@@ -344,6 +466,23 @@ export function GuideView({
                   )}
                 </div>
               )}
+              {!open.translations?.some((item) => item.locale === locale && !item.isStale) &&
+              locale !== guide.originalLocale &&
+              open.content.items?.length ? (
+                <p className="mb-3 text-sm text-muted-foreground">
+                  {
+                    {
+                      fr: "Texte original de l’hôte",
+                      en: "Original host text",
+                      es: "Texto original del anfitrión",
+                      de: "Originaltext des Gastgebers",
+                      it: "Testo originale dell’host",
+                      pt: "Texto original do anfitrião",
+                    }[locale]
+                  }
+                </p>
+              ) : null}
+              {["wifi", "arrival"].includes(sectionKind(open.key)) && privateLink}
               <div className="hb-section-content">
                 {sectionKind(open.key) === "places" || sectionKind(open.key) === "activities" ? (
                   <EntryList
@@ -365,14 +504,6 @@ export function GuideView({
                         : undefined
                     }
                   >
-                    <SectionMedia
-                      section={open}
-                      wide={
-                        !["wifi", "arrival", "departure", "house", "rules", "amenities"].includes(
-                          sectionKind(open.key),
-                        )
-                      }
-                    />
                     <div className="hb-section-information">
                       {importPreview &&
                       sectionKind(open.key) !== "services" &&
@@ -398,24 +529,18 @@ export function GuideView({
                       ) : sectionKind(open.key) === "arrival" ? (
                         <>
                           <ArrivalTemplate items={open.content.items ?? []} t={t} />
-                          {contact &&
-                            Boolean(
-                              contact.content.phones?.length || contact.content.emails?.length,
-                            ) && (
-                              <div className="mt-4">
-                                <p className="mb-2 font-semibold">{t("guest.needHelp")}</p>
-                                <ContactButtons section={contact} t={t} />
-                              </div>
-                            )}
                         </>
                       ) : ["house", "rules", "amenities"].includes(sectionKind(open.key)) ? (
                         <HouseTemplate items={open.content.items ?? []} />
                       ) : sectionKind(open.key) === "departure" ? (
-                        <DepartureTemplate
-                          items={open.content.items ?? []}
-                          onFeedback={onFeedback}
-                          t={t}
-                        />
+                        <>
+                          <DepartureTemplate
+                            items={open.content.items ?? []}
+                            onFeedback={onFeedback}
+                            t={t}
+                          />
+                          {guestReview}
+                        </>
                       ) : sectionKind(open.key) === "services" ? (
                         <>
                           <GenericTemplate items={open.content.items ?? []} />
@@ -428,30 +553,39 @@ export function GuideView({
                       ) : (
                         <GenericTemplate items={open.content.items ?? []} />
                       )}
-                      {sectionKind(open.key) === "contact" && (
+                      {!demoPage && sectionKind(open.key) === "contact" && (
                         <ContactButtons section={open} t={t} />
                       )}
                     </div>
+                    {(sectionKind(open.key) !== "services" || !guide.services?.length) && (
+                      <SectionMedia
+                        section={open}
+                        wide={
+                          !["wifi", "arrival", "departure", "house", "rules", "amenities"].includes(
+                            sectionKind(open.key),
+                          )
+                        }
+                      />
+                    )}
                   </div>
-                )}
+                )}{" "}
               </div>
               <div className="hb-quick-contact">
-                {!isArrival && contact?.content.phones?.[0] && (
-                  <a
-                    className="hb-button hb-button-light"
-                    href={`tel:${contact.content.phones[0]}`}
-                  >
+                {sectionKind(open.key) !== "contact" && contact && (
+                  <button className="hb-button hb-button-light" onClick={() => go(contact.key)}>
                     <Phone size={16} />
-                    {t("guest.call")}
-                  </a>
-                )}
-                {guide.messagingEnabled && onMessage && (
-                  <button className="hb-button hb-button-light" onClick={onMessage}>
-                    <MessageCircle size={16} />
-                    {t("guest.sendMessage")}
+                    {t("section.contact")}
                   </button>
                 )}
-                {!isArrival && address && (
+                {(!contact || sectionKind(open.key) === "contact") &&
+                  guide.messagingEnabled &&
+                  onMessage && (
+                    <button className="hb-button hb-button-light" onClick={onMessage}>
+                      <MessageCircle size={16} />
+                      {t("guest.sendMessage")}
+                    </button>
+                  )}
+                {!isArrival && address && !demoPage && (
                   <a
                     className="hb-button hb-button-light"
                     target="_blank"
@@ -490,13 +624,15 @@ export function GuideView({
               )}
             </nav>
             <div className="nona-guide-top-actions">
+              {helpSlot}
               {(contact || (guide.messagingEnabled && onMessage)) && (
                 <button
                   className="nona-contact-button"
+                  aria-label={t("section.contact")}
                   onClick={() => (contact ? go(contact.key) : onMessage?.())}
                 >
                   <Mail size={18} />
-                  {visual.contact}
+                  {t("section.contact")}
                 </button>
               )}
               <button
@@ -529,10 +665,12 @@ export function GuideView({
                     >
                       <Icon size={17} aria-hidden="true" />
                       {cleanTitle(section.title)}
+                      {timeHint(section) && <strong>{timeHint(section)}</strong>}
                     </button>
                   ))}
                 </nav>
               )}
+              {privateLink}
               <div className="nona-property-visual">
                 <section
                   className={`hb-cover nona-property-cover ${cover ? "hb-cover-photo" : "hb-cover-empty"}`}
@@ -545,7 +683,9 @@ export function GuideView({
                       fetchPriority="high"
                     />
                   )}
-                  {!hasPropertyPhotos && <p className="hb-ambience-label">{t("media.ambience")}</p>}
+                  {(demoPage || !hasPropertyPhotos) && !importPreview && (
+                    <p className="hb-ambience-label">{t("media.ambience")}</p>
+                  )}
                   {photos.length > 1 && (
                     <button
                       className="nona-photo-button"
@@ -598,15 +738,7 @@ export function GuideView({
             <div className="hb-guide-body hb-index">
               <div className="hb-index-content">
                 <PresentationVideo video={resolvePropertyMedia(sections).video} />
-                <div className="hb-index-heading">
-                  <button
-                    className="hb-icon-button"
-                    onClick={toggleMenu}
-                    aria-label={t("guide.search")}
-                  >
-                    <Search size={20} />
-                  </button>
-                </div>
+
                 {more.length > 0 && (
                   <section className="nona-guide-topics">
                     <h2>{t("guide.allInfo")}</h2>
@@ -637,7 +769,7 @@ export function GuideView({
                         t={t}
                         rail
                         discovery
-                        onDiscover={() => go(serviceSection.key)}
+                        onDiscover={onRequest ?? (() => go(serviceSection.key))}
                         actionLabel={visual.discover}
                       />
                     ) : (
@@ -668,47 +800,16 @@ export function GuideView({
                   </details>
                 )}
                 {!sections.length && <p className="hb-empty">{t("guest.empty")}</p>}
-                {guide.review && guide.review.destinations.length > 0 && (
-                  <section className="hb-review">
-                    <Star size={24} />
-                    <h2>{guide.review.title}</h2>
-                    <p>{guide.review.message}</p>
-                    {guide.review.destinations.map((destination) => {
-                      const href = safeWebUrl(destination.url);
-                      return href ? (
-                        <a
-                          key={destination.url}
-                          href={href}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="hb-button"
-                        >
-                          {destination.label}
-                        </a>
-                      ) : null;
-                    })}
-                  </section>
+                {!sections.some((s) => sectionKind(s.key) === "departure") && (
+                  <>
+                    {guestReview}
+                    {onFeedback && (
+                      <button className="hb-button hb-button-light" onClick={onFeedback}>
+                        {t("guest.privateFeedback")}
+                      </button>
+                    )}
+                  </>
                 )}
-                <div className="hb-help-actions">
-                  {guide.messagingEnabled && onMessage && (
-                    <button className="hb-button" onClick={onMessage}>
-                      <MessageCircle size={18} />
-                      {t("guest.sendMessage")}
-                    </button>
-                  )}
-                  {onFeedback && (
-                    <button className="hb-button hb-button-light" onClick={onFeedback}>
-                      <Star size={18} />
-                      {t("guest.privateFeedback")}
-                    </button>
-                  )}
-                </div>
-                {contact && (
-                  <div className="hb-contact">
-                    <ContactButtons section={contact} t={t} />
-                  </div>
-                )}
-                {offlineAction}
                 <p className="hb-signature">NONA · {t("guest.noInstall")}</p>
               </div>
             </div>
@@ -718,24 +819,33 @@ export function GuideView({
       {conciergeSlug && (
         <Suspense fallback={null}>
           <NonaConcierge
+            launcherHost={launcherHost}
             key={conciergeSlug}
             guide={guide}
             slug={conciergeSlug}
             arrivalRequest={arrivalRequest}
-            onContact={
-              guide.messagingEnabled && onMessage
-                ? onMessage
-                : () => {
-                    const target = sections.find((s) => sectionKind(s.key) === "contact");
-                    if (target) go(target.key);
-                  }
-            }
+            {...(guide.messagingEnabled && onMessage
+              ? { onContact: onMessage }
+              : contact
+                ? { onContact: () => go(contact.key) }
+                : {})}
           />
         </Suspense>
       )}
       <Dialog open={menu} onOpenChange={setMenu}>
         <DialogContent className="hb-guide hb-guide-menu" aria-describedby={undefined}>
-          <DialogTitle>{t("guide.search")}</DialogTitle>
+          <DialogTitle>
+            {
+              {
+                fr: "Mon séjour",
+                en: "My stay",
+                es: "Mi estancia",
+                de: "Mein Aufenthalt",
+                it: "Il mio soggiorno",
+                pt: "A minha estadia",
+              }[locale]
+            }
+          </DialogTitle>
           <LanguageSelect compact />
           <label className="hb-search">
             <Search size={20} />
@@ -764,6 +874,7 @@ export function GuideView({
                 )}
               </div>
             )}
+            {!query && offlineAction}
           </div>
         </DialogContent>
       </Dialog>
@@ -881,12 +992,14 @@ function EntryList({
 }
 
 function EntryDetail({
+  allowPhone,
   section,
   entry,
   location,
   onBack,
 }: {
   section: PublicSection;
+  allowPhone: boolean;
   entry: GuideEntry;
   location: string | undefined;
   onBack: () => void;
@@ -897,7 +1010,7 @@ function EntryDetail({
   );
   const cover = media.find((item) => item.type === "image" && item.url);
   const mapUrl =
-    entry.mapUrl ||
+    safeWebUrl(entry.mapUrl) ||
     (entry.address
       ? `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(entry.address)}`
       : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([entry.title, location].filter(Boolean).join(" "))}`);
@@ -928,7 +1041,7 @@ function EntryDetail({
             {entry.address}
           </p>
         )}
-        {entry.phone && (
+        {allowPhone && entry.phone && (
           <a
             className="hb-button hb-button-light"
             href={`tel:${entry.phone.replace(/[^+\d]/g, "")}`}

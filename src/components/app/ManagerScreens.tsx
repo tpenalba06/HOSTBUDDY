@@ -1,3 +1,4 @@
+import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { serviceCopy } from "@/lib/service-copy";
 import type { Json } from "@/integrations/supabase/types";
 import { useMemo, useState, type ReactNode } from "react";
@@ -44,6 +45,7 @@ export type ManagerPropertySummary = {
   name: string;
   slug: string;
   status: "draft" | "published" | "archived";
+  missingSteps?: string[];
   location?: string | null;
   coverUrl?: string | null;
   created_at?: string;
@@ -212,14 +214,14 @@ export function ManagerPropertiesScreen({
         ))}
       <div className="manager-properties-heading grid gap-4 @sm:grid-cols-[minmax(0,1fr)_auto] @sm:items-end">
         <PageHeading title={t("app.myProperties")} />
-        {role !== "member" && onAdd && (
+        {properties.length > 0 && role !== "member" && onAdd && (
           <Button className="min-h-12 w-full @sm:w-auto" onClick={onAdd}>
             <Plus />
             {t("app.add")}
           </Button>
         )}
       </div>
-      {!!properties.length && (
+      {(properties.length > 1 || !!search || status !== "all" || filters) && (
         <div className="manager-property-tools manager-property-toolbar">
           <label className="manager-property-search">
             <Search size={16} />
@@ -331,6 +333,11 @@ export function ManagerPropertiesScreen({
                 <h2 className="break-words text-2xl font-semibold leading-tight">
                   {property.name}
                 </h2>
+                {!!property.missingSteps?.length && (
+                  <p className="text-sm text-warning">
+                    À compléter dans le livret · {property.missingSteps.join(", ")}
+                  </p>
+                )}
                 {property.location && (
                   <p className="mt-2 flex min-w-0 items-center gap-2 text-sm text-muted-foreground">
                     <MapPin className="h-4 w-4 shrink-0" />
@@ -374,42 +381,71 @@ export function ManagerPropertiesScreen({
                       {copy.guestPreview}
                     </Button>
                   ))}
+                {property.status === "published" && !property.missingSteps?.length && (
+                  <Button
+                    variant="outline"
+                    title="QR"
+                    className="manager-share"
+                    onClick={() => setQr(property.id)}
+                  >
+                    <QrCode />
+                    {
+                      {
+                        fr: "Partager",
+                        en: "Share",
+                        es: "Compartir",
+                        de: "Teilen",
+                        it: "Condividi",
+                        pt: "Partilhar",
+                      }[locale]
+                    }
+                  </Button>
+                )}
               </div>
-              <details className="manager-property-menu">
-                <summary aria-label={`${copy.managerMore} · ${property.name}`}>
-                  <MoreHorizontal size={19} />
-                </summary>
-                <div className="manager-property-actions grid gap-2 p-3">
-                  {property.status === "published" ? (
-                    <Button
-                      variant="outline"
-                      className="min-h-12"
-                      onClick={() => setQr(qr === property.id ? null : property.id)}
-                    >
-                      <QrCode />
-                      QR
-                    </Button>
-                  ) : (
-                    <p className="self-center text-sm text-muted-foreground @sm:col-span-2">
-                      {t("app.publishHint")}
-                    </p>
-                  )}
-                  {(role === "owner" || role === "admin") && onDelete && (
-                    <Button
-                      variant="destructive"
-                      className="min-h-12"
-                      onClick={() => setDeleting(property)}
-                    >
-                      <Trash2 />
-                      {t("property.delete")}
-                    </Button>
-                  )}
-                </div>
-              </details>
-              {qr === property.id && (
-                <div className="mx-4 mb-4 rounded-xl border bg-muted p-4 text-center">
-                  {renderQr(property)}
-                </div>
+              {(property.status !== "published" ||
+                ((role === "owner" || role === "admin") && onDelete)) && (
+                <details className="manager-property-menu">
+                  <summary aria-label={`${copy.managerMore} · ${property.name}`}>
+                    <MoreHorizontal size={19} />
+                  </summary>
+                  <div className="manager-property-actions grid gap-2 p-3">
+                    {property.status !== "published" && (
+                      <p className="self-center text-sm text-muted-foreground @sm:col-span-2">
+                        {t("app.publishHint")}
+                      </p>
+                    )}
+                    {(role === "owner" || role === "admin") && onDelete && (
+                      <Button
+                        variant="destructive"
+                        className="min-h-12"
+                        onClick={() => setDeleting(property)}
+                      >
+                        <Trash2 />
+                        {t("property.delete")}
+                      </Button>
+                    )}
+                  </div>
+                </details>
+              )}
+              {qr === property.id && !property.missingSteps?.length && (
+                <Dialog
+                  open
+                  onOpenChange={(open) => {
+                    if (!open) setQr(null);
+                  }}
+                >
+                  <DialogContent className="max-h-[90dvh] overflow-y-auto">
+                    <DialogTitle>{property.name}</DialogTitle>
+                    <DialogDescription>
+                      {!renderView
+                        ? "Démo · QR de la simulation Villa Mare"
+                        : locale === "fr"
+                          ? "Lien public et QR code. Partagez les accès privés séparément depuis le livret."
+                          : "Public link and QR code. Share private access separately from the guide."}
+                    </DialogDescription>
+                    {renderQr(property)}
+                  </DialogContent>
+                </Dialog>
               )}
             </article>
           ))}
@@ -443,18 +479,20 @@ export function ManagerDashboardScreen({
   data,
   onAdd,
   onOrders,
+  onMessages,
 }: {
   orgName: string;
   data: ManagerMetrics;
   onAdd: () => void;
   onOrders: () => void;
+  onMessages?: () => void;
 }) {
   const { t, locale } = useI18n();
   const cards = [
     {
       label: t("dashboard.properties"),
       value: data.properties,
-      detail: `${data.published} ${t("dashboard.liveGuides")}`,
+      detail: `${data.published} ${locale === "fr" && data.published === 1 ? "guide en ligne" : t("dashboard.liveGuides")}`,
       icon: Building2,
     },
     {
@@ -479,11 +517,19 @@ export function ManagerDashboardScreen({
 
   return (
     <div className="py-4 @sm:py-6">
-      <PageHeading
-        eyebrow={t("dashboard.owner")}
-        title={t("dashboard.title")}
-        description={`${t("dashboard.desc")} ${orgName}.`}
-      />
+      <PageHeading eyebrow={orgName} title={t("dashboard.title")} />
+      <div className="mt-4 flex flex-wrap gap-2">
+        {data.unread > 0 && onMessages && (
+          <Button onClick={onMessages}>
+            {t("dashboard.unread")} · {data.unread}
+          </Button>
+        )}
+        {data.todayOrders > 0 && (
+          <Button onClick={onOrders}>
+            {t("dashboard.activeOrders")} · {data.todayOrders}
+          </Button>
+        )}
+      </div>
       <div className="mt-6 grid gap-3 @sm:grid-cols-2 @xl:grid-cols-4">
         {cards.map((card) => (
           <article key={card.label} className="surface min-w-0 p-4 @sm:p-5">
@@ -586,146 +632,151 @@ export function ManagerOrdersScreen({
         title={t("orders.title")}
         description={t("orders.desc")}
       />
-      {groups.map((group) => (
-        <section key={group.title} className="mt-7">
-          <h2 className="text-xl font-semibold @sm:text-2xl">
-            {group.title}{" "}
-            <span className="text-sm font-sans text-muted-foreground @sm:text-base">
-              ({group.items.length})
-            </span>
-          </h2>
-          {group.items.length ? (
-            <div className="mt-3 grid gap-3 @lg:grid-cols-2">
-              {group.items.map((order) => (
-                <article key={order.id} className="surface min-w-0 p-4">
-                  <div className="flex flex-wrap items-start justify-between gap-3">
-                    <div className="min-w-0">
-                      <p className="truncate font-bold">
-                        {order.services?.name ?? t("orders.service")}
-                      </p>
-                      <p className="truncate text-sm text-muted-foreground">
-                        {order.properties?.name} · {order.guest_name || t("orders.guest")}
-                      </p>
-                    </div>
-                    <span
-                      className={`shrink-0 rounded-full px-3 py-1 text-xs font-bold ${
-                        order.status === "pending"
-                          ? "bg-warning-soft"
+      {!orders.length && <p className="surface mt-6 p-6 text-center">{t("orders.empty")}</p>}
+      {groups
+        .filter((group) => group.items.length)
+        .map((group) => (
+          <section key={group.title} className="mt-7">
+            <h2 className="text-xl font-semibold @sm:text-2xl">
+              {group.title}{" "}
+              <span className="text-sm font-sans text-muted-foreground @sm:text-base">
+                ({group.items.length})
+              </span>
+            </h2>
+            {group.items.length ? (
+              <div className="mt-3 grid gap-3 @lg:grid-cols-2">
+                {group.items.map((order) => (
+                  <article key={order.id} className="surface min-w-0 p-4">
+                    <div className="flex flex-wrap items-start justify-between gap-3">
+                      <div className="min-w-0">
+                        <p className="truncate font-bold">
+                          {order.services?.name ?? t("orders.service")}
+                        </p>
+                        <p className="truncate text-sm text-muted-foreground">
+                          {order.properties?.name} · {order.guest_name || t("orders.guest")}
+                        </p>
+                      </div>
+                      <span
+                        className={`shrink-0 rounded-full px-3 py-1 text-xs font-bold ${
+                          order.status === "pending"
+                            ? "bg-warning-soft"
+                            : order.status === "confirmed"
+                              ? "bg-success-soft text-success"
+                              : "bg-muted"
+                        }`}
+                      >
+                        {order.status === "pending"
+                          ? t("orders.pending")
                           : order.status === "confirmed"
-                            ? "bg-success-soft text-success"
-                            : "bg-muted"
-                      }`}
-                    >
-                      {order.status === "pending"
-                        ? t("orders.pending")
-                        : order.status === "confirmed"
-                          ? t("orders.confirmed")
-                          : order.status === "completed"
-                            ? t("orders.completed")
-                            : t("orders.cancelled")}
-                    </span>
-                  </div>
-                  <div className="mt-4 grid gap-2 @sm:grid-cols-[minmax(0,1fr)_auto] @sm:items-center">
-                    <span className="flex min-w-0 items-center gap-2 text-sm">
-                      <CalendarClock className="h-4 w-4 shrink-0" />
-                      <span className="truncate">
-                        {new Intl.DateTimeFormat(locale, {
-                          dateStyle: "medium",
-                          timeStyle: "short",
-                        }).format(new Date(order.requested_for ?? order.created_at))}
+                            ? t("orders.confirmed")
+                            : order.status === "completed"
+                              ? t("orders.completed")
+                              : t("orders.cancelled")}
                       </span>
-                    </span>
-                    <strong>{Number(order.total_amount).toFixed(2)} €</strong>
-                  </div>
-                  {order.guest_contact && <p className="mt-3 break-words">{order.guest_contact}</p>}
-                  {order.quantity && (
-                    <p>
-                      {t("form.quantity")} : {order.quantity}
-                    </p>
-                  )}
-                  {order.booking_details &&
-                    typeof order.booking_details === "object" &&
-                    !Array.isArray(order.booking_details) && (
-                      <div className="mt-2 space-y-2">
-                        {["optionLabel", "details", "cancellation"].map(
-                          (key) =>
-                            typeof (order.booking_details as Record<string, Json>)[key] ===
-                              "string" && (
-                              <p key={key} className="whitespace-pre-line">
-                                {String((order.booking_details as Record<string, Json>)[key])}
-                              </p>
-                            ),
+                    </div>
+                    <div className="mt-4 grid gap-2 @sm:grid-cols-[minmax(0,1fr)_auto] @sm:items-center">
+                      <span className="flex min-w-0 items-center gap-2 text-sm">
+                        <CalendarClock className="h-4 w-4 shrink-0" />
+                        <span className="truncate">
+                          {new Intl.DateTimeFormat(locale, {
+                            dateStyle: "medium",
+                            timeStyle: "short",
+                          }).format(new Date(order.requested_for ?? order.created_at))}
+                        </span>
+                      </span>
+                      <strong>{Number(order.total_amount).toFixed(2)} €</strong>
+                    </div>
+                    {order.guest_contact && (
+                      <p className="mt-3 break-words">{order.guest_contact}</p>
+                    )}
+                    {order.quantity && (
+                      <p>
+                        {t("form.quantity")} : {order.quantity}
+                      </p>
+                    )}
+                    {order.booking_details &&
+                      typeof order.booking_details === "object" &&
+                      !Array.isArray(order.booking_details) && (
+                        <div className="mt-2 space-y-2">
+                          {["optionLabel", "details", "cancellation"].map(
+                            (key) =>
+                              typeof (order.booking_details as Record<string, Json>)[key] ===
+                                "string" && (
+                                <p key={key} className="whitespace-pre-line">
+                                  {String((order.booking_details as Record<string, Json>)[key])}
+                                </p>
+                              ),
+                          )}
+                        </div>
+                      )}
+                    {order.order_payments?.[0] && (
+                      <p className="mt-2">
+                        {t(
+                          order.order_payments[0].status === "paid"
+                            ? "payments.paid"
+                            : order.order_payments[0].status === "refunded"
+                              ? "payments.refunded"
+                              : order.order_payments[0].status === "partially_refunded"
+                                ? "payments.partialRefund"
+                                : order.order_payments[0].status === "failed"
+                                  ? "payments.failed"
+                                  : "payments.pending",
                         )}
+                      </p>
+                    )}
+                    {order.order_payments?.some((payment) =>
+                      ["paid", "partially_refunded"].includes(payment.status),
+                    ) && (
+                      <p className="mt-3 text-sm text-muted-foreground">
+                        {serviceCopy(locale, "cancelNote")}
+                      </p>
+                    )}
+                    {order.status !== "completed" && order.status !== "cancelled" && (
+                      <div className="mt-4 grid gap-2 @sm:grid-cols-2">
+                        {order.status === "pending" ? (
+                          <Button
+                            className="min-h-12"
+                            onClick={() => onStatusChange(order.id, "confirmed")}
+                          >
+                            <Check />
+                            {t("orders.confirm")}
+                          </Button>
+                        ) : (
+                          <Button
+                            className="min-h-12"
+                            disabled={
+                              Number(order.total_amount) > 0 &&
+                              !!order.booking_request_id &&
+                              !["paid", "partially_refunded"].includes(
+                                order.order_payments?.[0]?.status ?? "",
+                              )
+                            }
+                            onClick={() => onStatusChange(order.id, "completed")}
+                          >
+                            <PackageCheck />
+                            {t("orders.finish")}
+                          </Button>
+                        )}
+                        <Button
+                          variant="outline"
+                          className="min-h-12"
+                          onClick={() => onStatusChange(order.id, "cancelled")}
+                        >
+                          <CircleX />
+                          {t("orders.cancel")}
+                        </Button>
                       </div>
                     )}
-                  {order.order_payments?.[0] && (
-                    <p className="mt-2">
-                      {t(
-                        order.order_payments[0].status === "paid"
-                          ? "payments.paid"
-                          : order.order_payments[0].status === "refunded"
-                            ? "payments.refunded"
-                            : order.order_payments[0].status === "partially_refunded"
-                              ? "payments.partialRefund"
-                              : order.order_payments[0].status === "failed"
-                                ? "payments.failed"
-                                : "payments.pending",
-                      )}
-                    </p>
-                  )}
-                  {order.order_payments?.some((payment) =>
-                    ["paid", "partially_refunded"].includes(payment.status),
-                  ) && (
-                    <p className="mt-3 text-sm text-muted-foreground">
-                      {serviceCopy(locale, "cancelNote")}
-                    </p>
-                  )}
-                  {order.status !== "completed" && order.status !== "cancelled" && (
-                    <div className="mt-4 grid gap-2 @sm:grid-cols-2">
-                      {order.status === "pending" ? (
-                        <Button
-                          className="min-h-12"
-                          onClick={() => onStatusChange(order.id, "confirmed")}
-                        >
-                          <Check />
-                          {t("orders.confirm")}
-                        </Button>
-                      ) : (
-                        <Button
-                          className="min-h-12"
-                          disabled={
-                            Number(order.total_amount) > 0 &&
-                            !!order.booking_request_id &&
-                            !["paid", "partially_refunded"].includes(
-                              order.order_payments?.[0]?.status ?? "",
-                            )
-                          }
-                          onClick={() => onStatusChange(order.id, "completed")}
-                        >
-                          <PackageCheck />
-                          {t("orders.finish")}
-                        </Button>
-                      )}
-                      <Button
-                        variant="outline"
-                        className="min-h-12"
-                        onClick={() => onStatusChange(order.id, "cancelled")}
-                      >
-                        <CircleX />
-                        {t("orders.cancel")}
-                      </Button>
-                    </div>
-                  )}
-                </article>
-              ))}
-            </div>
-          ) : (
-            <p className="mt-3 rounded-xl bg-muted p-4 text-muted-foreground">
-              {t("orders.empty")}
-            </p>
-          )}
-        </section>
-      ))}
+                  </article>
+                ))}
+              </div>
+            ) : (
+              <p className="mt-3 rounded-xl bg-muted p-4 text-muted-foreground">
+                {t("orders.empty")}
+              </p>
+            )}
+          </section>
+        ))}
     </div>
   );
 }
@@ -759,6 +810,11 @@ export function ManagerMessagesScreen({
           <MessageCircle className="mx-auto h-9 w-9 text-success" />
           <h2 className="mt-3 text-xl font-semibold">{t("messages.empty")}</h2>
           <p className="mt-2 text-muted-foreground">{t("messages.emptyDesc")}</p>
+          {onBack && (
+            <Button variant="outline" className="mt-4" onClick={onBack}>
+              {t("app.myProperties")} · {t("section.contact")}
+            </Button>
+          )}
         </div>
       ) : (
         <div className="mt-6 divide-y overflow-hidden rounded-xl border bg-card">
@@ -874,15 +930,19 @@ export function ManagerFeedbackScreen({
 export function ManagerConnectionsScreen({
   onBack,
   guestyAction,
+  availableAction,
   guestyConnected = false,
 }: {
   onBack?: () => void;
   guestyAction?: ReactNode;
+  availableAction?: ReactNode;
   guestyConnected?: boolean;
 }) {
   const { t } = useI18n();
   const priorities = INTEGRATIONS.filter(
-    (item) => item.category === "pms" && item.id !== "guesty",
+    (item) =>
+      item.category === "pms" &&
+      !["guesty", "smoobu", "hostaway", "lodgify", "beds24"].includes(item.id),
   ).slice(0, 3);
   return (
     <div className="py-4 @sm:py-6">
@@ -891,16 +951,21 @@ export function ManagerConnectionsScreen({
       <PageHeading title={t("connections.title")} description={t("connections.desc")} />
 
       <section className="mt-7">
-        <h2 className="text-xl font-semibold @sm:text-2xl">{t("connections.connected")}</h2>
+        <h2 className="text-xl font-semibold @sm:text-2xl">
+          {guestyConnected ? t("connections.connected") : t("provider.notConnected")}
+        </h2>
         <div className="mt-4 rounded-xl border border-dashed bg-card p-6 text-center">
           <p className="font-semibold">
             Guesty · {t(guestyConnected ? "provider.connected" : "provider.notConnected")}
           </p>
           {guestyAction}
-          <p className="mt-1 text-sm text-muted-foreground">{t("connections.importHint")}</p>
+          {guestyConnected && (
+            <p className="mt-1 text-sm text-muted-foreground">{t("connections.importHint")}</p>
+          )}
         </div>
       </section>
 
+      {availableAction}
       <section className="mt-8">
         <h2 className="text-xl font-semibold @sm:text-2xl">{t("connections.upcoming")}</h2>
         <div className="mt-4 grid gap-3 @sm:grid-cols-2">
@@ -962,6 +1027,10 @@ export function ManagerTeamScreen({
         title={t("nav.team")}
         description={t("demo.teamHint")}
       />
+      <p className="mt-4 text-sm">
+        {t("team.admin")} · Gestion des logements et des services. {t("team.member")} · Consultation
+        des livrets et suivi des demandes. Préparer un accès ne déclenche aucun e-mail.
+      </p>
       <form
         className="surface mt-6 grid gap-3 p-4 @sm:p-5 @lg:grid-cols-[minmax(0,1fr)_180px_auto]"
         onSubmit={async (event) => {
@@ -1114,42 +1183,25 @@ export function ManagerNewPropertyOptions({
     {
       icon: Link2,
       title: t("app.importUrl"),
-      description: t("app.importUrlD"),
+      description:
+        locale === "fr"
+          ? "Airbnb, Sunver ou page publique. Booking peut bloquer la lecture."
+          : t("app.importUrlD"),
       onClick: onImportUrl,
       recommended: true,
     },
-    ...(onConnectSoftware
-      ? [
-          {
-            icon: Cable,
-            title: copy.connectSoftware,
-            description: copy.connectSoftwareDescription,
-            onClick: onConnectSoftware,
-            recommended: false,
-          },
-        ]
-      : []),
+
     {
       icon: FileText,
       title: t("app.paste"),
       description: t("app.pasteD"),
       onClick: onPasteText,
     },
-    ...(!onConnectSoftware
-      ? [
-          {
-            icon: Pencil,
-            title: t("app.manual"),
-            description: t("app.manualD"),
-            onClick: onManual,
-          },
-        ]
-      : []),
   ];
 
   return (
     <div>
-      <div className="mt-6 grid gap-3 @lg:grid-cols-3">
+      <div className="mt-6 grid gap-3 @lg:grid-cols-2">
         {options.map((option) => (
           <button
             key={option.title}
@@ -1170,11 +1222,21 @@ export function ManagerNewPropertyOptions({
           </button>
         ))}
       </div>
-      {onConnectSoftware && (
-        <button type="button" className="mt-4 min-h-12 text-primary underline" onClick={onManual}>
+      <div className="mt-4 flex flex-wrap gap-4">
+        <button
+          type="button"
+          className="inline-flex items-center gap-2 min-h-12 text-primary underline"
+          onClick={onManual}
+        >
+          <Pencil size={16} />
           {t("app.manual")}
         </button>
-      )}
+        {onConnectSoftware && (
+          <button type="button" className="min-h-12 underline" onClick={onConnectSoftware}>
+            {copy.connectSoftware}
+          </button>
+        )}
+      </div>
     </div>
   );
 }

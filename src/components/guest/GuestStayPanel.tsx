@@ -11,7 +11,15 @@ const responseSchema = z.object({
 });
 type Stay = z.infer<typeof responseSchema>;
 
-export function GuestStayPanel({ slug }: { slug: string }) {
+export function GuestStayPanel({
+  slug,
+  onContact,
+  onAccess,
+}: {
+  slug: string;
+  onContact: (() => void) | undefined;
+  onAccess: (active: boolean) => void;
+}) {
   const [token, setToken] = useState<string>();
   useEffect(() => {
     const receive = () => {
@@ -26,12 +34,34 @@ export function GuestStayPanel({ slug }: { slug: string }) {
     return () => window.removeEventListener("hashchange", receive);
   }, []);
 
-  return token ? <AuthorizedStay key={token} slug={slug} token={token} /> : null;
+  return token ? (
+    <AuthorizedStay
+      key={token}
+      slug={slug}
+      token={token}
+      onContact={onContact}
+      onAccess={onAccess}
+    />
+  ) : null;
 }
 
-function AuthorizedStay({ slug, token }: { slug: string; token: string }) {
+function AuthorizedStay({
+  slug,
+  token,
+  onContact,
+  onAccess,
+}: {
+  slug: string;
+  token: string;
+  onContact: (() => void) | undefined;
+  onAccess: (active: boolean) => void;
+}) {
   const { locale, t } = useI18n();
   const [stay, setStay] = useState<Stay>();
+  useEffect(() => {
+    onAccess(!!stay);
+    return () => onAccess(false);
+  }, [stay, onAccess]);
   const [unavailable, setUnavailable] = useState(false);
   const [copied, setCopied] = useState(false);
 
@@ -92,7 +122,38 @@ function AuthorizedStay({ slug, token }: { slug: string; token: string }) {
     };
   }, [slug, token]);
 
-  const fr = locale === "fr";
+  const [title, error, checking] = {
+    fr: [
+      "Mon séjour privé",
+      "Accès indisponible. Vérifie ta connexion ou contacte ton hôte.",
+      "Vérification de ton accès…",
+    ],
+    en: [
+      "My private stay",
+      "Access unavailable. Check your connection or contact your host.",
+      "Checking your access…",
+    ],
+    es: [
+      "Mi estancia privada",
+      "Acceso no disponible. Comprueba tu conexión o contacta al anfitrión.",
+      "Verificando el acceso…",
+    ],
+    de: [
+      "Mein privater Aufenthalt",
+      "Kein Zugriff. Prüfe deine Verbindung oder kontaktiere deinen Gastgeber.",
+      "Zugang wird geprüft…",
+    ],
+    it: [
+      "Il mio soggiorno privato",
+      "Accesso non disponibile. Controlla la connessione o contatta l’host.",
+      "Verifica in corso…",
+    ],
+    pt: [
+      "A minha estadia privada",
+      "Acesso indisponível. Verifica a ligação ou contacta o anfitrião.",
+      "A verificar o acesso…",
+    ],
+  }[locale];
   const wifi =
     stay?.wifiSsid && stay.wifiPassword
       ? [
@@ -102,18 +163,17 @@ function AuthorizedStay({ slug, token }: { slug: string; token: string }) {
       : null;
   return (
     <section aria-labelledby="guest-stay-title" className="mx-auto max-w-3xl space-y-4 px-4 py-5">
-      <h2 id="guest-stay-title" className="font-display text-2xl">
-        {fr ? "Consignes de ton séjour" : "Your stay instructions"}
+      <h2 tabIndex={-1} id="guest-stay-title" className="font-display text-2xl">
+        {title}
       </h2>
       {!stay && (
         <p role="status">
-          {unavailable
-            ? fr
-              ? "Accès indisponible. Vérifie ta connexion ou contacte ton gestionnaire."
-              : "Access unavailable. Check your connection or contact your host."
-            : fr
-              ? "Vérification de ton accès…"
-              : "Checking your access…"}
+          {unavailable ? error : checking}
+          {unavailable && onContact && (
+            <button className="btn btn-secondary ml-2" onClick={onContact}>
+              {t("guest.sendMessage")}
+            </button>
+          )}
         </p>
       )}
       {stay?.entryInstructions && (

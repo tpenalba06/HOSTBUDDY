@@ -54,6 +54,7 @@ export function DemoExperience({
     setNotice(false);
     onModeChange?.(next);
   };
+  const [launcherHost, setLauncherHost] = useState<HTMLSpanElement | null>(null);
   const [section, setSection] = useState<string | null>(null);
   const [notice, setNotice] = useState(false);
   const [messageOpen, setMessageOpen] = useState(false);
@@ -90,7 +91,11 @@ export function DemoExperience({
       data-layout={compact ? "embedded" : "page"}
       data-mode={mode}
     >
-      <div className="nona-demo-toolbar" ref={toolbar}>
+      <div
+        style={standalone ? { display: "none" } : undefined}
+        className="nona-demo-toolbar"
+        ref={toolbar}
+      >
         <div
           className="nona-demo-tabs"
           role="tablist"
@@ -129,10 +134,23 @@ export function DemoExperience({
         {!compact && !standalone && action}
       </div>
       {!compact && !standalone && (
-        <div className="nona-demo-context">
+        <details className="nona-demo-context">
+          <summary className="cursor-pointer">
+            {locale === "fr"
+              ? mode === "guest"
+                ? "Villa Mare · Demande fictive, sans paiement"
+                : "Démo · Modifications locales"
+              : ux.demoSafe}
+          </summary>
+          {locale === "fr" && (
+            <p>
+              Villa Mare illustre la demande à l’hôte. L’aperçu de l’accueil propose un autre
+              catalogue avec paiement simulé.
+            </p>
+          )}
           <p>{mode === "guest" ? ux.demoGuestHint : ux.demoManagerHint}</p>
           <small>{ux.demoSafe}</small>
-        </div>
+        </details>
       )}
       <div
         className={`demo-frame relative mx-auto w-full overflow-clip rounded-xl border bg-background shadow-soft ${compact ? "" : "max-w-6xl"}`}
@@ -149,6 +167,7 @@ export function DemoExperience({
             tabIndex={0}
           >
             <GuideView
+              onLauncher={setLauncherHost}
               guide={demoGuide(villa)}
               showWifiQr
               onAskArrival={() => setArrivalRequest((n) => n + 1)}
@@ -211,6 +230,7 @@ export function DemoExperience({
       </div>
       <div hidden={mode !== "guest"} className="relative">
         <NonaConcierge
+          launcherHost={launcherHost}
           guide={demoGuide(villa)}
           demo
           arrivalRequest={arrivalRequest}

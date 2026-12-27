@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowRight, CheckCircle2, CircleDashed, Send } from "lucide-react";
-import { useState } from "react";
+import { ArrowRight, CheckCircle2, CircleDashed } from "lucide-react";
+
 import {
   Accordion,
   AccordionContent,
@@ -17,9 +17,9 @@ import {
   type IntegrationStatus,
 } from "@/lib/integrations/registry";
 
-const TITLE = "Intégrations HostBuddy — Importez vos outils, simplement";
+const TITLE = "Intégrations NONA — Importez vos outils, simplement";
 const DESCRIPTION =
-  "Découvrez les sources d’import et les connexions prévues pour HostBuddy, avec un statut clair et sans fausse promesse.";
+  "Découvrez les sources d’import et les connexions prévues pour NONA, avec un statut clair et sans fausse promesse.";
 
 export const Route = createFileRoute("/integrations")({
   head: () => ({
@@ -121,7 +121,7 @@ function IntegrationCards({ category }: { category: IntegrationCategory }) {
 
 function IntegrationsPage() {
   const { t } = useI18n();
-  const [sent, setSent] = useState(false);
+
   const categories = INTEGRATION_CATEGORIES.filter(
     (category) =>
       category !== "ai" && getVisibleIntegrations().some((item) => item.category === category),
@@ -197,51 +197,6 @@ function IntegrationsPage() {
               <h2 className="text-4xl font-semibold">{t("integrations.simpleTitle")}</h2>
               <p className="mt-4 text-ink-foreground/75">{t("integrations.simpleD")}</p>
             </div>
-          </div>
-        </section>
-
-        <section className="mx-auto max-w-3xl px-5 py-20">
-          <div className="surface p-6 sm:p-10">
-            <Send className="h-8 w-8 text-primary" />
-            <h2 className="mt-4 text-3xl font-semibold">{t("integrations.suggest")}</h2>
-            <p className="mt-2 text-muted-foreground">{t("integrations.suggestD")}</p>
-            {sent ? (
-              <p className="mt-6 rounded-lg bg-warning-soft p-4 font-semibold text-warning">
-                {t("integrations.thanks")}
-              </p>
-            ) : (
-              <form
-                className="mt-6 space-y-4"
-                onSubmit={(event) => {
-                  event.preventDefault();
-                  setSent(true);
-                }}
-              >
-                <label className="block">
-                  <span className="mb-1 block font-semibold">{t("integrations.tool")}</span>
-                  <input
-                    className="field"
-                    required
-                    maxLength={100}
-                    name="tool"
-                    autoComplete="organization"
-                  />
-                </label>
-                <label className="block">
-                  <span className="mb-1 block font-semibold">{t("integrations.use")}</span>
-                  <textarea
-                    className="field min-h-32"
-                    required
-                    minLength={10}
-                    maxLength={1000}
-                    name="use"
-                  />
-                </label>
-                <Button className="min-h-12 w-full rounded-full text-base" type="submit">
-                  {t("integrations.prepare")}
-                </Button>
-              </form>
-            )}
           </div>
         </section>
       </main>

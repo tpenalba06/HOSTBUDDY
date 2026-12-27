@@ -22,7 +22,7 @@ const keys = [
 const values: Record<Locale, string[]> = {
   fr: [
     "Importer depuis Guesty",
-    "Sélectionnez vos logements. HostBuddy crée des brouillons à vérifier.",
+    "Sélectionnez vos logements. NONA crée des brouillons à vérifier.",
     "Se connecter à Guesty",
     "Client ID",
     "Client Secret",
@@ -42,7 +42,7 @@ const values: Record<Locale, string[]> = {
   ],
   en: [
     "Import from Guesty",
-    "Select properties. HostBuddy creates drafts for review.",
+    "Select properties. NONA creates drafts for review.",
     "Connect to Guesty",
     "Client ID",
     "Client Secret",
@@ -62,7 +62,7 @@ const values: Record<Locale, string[]> = {
   ],
   es: [
     "Importar desde Guesty",
-    "Selecciona alojamientos. HostBuddy crea borradores para revisar.",
+    "Selecciona alojamientos. NONA crea borradores para revisar.",
     "Conectar Guesty",
     "Client ID",
     "Client Secret",
@@ -82,7 +82,7 @@ const values: Record<Locale, string[]> = {
   ],
   de: [
     "Aus Guesty importieren",
-    "Unterkünfte auswählen. HostBuddy erstellt Entwürfe zur Prüfung.",
+    "Unterkünfte auswählen. NONA erstellt Entwürfe zur Prüfung.",
     "Mit Guesty verbinden",
     "Client ID",
     "Client Secret",
@@ -102,7 +102,7 @@ const values: Record<Locale, string[]> = {
   ],
   it: [
     "Importa da Guesty",
-    "Seleziona alloggi. HostBuddy crea bozze da verificare.",
+    "Seleziona alloggi. NONA crea bozze da verificare.",
     "Connetti Guesty",
     "Client ID",
     "Client Secret",
@@ -122,7 +122,7 @@ const values: Record<Locale, string[]> = {
   ],
   pt: [
     "Importar do Guesty",
-    "Selecione alojamentos. HostBuddy cria rascunhos para verificar.",
+    "Selecione alojamentos. NONA cria rascunhos para verificar.",
     "Ligar ao Guesty",
     "Client ID",
     "Client Secret",

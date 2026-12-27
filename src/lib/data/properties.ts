@@ -1,3 +1,4 @@
+import { missingGuideSteps, readyMessage } from "@/lib/data/guide-readiness";
 import { reconcileBilling } from "@/lib/integrations/billing.functions";
 import { prepareMediaUpload, preparedVideoMetadata } from "@/lib/media/prepare-upload";
 import type { UploadPreparation } from "@/lib/media/video-policy";
@@ -82,7 +83,7 @@ export async function listProperties(orgId: string) {
   const { data, error } = await supabase
     .from("properties")
     .select(
-      "*, property_fields(key,value), guide_sections(id,section_key,content), section_media(id,section_id,media_type,storage_path,sort_order)",
+      "*, property_fields(key,value), guide_sections(id,section_key,content,is_visible), section_media(id,section_id,media_type,storage_path,sort_order)",
     )
     .eq("organization_id", orgId)
     .neq("status", "archived")
@@ -108,6 +109,7 @@ export async function listProperties(orgId: string) {
   const urls = new Map(signed?.data?.map((item) => [item.path, item.signedUrl]) ?? []);
   return data.map((property, index) => ({
     ...property,
+    missingSteps: missingGuideSteps(property.guide_sections),
     location: property.property_fields.find((field) => field.key === "address")?.value ?? null,
     coverUrl: covers[index] ? (urls.get(covers[index]!.storage_path) ?? null) : null,
   }));
@@ -787,6 +789,8 @@ export function publishProperty(property: Property, fields: PropertyField[]): Pr
   const current = publishing.get(property.id);
   if (current) return current;
   const task = (async () => {
+    const steps = missingGuideSteps(await ensureGuideSections(property.id, fields));
+    if (steps.length) throw new FriendlyError(readyMessage(steps));
     // Reconcile on the server before the authoritative DB gate. Free guides still
     // work when Stripe is unavailable; paid publications fail closed in the DB.
     try {
@@ -794,7 +798,6 @@ export function publishProperty(property: Property, fields: PropertyField[]): Pr
     } catch {
       // The DB distinguishes an unpaid plan from a pending synchronization.
     }
-    await ensureGuideSections(property.id, fields);
     const { error } = await supabase.rpc("publish_property", { _property: property.id });
     if (error?.message === "hb_subscription_required")
       throw new FriendlyError("payments.subscriptionRequired");

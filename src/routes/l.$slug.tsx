@@ -13,7 +13,7 @@ export const Route = createFileRoute("/l/$slug")({
     return guide;
   },
   head: ({ loaderData }) => {
-    const title = loaderData ? `${loaderData.name} — HostBuddy` : "Guide unavailable — HostBuddy";
+    const title = loaderData ? `${loaderData.name} — NONA` : "Guide unavailable — NONA";
     const desc = loaderData ? `Guest guide for ${loaderData.name}.` : "This guide is unavailable.";
     return {
       meta: [
@@ -23,7 +23,7 @@ export const Route = createFileRoute("/l/$slug")({
         { property: "og:description", content: desc },
         { property: "og:type", content: "website" },
         { name: "twitter:card", content: "summary_large_image" },
-        ...(loaderData ? [] : [{ name: "robots", content: "noindex" }]),
+        { name: "robots", content: "noindex, nofollow" },
       ],
     };
   },
@@ -47,13 +47,20 @@ function Unavailable() {
 function GuestPage() {
   const guide = Route.useLoaderData();
   const { slug } = Route.useParams();
+  const [privateStay, setPrivateStay] = useState(false);
   const [messageOpen, setMessageOpen] = useState(false);
   const [serviceId, setServiceId] = useState<string | null>(null);
   const [feedbackOpen, setFeedbackOpen] = useState(false);
   return (
     <div className="hb-guide">
-      <GuestStayPanel key={slug} slug={slug} />
+      <GuestStayPanel
+        onAccess={setPrivateStay}
+        key={slug}
+        slug={slug}
+        onContact={guide.messagingEnabled ? () => setMessageOpen(true) : undefined}
+      />
       <GuideView
+        privateStay={privateStay}
         guide={guide}
         conciergeSlug={slug}
         offlineAction={<OfflineSaveButton guide={guide} slug={slug} />}

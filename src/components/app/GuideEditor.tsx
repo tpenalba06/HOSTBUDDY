@@ -1,3 +1,4 @@
+import { missingGuideSteps, readyMessage } from "@/lib/data/guide-readiness";
 import type { UploadPreparation } from "@/lib/media/video-policy";
 import type { PropertyMediaConfig } from "@/components/guest/property-media";
 import { useBlocker } from "@tanstack/react-router";
@@ -136,6 +137,10 @@ export function GuideEditor({
   const [media, setMedia] = useState(data.media);
   const [open, setOpen] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
+  const latestSections = useRef(sections);
+  latestSections.current = sections;
+  const missing = missingGuideSteps(sections);
+  const [changed, setChanged] = useState(false);
   const [publishedSaved, setPublishedSaved] = useState(false);
   const [saving, setSaving] = useState(false);
   const [mediaBusy, setMediaBusy] = useState(false);
@@ -171,6 +176,7 @@ export function GuideEditor({
   );
   const flash = (published = false) => {
     setPublishedSaved(published);
+    setChanged(!published);
     setSaving(false);
     setSaved(true);
     window.setTimeout(() => setSaved(false), 2200);
@@ -184,6 +190,11 @@ export function GuideEditor({
     try {
       await Promise.all([...flushers.current.values()].map((flush) => flush()));
       if (publish) {
+        const gaps = missingGuideSteps(latestSections.current);
+        if (gaps.length) {
+          setError(readyMessage(gaps));
+          return;
+        }
         await onPublish?.();
         flash(true);
       } else await onPreview();
@@ -274,8 +285,10 @@ export function GuideEditor({
         </details>
       </nav>
       <div className="guide-editor-form space-y-4">
-        <div className="grid gap-3 @sm:grid-cols-[minmax(0,1fr)_auto] @sm:items-center">
-          <h2 className="text-2xl font-semibold @sm:text-3xl">{t("manager.editContent")}</h2>
+        <div className="flex items-center justify-between gap-2">
+          <h2 className="sr-only @sm:not-sr-only @sm:text-2xl font-semibold">
+            {t("manager.editContent")}
+          </h2>
           <Button
             onClick={() => void proceed()}
             disabled={saving || mediaBusy || transfers > 0}
@@ -286,6 +299,17 @@ export function GuideEditor({
             <span>{t("manager.preview")}</span>
           </Button>
         </div>
+        {onPublish && (
+          <p className="text-sm font-semibold" role="status">
+            {missing.length
+              ? readyMessage(missing)
+              : data.property.status === "published"
+                ? changed
+                  ? "Modifications enregistrées à publier"
+                  : "Version en ligne · vérifiez les modifications dans l’aperçu"
+                : "Brouillon · vérifiez l’aperçu avant de partager"}
+          </p>
+        )}
         {onPublish && (
           <Button
             className="min-h-12 w-full rounded-full"
@@ -369,6 +393,9 @@ export function GuideEditor({
                 }}
                 onSave={async (values) => {
                   const updated = await actions.save(section, values);
+                  latestSections.current = latestSections.current.map((item) =>
+                    item.id === updated.id ? updated : item,
+                  );
                   setSections((current) =>
                     current.map((item) => (item.id === updated.id ? updated : item)),
                   );
@@ -447,7 +474,9 @@ export function GuideEditor({
           ? t("common.saving")
           : publishedSaved
             ? `✓ ${t("manager.guideUpdated")}`
-            : `✓ ${t("common.saved")}`}
+            : locale === "fr"
+              ? "✓ Brouillon enregistré"
+              : `✓ ${t("common.saved")}`}
       </div>
     </div>
   );
@@ -514,7 +543,7 @@ function SectionRow({
   const queue = useRef(Promise.resolve());
   const draft = useRef({ title, items, isVisible: visible, icon, ctaLabel });
   draft.current = { title, items, isVisible: visible, icon, ctaLabel };
-  const hydrated = useRef(false);
+  const lastValues = useRef(draft.current);
   const saveRef = useRef(onSave);
   useEffect(() => {
     saveRef.current = onSave;
@@ -554,10 +583,16 @@ function SectionRow({
     };
   }, [section.id]);
   useEffect(() => {
-    if (!hydrated.current) {
-      hydrated.current = true;
+    const previous = lastValues.current;
+    lastValues.current = draft.current;
+    if (
+      previous.title === title &&
+      previous.items === items &&
+      previous.isVisible === visible &&
+      previous.icon === icon &&
+      previous.ctaLabel === ctaLabel
+    )
       return;
-    }
     dirty.current = true;
     version.current += 1;
     pending.current = setTimeout(() => {

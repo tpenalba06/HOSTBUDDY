@@ -1,3 +1,4 @@
+import { createPortal } from "react-dom";
 import { useCallback, useContext, useEffect, useId, useMemo, useRef, useState } from "react";
 import { LocalConciergeTransport } from "@/lib/concierge-transport";
 import { isNonaPrivatePreviewHost } from "@/lib/concierge-preview";
@@ -48,12 +49,14 @@ export function NonaConcierge({
   guide,
   slug,
   demo: demoProp = false,
+  launcherHost,
   onContact,
   arrivalRequest = 0,
 }: {
   guide: PublicGuide;
   slug?: string;
   demo?: boolean;
+  launcherHost?: HTMLElement | null;
   onContact?: () => void;
   arrivalRequest?: number;
 }) {
@@ -65,14 +68,13 @@ export function NonaConcierge({
   const panelId = useId();
   const [open, setOpen] = useState(false);
   const [waving, setWaving] = useState(false);
-  const [invited, setInvited] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
   const invitationUsed = useRef(false);
   const invitationStartedAt = useRef<number | null>(null);
   const invitationKey = `nona.invitation.${demo ? "demo" : "guest"}.${guide.id}`;
   const dismissInvitation = () => {
     invitationUsed.current = true;
-    setInvited(false);
+
     setWaving(false);
     try {
       sessionStorage.setItem(invitationKey, "seen");
@@ -107,7 +109,7 @@ export function NonaConcierge({
     const show = setTimeout(
       () => {
         if (document.visibilityState === "hidden") return;
-        setInvited(true);
+
         setWaving(
           Boolean(nonaAssets.wave) &&
             !window.matchMedia?.("(prefers-reduced-motion: reduce)").matches,
@@ -117,7 +119,6 @@ export function NonaConcierge({
     );
     const hide = setTimeout(
       () => {
-        setInvited(false);
         setWaving(false);
         invitationUsed.current = true;
       },
@@ -152,7 +153,7 @@ export function NonaConcierge({
   const [message, setMessage] = useState("");
   const [showHelp, setShowHelp] = useState(false);
   const [messages, setMessages] = useState<Message[]>([]);
-  const showShortcuts = showHelp;
+  const showShortcuts = showHelp || !messages.length;
   const messagesRef = useRef(messages);
   messagesRef.current = messages;
   const offeredServices = useRef("");
@@ -175,7 +176,7 @@ export function NonaConcierge({
   useEffect(() => {
     if (arrivalRequest <= handledArrival.current) return;
     handledArrival.current = arrivalRequest;
-    setInvited(false);
+
     setWaving(false);
     setOpen(true);
     setMessage((current) => current || c.arrival);
@@ -397,62 +398,46 @@ export function NonaConcierge({
     </details>
   );
   const image = waving && !reducedMotion && nonaAssets.wave ? nonaAssets.wave : nonaAssets.portrait;
+  const trigger = (
+    <Button
+      ref={launcher}
+      type="button"
+      variant="outline"
+      className="nona-launcher"
+      aria-label={c.open}
+      aria-expanded={open}
+      aria-controls={`nona-chat-${panelId}`}
+      onClick={() => {
+        dismissInvitation();
+        setOpen(!open);
+      }}
+    >
+      {!open && (
+        <span className="nona-launcher-caption" aria-hidden="true">
+          {ux.askNona}
+        </span>
+      )}
+      {image ? (
+        <img src={image} alt="Nona" />
+      ) : (
+        <>
+          <MessageCircle aria-hidden="true" />
+          <span>Nona</span>
+        </>
+      )}
+    </Button>
+  );
   return (
     <aside
       className="nona-concierge"
       data-demo={demo || undefined}
       data-local={Boolean(localTransport) || undefined}
     >
-      {invited && !open && (
-        <div className="nona-invitation" role="status">
-          <Button
-            variant="ghost"
-            className="nona-invitation-open"
-            onClick={() => {
-              dismissInvitation();
-              setOpen(true);
-            }}
-          >
-            {c.invite}
-          </Button>
-          <Button
-            variant="ghost"
-            size="icon"
-            aria-label={c.dismissInvite}
-            title={c.dismissInvite}
-            onClick={dismissInvitation}
-          >
-            <X aria-hidden="true" />
-          </Button>
-        </div>
-      )}
-      <Button
-        ref={launcher}
-        type="button"
-        variant="outline"
-        className="nona-launcher"
-        aria-label={c.open}
-        aria-expanded={open}
-        aria-controls={`nona-chat-${panelId}`}
-        onClick={() => {
-          dismissInvitation();
-          setOpen(!open);
-        }}
-      >
-        {!open && !invited && (
-          <span className="nona-launcher-caption" aria-hidden="true">
-            {ux.askNona}
-          </span>
-        )}
-        {image ? (
-          <img src={image} alt="Nona" />
-        ) : (
-          <>
-            <MessageCircle aria-hidden="true" />
-            <span>Nona</span>
-          </>
-        )}
-      </Button>
+      {launcherHost
+        ? createPortal(trigger, launcherHost)
+        : launcherHost === undefined
+          ? trigger
+          : null}
       <section
         id={`nona-chat-${panelId}`}
         role="dialog"
@@ -654,32 +639,25 @@ export function NonaConcierge({
                 {t("common.loading")}
               </p>
             )}
-            {!showShortcuts && messages.length === 0 && (
-              <Button
-                type="button"
-                variant="outline"
-                className="nona-help-discover"
-                onClick={() => setShowHelp(true)}
-              >
-                {ux.helpIdeas}
-              </Button>
-            )}
+
             {showShortcuts && (
               <div className="nona-suggestions">
-                {suggestions.map(({ label, query, icon: Icon }) => (
-                  <Button
-                    key={label}
-                    variant="outline"
-                    disabled={busy}
-                    onClick={() => void send(query)}
-                  >
-                    <Icon aria-hidden="true" />
-                    {label}
-                  </Button>
-                ))}
+                {(messages.length ? suggestions : suggestions.filter((s) => s.icon !== Coffee)).map(
+                  ({ label, query, icon: Icon }) => (
+                    <Button
+                      key={label}
+                      variant="outline"
+                      disabled={busy}
+                      onClick={() => void send(query)}
+                    >
+                      <Icon aria-hidden="true" />
+                      {label}
+                    </Button>
+                  ),
+                )}
               </div>
             )}
-            {showShortcuts && available.length > 0 && (
+            {showHelp && available.length > 0 && (
               <Button
                 type="button"
                 variant="outline"

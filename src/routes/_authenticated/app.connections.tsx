@@ -8,8 +8,8 @@ import { ManagerConnectionsScreen } from "@/components/app/ManagerScreens";
 export const Route = createFileRoute("/_authenticated/app/connections")({
   head: () => ({
     meta: [
-      { title: "Connexions — HostBuddy" },
-      { name: "description", content: "Les outils reliés à votre espace HostBuddy." },
+      { title: "Connexions — NONA" },
+      { name: "description", content: "Les outils reliés à votre espace NONA." },
       { name: "robots", content: "noindex" },
     ],
   }),
@@ -29,11 +29,22 @@ function ConnectionsPage() {
   return (
     <ManagerConnectionsScreen
       onBack={() => nav({ to: "/app" })}
+      {...(org.role !== "member"
+        ? {
+            availableAction: (
+              <Link className="btn btn-secondary mt-4" to="/app/import-pms">
+                Import ponctuel · Lodgify, Hostaway, Smoobu, Beds24
+              </Link>
+            ),
+          }
+        : {})}
       guestyConnected={connected}
       guestyAction={
-        <Link to="/app/import-guesty" className="btn btn-secondary mt-4">
-          {t("provider.title")}
-        </Link>
+        connected && org.role !== "member" ? (
+          <Link to="/app/import-guesty" className="btn btn-secondary mt-4">
+            {t("provider.title")}
+          </Link>
+        ) : null
       }
     />
   );

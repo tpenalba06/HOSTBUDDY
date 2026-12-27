@@ -578,7 +578,11 @@ export function ServiceBookingForm({
           }}
         >
           {service.imagePath && !transport.ephemeral && (
-            <img src={service.imagePath} alt={service.name} className="w-full rounded-xl" />
+            <img
+              src={service.imagePath}
+              alt={service.name}
+              className="max-h-32 w-full rounded-xl object-cover"
+            />
           )}
           {compact && (
             <p>
@@ -734,7 +738,10 @@ export function ServiceBookingForm({
                 : conciergeCopy(locale).quote}
             </p>
           )}
-          <p className="text-xl font-bold">
+          <p
+            className="sticky bottom-0 z-10 rounded-xl bg-card p-3 text-xl font-bold"
+            aria-live="polite"
+          >
             {t("order.total")} : {totalCents === undefined ? "—" : (totalCents / 100).toFixed(2)} €
           </p>
           {error && (
@@ -757,7 +764,9 @@ export function ServiceBookingForm({
             className="w-full"
             disabled={busy || totalCents === undefined || !termsAccepted || !validSlot}
           >
-            {busy ? "…" : (submitLabel ?? t("order.send"))}
+            {busy
+              ? "…"
+              : (submitLabel ?? (locale === "fr" ? "Envoyer ma demande" : t("order.send")))}
           </Button>
         </form>
       )}

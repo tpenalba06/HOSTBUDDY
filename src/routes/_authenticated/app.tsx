@@ -8,7 +8,7 @@ import { ManagerShell } from "@/components/app/ManagerShell";
 
 export const Route = createFileRoute("/_authenticated/app")({
   head: () => ({
-    meta: [{ title: "Mon espace — HostBuddy" }, { name: "robots", content: "noindex" }],
+    meta: [{ title: "Mon espace — NONA" }, { name: "robots", content: "noindex" }],
   }),
   loader: ({ context }) => context.queryClient.ensureQueryData(orgQuery),
   pendingComponent: () => <Loading />,

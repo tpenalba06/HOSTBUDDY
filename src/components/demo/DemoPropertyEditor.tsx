@@ -258,21 +258,24 @@ export function DemoPropertyEditor({
         </div>
       )}
       {mode === "details" && (
-        <PropertyInformationScreen
-          fields={property.fields}
-          onEdit={setEditing}
-          onComplete={() => {
-            const next = property.fields.find(
-              (field) => field.essential && field.status !== "found",
-            );
-            if (next) setEditing(next);
-            else {
-              onChange((current) => ({ ...current, status: "published" }));
-              if (property.status === "published") flash();
-              else onBack();
-            }
-          }}
-        />
+        <>
+          <PropertyInformationScreen
+            fields={property.fields}
+            onEdit={setEditing}
+            onComplete={() => {
+              const next = property.fields.find(
+                (field) => field.essential && field.status !== "found",
+              );
+              if (next) setEditing(next);
+              else setMode("guide");
+            }}
+          />
+          <MessagingEditor
+            initial={property.messagingEnabled}
+            onSave={(messagingEnabled) => onChange((current) => ({ ...current, messagingEnabled }))}
+            onSaved={flash}
+          />
+        </>
       )}
       {mode === "services" && (
         <div className="mt-7">
@@ -335,11 +338,6 @@ export function DemoPropertyEditor({
       )}
       {mode === "reviews" && (
         <>
-          <MessagingEditor
-            initial={property.messagingEnabled}
-            onSave={(messagingEnabled) => onChange((current) => ({ ...current, messagingEnabled }))}
-            onSaved={flash}
-          />
           <ReviewEditor
             initial={property.review}
             initialDestinations={property.destinations}

@@ -8,7 +8,7 @@ const localized = {
       "4 chambres, cuisine équipée et climatisation dans chaque pièce. Le lave-linge est dans le cellier.",
     pool: "Ouverte de 9 h à 21 h. Merci de prendre une douche avant la baignade. Pas de verre au bord.",
     departure:
-      "Départ avant 11 h. Lancez le lave-vaisselle, fermez les volets et laissez les clés dans la boîte.",
+      "Départ avant 11 h. Lancez le lave-vaisselle. Fermez les volets. Laissez les clés dans la boîte.",
     places: [
       ["Plage de la Garoupe", "5 min en voiture"],
       ["Boulangerie Lou Fournil", "Croissants dès 7 h"],
@@ -28,7 +28,7 @@ const localized = {
       "4 bedrooms, fully equipped kitchen and air conditioning in every room. The washing machine is in the utility room.",
     pool: "Open from 9 am to 9 pm. Please shower before swimming. No glass by the pool.",
     departure:
-      "Check out before 11 am. Start the dishwasher, close the shutters and leave the keys in the box.",
+      "Check out before 11 am. Start the dishwasher. Close the shutters. Leave the keys in the box.",
     places: [
       ["Garoupe Beach", "5 minutes by car"],
       ["Lou Fournil Bakery", "Croissants from 7 am"],
@@ -49,7 +49,7 @@ const localized = {
       "4 dormitorios, cocina equipada y aire acondicionado en todas las habitaciones. La lavadora está en el lavadero.",
     pool: "Abierta de 9:00 a 21:00. Dúchese antes de bañarse. No use vidrio junto a la piscina.",
     departure:
-      "Salida antes de las 11:00. Ponga el lavavajillas, cierre las persianas y deje las llaves en la caja.",
+      "Salida antes de las 11:00. Ponga el lavavajillas. Cierre las persianas. Deje las llaves en la caja.",
     places: [
       ["Playa de la Garoupe", "5 minutos en coche"],
       ["Panadería Lou Fournil", "Cruasanes desde las 7:00"],
@@ -69,7 +69,7 @@ const localized = {
       "4 Schlafzimmer, ausgestattete Küche und Klimaanlage in jedem Zimmer. Die Waschmaschine steht im Hauswirtschaftsraum.",
     pool: "Geöffnet von 9 bis 21 Uhr. Bitte vor dem Schwimmen duschen. Kein Glas am Pool.",
     departure:
-      "Abreise bis 11 Uhr. Geschirrspüler starten, Fensterläden schließen und Schlüssel in die Box legen.",
+      "Abreise bis 11 Uhr. Geschirrspüler starten. Fensterläden schließen. Schlüssel in die Box legen.",
     places: [
       ["Strand La Garoupe", "5 Minuten mit dem Auto"],
       ["Bäckerei Lou Fournil", "Croissants ab 7 Uhr"],
@@ -89,7 +89,7 @@ const localized = {
       "4 camere, cucina attrezzata e aria condizionata in ogni stanza. La lavatrice è nel ripostiglio.",
     pool: "Aperta dalle 9:00 alle 21:00. Fare la doccia prima di entrare. Niente vetro a bordo piscina.",
     departure:
-      "Partenza entro le 11:00. Avvia la lavastoviglie, chiudi le persiane e lascia le chiavi nella cassetta.",
+      "Partenza entro le 11:00. Avvia la lavastoviglie. Chiudi le persiane. Lascia le chiavi nella cassetta.",
     places: [
       ["Spiaggia della Garoupe", "5 minuti in auto"],
       ["Panetteria Lou Fournil", "Croissant dalle 7:00"],
@@ -110,7 +110,7 @@ const localized = {
       "4 quartos, cozinha equipada e ar condicionado em todas as divisões. A máquina de lavar está na lavandaria.",
     pool: "Aberta das 9:00 às 21:00. Tome duche antes de nadar. Não use vidro junto à piscina.",
     departure:
-      "Saída até às 11:00. Ligue a máquina da loiça, feche as persianas e deixe as chaves na caixa.",
+      "Saída até às 11:00. Ligue a máquina da loiça. Feche as persianas. Deixe as chaves na caixa.",
     places: [
       ["Praia da Garoupe", "5 minutos de carro"],
       ["Padaria Lou Fournil", "Croissants a partir das 7:00"],

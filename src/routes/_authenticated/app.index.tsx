@@ -115,7 +115,7 @@ function Home() {
         properties={properties}
         pendingDeletions={pendingDeletions}
         role={org.role}
-        onAdd={() => nav({ to: "/app/import-url" })}
+        onAdd={() => nav({ to: "/app/new" })}
         onEdit={(id) => nav({ to: "/app/p/$id", params: { id } })}
         onView={(slug) => window.open(`/l/${slug}`, "_blank", "noopener,noreferrer")}
         renderEdit={(property, className, label) => (
@@ -169,33 +169,40 @@ export function Start({
         {firstName ? ` ${firstName}` : ""} 👋
       </p>
       <h1 className="mt-1 text-3xl font-semibold sm:text-4xl">{t("app.first")}</h1>
-      {orgId && (
-        <label className="mt-6 block">
-          <span className="mb-1 block font-medium">{t("app.operator")}</span>
-          <select
-            className="field"
-            value={operator}
-            onChange={(e) => {
-              const value = e.target.value;
-              setOperator(value);
-              if (value)
-                void saveOrganizationPreferences(orgId, {
-                  operatorType: value,
-                  preferredLocale: locale ?? "fr",
-                });
-            }}
-          >
-            <option value="">—</option>
-            <option value="concierge">{t("operator.concierge")}</option>
-            <option value="vacation_rental">{t("operator.vacationRental")}</option>
-            <option value="independent_hotel">{t("operator.hotel")}</option>
-            <option value="aparthotel">{t("operator.aparthotel")}</option>
-            <option value="tourist_residence">{t("operator.residence")}</option>
-          </select>
-          <span className="mt-1 block text-sm text-muted-foreground">{t("app.operatorHint")}</span>
-        </label>
-      )}
       <StartOptions />
+      {orgId && (
+        <details className="mt-4">
+          <summary className="min-h-11 cursor-pointer">
+            {t("app.operator")} · {locale === "fr" ? "facultatif" : "optional"}
+          </summary>
+          <label className="mt-6 block">
+            <span className="mb-1 block font-medium">{t("app.operator")}</span>
+            <select
+              className="field"
+              value={operator}
+              onChange={(e) => {
+                const value = e.target.value;
+                setOperator(value);
+                if (value)
+                  void saveOrganizationPreferences(orgId, {
+                    operatorType: value,
+                    preferredLocale: locale ?? "fr",
+                  });
+              }}
+            >
+              <option value="">—</option>
+              <option value="concierge">{t("operator.concierge")}</option>
+              <option value="vacation_rental">{t("operator.vacationRental")}</option>
+              <option value="independent_hotel">{t("operator.hotel")}</option>
+              <option value="aparthotel">{t("operator.aparthotel")}</option>
+              <option value="tourist_residence">{t("operator.residence")}</option>
+            </select>
+            <span className="mt-1 block text-sm text-muted-foreground">
+              {t("app.operatorHint")}
+            </span>
+          </label>
+        </details>
+      )}
     </div>
   );
 }
@@ -204,6 +211,7 @@ export function StartOptions() {
   const nav = useNavigate();
   return (
     <ManagerNewPropertyOptions
+      onConnectSoftware={() => nav({ to: "/app/import-pms" })}
       onImportUrl={() => nav({ to: "/app/import-url" })}
       onPasteText={() => nav({ to: "/app/import-text" })}
       onManual={() => nav({ to: "/app/manual" })}

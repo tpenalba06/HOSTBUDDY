@@ -1,16 +1,7 @@
 import { VillaMarePhone } from "@/components/marketing/VillaMarePhone";
 import { MarketingPhoto } from "@/components/marketing/MarketingPhoto";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import {
-  ArrowRight,
-  Check,
-  Globe2,
-  Link2,
-  MessageCircleMore,
-  ShieldCheck,
-  Sparkles,
-  Star,
-} from "lucide-react";
+import { ArrowRight, Check, Globe2, Link2, ShieldCheck, Sparkles, Star } from "lucide-react";
 import { Logo } from "@/components/shared/Logo";
 import { NonaWordmark } from "@/components/shared/NonaBrand";
 import { SocialProof } from "@/components/marketing/SocialProof";
@@ -119,8 +110,8 @@ function Landing() {
             {[
               locale === "fr" ? "Livrets Sunver publics" : "Public Sunver guides",
               locale === "fr"
-                ? "Texte copié d’Airbnb ou Booking"
-                : "Text copied from Airbnb or Booking",
+                ? "Airbnb selon accès · Booking via texte"
+                : "Airbnb where accessible · Booking via text",
               t("marketing.sourceWebsite"),
               t("marketing.sourceText"),
             ].map((s) => (
@@ -144,7 +135,9 @@ function Landing() {
                 {t("demo.homePreviewTitle")}
               </h2>
               <p className="mx-auto mt-4 max-w-2xl text-lg text-ink-foreground/80">
-                {t("demo.homePreviewDesc")}
+                {locale === "fr"
+                  ? "À quelle heure puis-je arriver ? Ouvrez le livret Villa Mare pour voir la réponse, puis passez côté gestionnaire."
+                  : t("demo.homePreviewDesc")}
               </p>
               <div className="mt-5 flex items-center justify-center gap-3 text-sm font-semibold">
                 <ShieldCheck className="h-5 w-5 text-accent" />
@@ -243,37 +236,35 @@ function Landing() {
           </div>
         </section>
 
-        <section className="mx-auto max-w-6xl px-5 py-24">
-          <div className="grid gap-8 lg:grid-cols-[1.2fr_0.8fr]">
-            <div>
-              <p className="font-bold text-primary">{t("marketing.proof")}</p>
-              <h2 className="mt-3 text-4xl font-semibold">{t("marketing.creation")}</h2>
-              <p className="mt-4 max-w-xl text-lg text-muted-foreground">
-                {t("marketing.creationD")}
-              </p>
-              <p className="mt-8 flex items-center gap-3 font-semibold">
-                <MessageCircleMore className="h-5 w-5 text-success" />
-                {t("marketing.proofD")}
-              </p>
-            </div>
-            <div id="pricing" className="surface p-8">
-              <h3 className="text-3xl font-semibold">{t("marketing.pricing")}</h3>
-              <p className="mt-4 font-semibold">{t("payments.free")}</p>
-              <p className="mt-1 text-sm text-muted-foreground">{t("payments.freeNote")}</p>
-              <p className="mt-6 font-display text-5xl font-semibold">{t("marketing.price")}</p>
-              <p className="mt-2 text-muted-foreground">{t("marketing.priceNote")}</p>
-              <Link
-                to="/auth"
-                search={{ mode: "signup" }}
-                className="btn btn-primary mt-7 w-full text-lg"
-              >
+        <section className="mx-auto max-w-6xl px-5 py-16" id="pricing">
+          <h2 className="mb-6 text-3xl font-semibold">{t("marketing.pricing")}</h2>
+          <div className="grid gap-5 md:grid-cols-2">
+            <article className="surface p-7">
+              <h3 className="text-2xl">{t("payments.free")}</h3>
+              <p className="mt-3">{t("payments.freeNote")}</p>
+              <a href="#try-your-property" className="btn btn-secondary mt-6">
                 {t("common.try")}
-              </Link>
-              <p className="mt-4 text-center text-sm text-muted-foreground">
-                {t("marketing.trial")}
+              </a>
+            </article>
+            <article className="surface p-7">
+              <h3 className="text-2xl">{t("marketing.price")}</h3>
+              <p className="mt-3">{t("marketing.priceNote")}</p>
+              <p className="mt-3 font-bold">
+                {
+                  {
+                    fr: "Dès le 2ᵉ logement · 4 logements à 12,98 €/mois",
+                    en: "From property 2 · 4 properties for €12.98/month",
+                    es: "Desde el segundo · 4 por 12,98 €/mes",
+                    it: "Dal secondo · 4 a 12,98 €/mese",
+                    de: "Ab der zweiten Unterkunft · 4 für 12,98 €/Monat",
+                    pt: "A partir do segundo · 4 por 12,98 €/mês",
+                  }[locale]
+                }
               </p>
-            </div>
+            </article>
           </div>
+          <p className="mt-5 text-sm">{t("payments.syncNote")}</p>
+          <p className="mt-2 text-sm">{t("payments.feeTerms")}</p>
         </section>
         <SocialProof />
       </main>

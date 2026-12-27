@@ -8,7 +8,7 @@ import { ManagerTeamScreen, type ManagerTeamMember } from "@/components/app/Mana
 export const Route = createFileRoute("/_authenticated/app/team")({
   head: () => ({
     meta: [
-      { title: "Équipe — HostBuddy" },
+      { title: "Équipe — NONA" },
       { name: "description", content: "Membres et rôles de votre équipe." },
       { name: "robots", content: "noindex" },
     ],

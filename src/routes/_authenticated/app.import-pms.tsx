@@ -136,14 +136,26 @@ function PmsImport() {
         >
           {providers.map((id) => (
             <option key={id} value={id}>
-              {names[id]}
+              {names[id]} ·{" "}
+              {id === "guesty"
+                ? "Vérification de la connexion"
+                : ["lodgify", "hostaway", "smoobu", "beds24"].includes(id)
+                  ? "Import ponctuel par API"
+                  : "À venir"}
             </option>
           ))}
         </select>
       </label>
+      <p className="my-4 text-sm">
+        Pas de synchronisation automatique. Pour un fichier .txt ou .html,{" "}
+        <Link to="/app/import-text" className="underline">
+          importez le document
+        </Link>
+        .
+      </p>
       {provider === "guesty" ? (
-        <Link to="/app/import-guesty" className="btn btn-primary mt-5">
-          Ouvrir la connexion Guesty existante
+        <Link to="/app/connections" className="btn btn-primary mt-5">
+          Vérifier la connexion Guesty
         </Link>
       ) : !ready ? (
         <p className="surface mt-5 max-w-xl p-5">

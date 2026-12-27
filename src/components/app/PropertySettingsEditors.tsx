@@ -104,7 +104,10 @@ export function ReviewEditor({
       >
         <span>
           <span className="block text-xl font-semibold">{t("review.title")}</span>
-          <span className="text-sm text-muted-foreground">{t("review.description")}</span>
+          <span className="text-sm text-muted-foreground">
+            {t("review.description")} Les liens mènent à un avis public. Le retour envoyé depuis le
+            livret reste privé.
+          </span>
         </span>
         <span aria-hidden>{expanded ? "−" : "+"}</span>
       </button>

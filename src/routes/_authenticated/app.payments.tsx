@@ -1,3 +1,4 @@
+import { subscriptionQuote } from "@/lib/integrations/payment-policy";
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
@@ -79,6 +80,22 @@ function OrganizationPayments({ org }: { org: ReturnType<typeof useOrg> }) {
     queryFn: () => managePayments({ data: { organizationId: org.id, action: "overview" } }),
   });
   const state = query.data && "overview" in query.data ? query.data.overview : null;
+  const fallback = useQuery({
+    queryKey: ["payments-inventory", org.id],
+    enabled: org.role === "owner" && !state && query.isError,
+    retry: false,
+    queryFn: async () => {
+      const { supabase } = await import("@/integrations/supabase/client");
+      const { count, error } = await supabase
+        .from("properties")
+        .select("id", { count: "exact", head: true })
+        .eq("organization_id", org.id)
+        .neq("status", "archived");
+      if (error || count === null) throw new Error("unavailable");
+      return count;
+    },
+  });
+  const count = state?.quote.propertyCount ?? fallback.data;
   const act = async (
     action: "billing" | "portal" | "connect" | "connect_resume" | "payment_link" | "refund",
     id?: string,
@@ -130,9 +147,11 @@ function OrganizationPayments({ org }: { org: ReturnType<typeof useOrg> }) {
   return (
     <div className="py-6">
       <h1 className="text-4xl">{t("nav.payments")}</h1>
-      {(error || query.isError || connectQuery.isError) && (
+      {(error || query.isError) && (
         <p role="alert" className="mt-4 rounded-xl bg-warning-soft p-4">
-          {t("payments.error")}
+          {query.isError && locale === "fr"
+            ? "Le statut de l’abonnement est indisponible. Les montants indiqués sont des estimations."
+            : t("payments.error")}
         </p>
       )}
       {query.isLoading && (
@@ -140,12 +159,27 @@ function OrganizationPayments({ org }: { org: ReturnType<typeof useOrg> }) {
           {t("common.loading")}
         </p>
       )}
-      {state?.config.mode === "test" && (
+      {(state?.config.mode === "test" ||
+        import.meta.env["VITE_SUPABASE_PROJECT_ID"] === "mhhtnqfdkyudwyqlmnce") && (
         <p className="mt-4 text-sm text-muted-foreground">{t("payments.test")}</p>
       )}
       <div className="mt-6 grid gap-5 lg:grid-cols-2">
         <section className="surface p-6">
           <h2 className="text-2xl">{t("payments.subscription")}</h2>
+          {typeof count === "number" ? (
+            <p className="mt-3">
+              {t("dashboard.properties")} · {count} ·{" "}
+              {format(subscriptionQuote(count).monthlyCents)}
+              <br />
+              {locale === "fr" ? "Avec un logement de plus" : "With one more property"} ·{" "}
+              {format(subscriptionQuote(count + 1).monthlyCents)} /{" "}
+              {locale === "fr" ? "mois" : "month"}
+            </p>
+          ) : (
+            <p className="mt-3">
+              {t("payments.free")} · {t("marketing.price")} · {t("marketing.priceNote")}
+            </p>
+          )}
           {state && (
             <p className="mt-4 font-display text-3xl">
               {state.quote.monthlyCents === 0
@@ -199,7 +233,9 @@ function OrganizationPayments({ org }: { org: ReturnType<typeof useOrg> }) {
             {connectQuery.isPending
               ? t("common.loading")
               : connectQuery.isError
-                ? t("payments.error")
+                ? locale === "fr"
+                  ? "Encaissements indisponibles pour le moment."
+                  : t("payments.error")
                 : t(
                     connect?.onboarding
                       ? `payments.connect.${connect.onboarding.status}`

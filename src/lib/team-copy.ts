@@ -25,7 +25,7 @@ const copy: Record<Locale, readonly string[]> = {
     "Membres actifs",
     "Modifier le rôle",
     "Retirer",
-    "Accès enregistré. Aucun e-mail n’a été envoyé : partagez le lien d’inscription avec le membre.",
+    "Accès préparé. Aucun e-mail envoyé. Le membre doit utiliser le compte associé à cette adresse.",
     "La modification a échoué. Réessayez.",
     "Retirer ce membre de l’équipe ?",
     "Impossible de charger l’équipe. Actualisez avant de modifier les accès.",

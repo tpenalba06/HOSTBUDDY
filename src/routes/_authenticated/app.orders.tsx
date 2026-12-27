@@ -16,9 +16,9 @@ const ordersQuery = (orgId: string) =>
 export const Route = createFileRoute("/_authenticated/app/orders")({
   head: () => ({
     meta: [
-      { title: "Commandes — HostBuddy" },
+      { title: "Commandes — NONA" },
       { name: "description", content: "Demandes de services voyageurs." },
-      { property: "og:title", content: "Commandes — HostBuddy" },
+      { property: "og:title", content: "Commandes — NONA" },
       { property: "og:description", content: "Demandes de services voyageurs." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

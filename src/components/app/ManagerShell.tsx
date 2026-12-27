@@ -42,7 +42,7 @@ type ManagerPath =
   | "/app/dashboard"
   | "/app/payments"
   | "/app/team"
-  | "/app/import-url";
+  | "/app/new";
 type NavItem = { id: ManagerArea; to: ManagerPath; label: string; icon: LucideIcon };
 
 export function ManagerShell({
@@ -118,14 +118,11 @@ export function ManagerShell({
   };
   const addProperty: NavItem = {
     id: "new",
-    to: "/app/import-url",
+    to: "/app/new",
     label: copy.addProperty,
     icon: Plus,
   };
-  const mobileItems =
-    role === "member"
-      ? [properties, ...operational]
-      : [properties, addProperty, ...operational.filter((item) => item.id !== "feedback")];
+  const mobileItems = [properties, ...operational];
   const routeArea: ManagerArea = pathname.startsWith("/app/payments")
     ? "payments"
     : pathname.startsWith("/app/messages")
@@ -255,21 +252,7 @@ export function ManagerShell({
         {mobileItems.map((item) => (
           <MobileItem
             key={item.id}
-            item={
-              item.id === "new"
-                ? {
-                    ...item,
-                    label: {
-                      fr: "Ajouter",
-                      en: "Add",
-                      es: "Añadir",
-                      it: "Aggiungi",
-                      de: "Neu",
-                      pt: "Adicionar",
-                    }[locale],
-                  }
-                : item
-            }
+            item={item}
             active={current === item.id}
             onNavigate={onNavigate ? navigate : undefined}
           />

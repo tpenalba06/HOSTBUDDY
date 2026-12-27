@@ -15,9 +15,9 @@ const metricsQuery = (id: string) =>
 export const Route = createFileRoute("/_authenticated/app/dashboard")({
   head: () => ({
     meta: [
-      { title: "Tableau de bord — HostBuddy" },
+      { title: "Tableau de bord — NONA" },
       { name: "description", content: "Résumé opérationnel de votre activité." },
-      { property: "og:title", content: "Tableau de bord — HostBuddy" },
+      { property: "og:title", content: "Tableau de bord — NONA" },
       { property: "og:description", content: "Résumé opérationnel de votre activité." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -42,7 +42,8 @@ function Dashboard() {
     <ManagerDashboardScreen
       orgName={org.name}
       data={data}
-      onAdd={() => nav({ to: "/app/import-url" })}
+      onAdd={() => nav({ to: "/app/new" })}
+      onMessages={() => nav({ to: "/app/messages" })}
       onOrders={() => nav({ to: "/app/orders" })}
     />
   );

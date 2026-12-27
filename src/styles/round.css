@@ -920,7 +920,9 @@ body {
   border-radius: 18px;
   padding: 6px 16px;
 }
-#demo-content .property-editor-screen:has(.guide-editor-workspace .fixed.opacity-100) > p[role="status"] {
+#demo-content
+  .property-editor-screen:has(.guide-editor-workspace .fixed.opacity-100)
+  > p[role="status"] {
   display: none;
 }
 @container (max-width:680px) {
@@ -935,5 +937,232 @@ body {
   }
   .manager-shell .property-editor-screen > div.mt-4 > button {
     border-radius: 999px;
+  }
+}
+/* Guide and manager touch targets */
+#demo-content .nona-demo-toolbar {
+  display: flex;
+  flex-flow: row wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 4px;
+  padding-block: 6px;
+}
+#demo-content .nona-demo-toolbar .nona-demo-tabs {
+  width: auto;
+  flex: 0 1 auto;
+}
+#demo-content .nona-demo-context {
+  display: block;
+  font-size: 14px;
+  line-height: 1.45;
+}
+#demo-content .nona-demo-context[open] :is(p, small) {
+  display: block;
+  font-size: 14px;
+}
+.manager-shell .manager-property-card .manager-property-quick-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.manager-shell .manager-property-card .manager-property-quick-actions :is(a, button) {
+  min-width: 0;
+  min-height: 44px;
+  flex: 1 1 auto;
+  padding-inline: 10px;
+  font-size: 14px;
+}
+.manager-shell .manager-property-card .manager-property-quick-actions .manager-share {
+  border: 1px solid var(--border);
+  background: var(--card);
+  color: var(--foreground);
+}
+.hb-guide
+  :is(
+    .hb-icon-button,
+    .hb-menu-results button,
+    .hb-button,
+    .nona-contact-button,
+    .hb-section-page button
+  ) {
+  min-height: 44px;
+}
+.hb-guide .hb-section-detail-layout .hb-section-information {
+  order: -1;
+}
+.hb-guide .hb-section-information {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  line-height: 1.5;
+}
+.hb-guide .hb-section-information + .hb-section-media {
+  margin-top: 16px;
+}
+.hb-guide .nona-guest-shortcuts button strong {
+  font-size: 15px;
+  color: var(--primary);
+}
+.hb-guide .hb-section-page {
+  padding-bottom: 108px;
+}
+.hb-guide .nona-guide-top-actions .nona-contact-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  font-size: 14px;
+}
+@container (max-width:680px) {
+  .hb-guide .nona-property-layout .nona-property-cover {
+    aspect-ratio: 2.4;
+  }
+  .hb-guide .nona-property-layout .nona-property-heading h1,
+  .hb-guide .hb-section-page h1 {
+    font-size: 28px;
+    line-height: 1.15;
+  }
+  .hb-guide .nona-property-layout .nona-photo-navigation {
+    display: none;
+  }
+  .hb-guide .nona-guest-shortcuts button {
+    gap: 4px;
+  }
+  .hb-guide .nona-guide-topbar .nona-contact-button {
+    padding: 0 10px;
+  }
+}
+@media (max-width: 899px) {
+  .nona-stage[data-generated="true"] #property-preview {
+    width: min(100%, 390px);
+    min-width: 0;
+    gap: 8px;
+  }
+  .nona-stage[data-generated="true"] .hb-marketing-phone {
+    padding: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+  .nona-stage[data-generated="true"] .hb-marketing-phone-screen {
+    border-radius: 20px;
+    max-height: 68dvh;
+  }
+  .nona-stage[data-generated="true"]:before {
+    display: none;
+  }
+  .nona-stage[data-generated="true"] .hb-marketing-phone-screen iframe {
+    height: min(844px, 78dvh);
+  }
+}
+@media (max-width: 600px) {
+  #demo-content .nona-demo-toolbar {
+    justify-content: center;
+  }
+  #demo-content .nona-demo-toolbar .nona-demo-tab {
+    min-height: 44px;
+    padding-inline: 10px;
+    font-size: 14px;
+  }
+  .manager-shell .property-editor-screen h1,
+  .manager-shell .manager-shell-content h1 {
+    font-size: 28px;
+  }
+  .manager-shell .manager-share svg {
+    display: none;
+  }
+}
+.guide-help-slot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.hb-guide .guide-help-slot .nona-launcher {
+  padding: 0;
+  gap: 6px;
+  min-height: 44px;
+  min-width: 44px;
+  box-shadow: none;
+  background: transparent;
+  border: none;
+}
+.guide-help-slot .nona-launcher img {
+  height: 44px;
+  width: 48px;
+  object-fit: contain;
+}
+.guide-help-slot .nona-launcher-caption {
+  position: static;
+  background: none;
+  color: var(--primary);
+  box-shadow: none;
+  font-size: 14px;
+}
+.nona-concierge[data-demo]:not(:has(> .nona-launcher)) {
+  position: fixed;
+  bottom: 0;
+}
+.hb-guide .hb-section-information + div figure {
+  margin-top: 12px;
+}
+.manager-shell .manager-property-card .manager-property-menu summary {
+  width: 44px;
+  height: 44px;
+}
+@media (max-width: 759px) {
+  .guide-help-slot .nona-launcher-caption {
+    display: none;
+  }
+  .hb-guide .nona-guide-topbar .nona-guide-top-actions {
+    gap: 4px;
+  }
+  .hb-guide .nona-contact-button {
+    font-size: 13px;
+  }
+  .hb-guide .hb-guide-header .hb-top-actions {
+    gap: 4px;
+  }
+}
+@media (max-width: 389px) {
+  .hb-guide .nona-guide-top-actions .nona-contact-button {
+    font-size: 0;
+    gap: 0;
+    min-width: 44px;
+  }
+  .hb-guide .nona-guide-top-actions .nona-contact-button svg {
+    width: 19px;
+    height: 19px;
+  }
+}
+.hb-guide .nona-guide-topbar .nona-mobile-menu {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.hb-guide .nona-property-cover .hb-ambience-label {
+  inset: auto auto 10px 10px;
+  max-width: 54%;
+  font-size: 12px;
+  line-height: 1.2;
+}
+.hb-guide .nona-property-cover .nona-photo-button {
+  inset: auto 10px 10px auto;
+}
+.hb-guide .nona-guide-top-actions .nona-contact-button {
+  white-space: nowrap;
+}
+.hb-guide .hb-service-rail .hb-service-description strong {
+  font-size: 14px;
+}
+@media (min-width: 760px) and (max-width: 1100px) {
+  .guide-help-slot .nona-launcher-caption {
+    display: none;
+  }
+}
+@media (max-width: 600px) {
+  .nona-guide-topbar .nona-brand-home {
+    max-width: 29%;
+  }
+  .nona-guide-topbar .nona-brand-home svg {
+    max-width: 100%;
   }
 }

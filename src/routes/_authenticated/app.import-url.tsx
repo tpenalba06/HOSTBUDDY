@@ -150,6 +150,14 @@ function ImportUrl() {
             }}
             onKeyDown={(e) => e.key === "Enter" && go()}
           />
+          {/booking\.com/i.test(url) && (
+            <p role="status">
+              Booking peut bloquer la lecture.{" "}
+              <Link className="underline" to="/app/import-text">
+                Importer le texte de l’annonce
+              </Link>
+            </p>
+          )}
           {error && (
             <p role="alert" className="rounded-xl bg-warning-soft p-3">
               {error}

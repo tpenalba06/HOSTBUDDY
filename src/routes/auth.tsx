@@ -1,3 +1,4 @@
+import { readPreview } from "@/lib/import-engine/preview-transfer";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { z } from "zod";
@@ -45,7 +46,11 @@ function AuthPage() {
 }
 
 function AuthForm({ mode }: { mode: "login" | "signup" | "forgot" | "reset" | undefined }) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
+  const [closed, setClosed] = useState(
+    import.meta.env["VITE_SUPABASE_PROJECT_ID"] === "mhhtnqfdkyudwyqlmnce",
+  );
+  const destination = () => (readPreview() ? ("/app/import-text" as const) : ("/app" as const));
   const [googleEnabled, setGoogleEnabled] = useState(false);
   const nav = useNavigate();
   const [form, setForm] = useState({ firstName: "", email: "", password: "" });
@@ -86,9 +91,12 @@ function AuthForm({ mode }: { mode: "login" | "signup" | "forgot" | "reset" | un
       redirect: "error",
       cache: "no-store",
     })
-      .then(async (response) => response.ok && (await response.json())?.external?.google === true)
+      .then(async (response) => (response.ok ? await response.json() : null))
       .then((enabled) => {
-        if (!controller.signal.aborted) setGoogleEnabled(enabled);
+        if (!controller.signal.aborted) {
+          setGoogleEnabled(enabled?.external?.google === true);
+          if (typeof enabled?.disable_signup === "boolean") setClosed(enabled.disable_signup);
+        }
       })
       .catch(() => {
         /* Email sign-in remains available. */
@@ -97,7 +105,7 @@ function AuthForm({ mode }: { mode: "login" | "signup" | "forgot" | "reset" | un
   }, [recovery]);
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => {
-      if (data.session && !recovery) nav({ to: "/app", replace: true });
+      if (data.session && !recovery) nav({ to: destination(), replace: true });
     });
   }, [nav, recovery]);
 
@@ -122,7 +130,7 @@ function AuthForm({ mode }: { mode: "login" | "signup" | "forgot" | "reset" | un
           if (!session.data.session) return setError(t("auth.recoveryExpired"));
           const result = await supabase.auth.updateUser({ password: form.password });
           if (result.error) throw result.error;
-          nav({ to: "/app" });
+          nav({ to: destination() });
         }
       } catch {
         setError(t("auth.failed"));
@@ -142,7 +150,7 @@ function AuthForm({ mode }: { mode: "login" | "signup" | "forgot" | "reset" | un
         const result = await supabase.auth.verifyOtp({ type: "email", token_hash: activation });
         if (result.error || !result.data.session) throw new Error();
         setActivation("");
-        await nav({ to: "/app", replace: true });
+        await nav({ to: destination(), replace: true });
       } catch {
         setError("Lien de connexion expiré ou déjà utilisé. Un nouveau lien privé est nécessaire.");
       } finally {
@@ -183,7 +191,7 @@ function AuthForm({ mode }: { mode: "login" | "signup" | "forgot" | "reset" | un
         });
         if (error) throw error;
       }
-      nav({ to: "/app" });
+      nav({ to: destination() });
     } catch (err) {
       const msg = (err as { message?: string }).message ?? "";
       setError(
@@ -246,6 +254,22 @@ function AuthForm({ mode }: { mode: "login" | "signup" | "forgot" | "reset" | un
     );
   }
 
+  if (isSignup && closed)
+    return (
+      <main className="nona-auth mx-auto max-w-md px-5 py-10">
+        <Logo />
+        <h1 className="mt-8 text-3xl">
+          {locale === "fr" ? "Accès sur invitation" : "Invitation only"}
+        </h1>
+        <p className="my-4">{t("auth.signupClosed")}</p>
+        <Link className="btn btn-primary w-full" to="/auth" search={{ mode: "login" }}>
+          {t("auth.signIn")}
+        </Link>
+        <Link className="btn btn-secondary mt-4 w-full" to="/demo" search={{ mode: "guest" }}>
+          {t("demo.guest")}
+        </Link>
+      </main>
+    );
   return (
     <main className="nona-auth mx-auto max-w-md px-5 py-8">
       <div className="flex items-center justify-between">
@@ -264,6 +288,13 @@ function AuthForm({ mode }: { mode: "login" | "signup" | "forgot" | "reset" | un
             ? t("auth.signupTitle")
             : `${t("auth.loginTitle")} 👋`}
       </h1>
+      {closed && !recovery && (
+        <p className="mt-2 text-sm">
+          {locale === "fr"
+            ? "Bêta sur invitation. Utilisez votre compte NONA après l’accès Vercel."
+            : "Private beta. Use your NONA account after Vercel access."}
+        </p>
+      )}
       {isSignup && <p className="mt-2 text-muted-foreground">{t("auth.subtitle")}</p>}
       {!recovery && googleEnabled && (
         <>
@@ -359,16 +390,18 @@ function AuthForm({ mode }: { mode: "login" | "signup" | "forgot" | "reset" | un
       <a href="/legal" className="mt-4 inline-block min-h-12 py-3 text-sm text-primary underline">
         {t("legal.title")}
       </a>
-      <p className="mt-6 text-center">
-        {!recovery && (isSignup ? `${t("auth.existing")} ` : `${t("auth.new")} `)}
-        <Link
-          to="/auth"
-          search={{ mode: isSignup || recovery ? "login" : "signup" }}
-          className="inline-block min-h-12 py-3 font-semibold text-primary underline"
-        >
-          {isSignup || recovery ? t("auth.signIn") : t("auth.create")}
-        </Link>
-      </p>
+      {(!closed || recovery) && (
+        <p className="mt-6 text-center">
+          {!recovery && (isSignup ? `${t("auth.existing")} ` : `${t("auth.new")} `)}
+          <Link
+            to="/auth"
+            search={{ mode: isSignup || recovery ? "login" : "signup" }}
+            className="inline-block min-h-12 py-3 font-semibold text-primary underline"
+          >
+            {isSignup || recovery ? t("auth.signIn") : t("auth.create")}
+          </Link>
+        </p>
+      )}
     </main>
   );
 }

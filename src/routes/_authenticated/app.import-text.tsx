@@ -1,5 +1,6 @@
+import { readPreview, reviewPreview, forgetPreview } from "@/lib/import-engine/preview-transfer";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { extractDocument, MAX_IMPORT_CHARACTERS } from "@/lib/import-engine/document-extractor";
 import { importFromText, importHtmlSnapshot } from "@/lib/import-engine/text-import.functions";
@@ -52,6 +53,13 @@ function ImportText() {
   const [runId, setRunId] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
+  const [resumed, setResumed] = useState(false);
+  useEffect(() => {
+    const draft = readPreview();
+    if (!draft) return;
+    setResumed(true);
+    setCandidate(reviewPreview(draft));
+  }, []);
   const go = async () => {
     if (snapshot && !rightsConfirmed) return;
     setError("");
@@ -96,16 +104,21 @@ function ImportText() {
     }
   };
 
+  const creating = useRef(false);
   const confirm = async () => {
-    if (!candidate) return;
+    if (!candidate || creating.current) return;
+    creating.current = true;
     setBusy(true);
     setError("");
     try {
       const property = await createPropertyFromExtraction(org.id, "text", candidate, null);
-      if (runId) await finishImportRun(runId, "succeeded", { propertyId: property.id });
+      if (resumed) forgetPreview();
+      if (runId)
+        await finishImportRun(runId, "succeeded", { propertyId: property.id }).catch(() => {});
       qc.invalidateQueries({ queryKey: ["properties"] });
       nav({ to: "/app/p/$id", params: { id: property.id } });
     } catch {
+      creating.current = false;
       if (runId)
         await finishImportRun(runId, "failed", { error: "create_property" }).catch(() => {});
       setError(t("errors.body"));
@@ -116,6 +129,15 @@ function ImportText() {
   const backFromReview = async () => {
     if (runId)
       await finishImportRun(runId, "insufficient", { error: "review_cancelled" }).catch(() => {});
+    if (resumed) {
+      setText(
+        [candidate?.propertyName, ...(candidate?.fields.map((f) => f.value) ?? [])]
+          .filter(Boolean)
+          .join("\n"),
+      );
+      forgetPreview();
+      setResumed(false);
+    }
     setRunId(null);
     setCandidate(null);
   };
@@ -127,6 +149,26 @@ function ImportText() {
           <p role="alert" className="mt-4 rounded-xl bg-warning-soft p-3">
             {error}
           </p>
+        )}
+        {resumed && (
+          <div className="surface my-4 p-4">
+            <strong>{candidate.propertyName || "Votre aperçu"}</strong>
+            <p>
+              Vérifiez les informations avant de créer le brouillon. Aucune publication automatique.
+            </p>
+            <button
+              disabled={busy}
+              className="min-h-11 underline"
+              onClick={() => {
+                forgetPreview();
+                setResumed(false);
+                setCandidate(null);
+                setText("");
+              }}
+            >
+              Effacer cet aperçu
+            </button>
+          </div>
         )}
         <ImportReview
           value={candidate}
@@ -151,41 +193,43 @@ function ImportText() {
         <ImportProgress stages={stages} current={stage} />
       ) : (
         <div className="mt-6 space-y-4">
-          <label className="block text-sm font-semibold">
-            Charger un fichier texte ou HTML
-            <input
-              className="mt-2 block w-full text-sm"
-              type="file"
-              accept=".txt,.md,.html,.htm,text/plain,text/markdown,text/html"
-              onChange={async (event) => {
-                const file = event.currentTarget.files?.[0];
-                event.currentTarget.value = "";
-                if (!file) return;
-                setError("");
-                try {
-                  if (file.size > HTML_SNAPSHOT_LIMIT || !/\.(txt|md|html?)$/i.test(file.name))
-                    throw new Error("unsupported_document");
-                  const content = await file.text();
-                  if (content.includes("\0")) throw new Error("unsupported_document");
-                  if (/\.html?$/i.test(file.name)) {
-                    setSnapshot({ html: content, name: file.name });
-                    setRightsConfirmed(false);
-                    return;
+          <details>
+            <summary className="cursor-pointer min-h-11">Importer un fichier texte ou HTML</summary>
+            <label className="block text-sm font-semibold">
+              <input
+                className="mt-2 block w-full text-sm"
+                type="file"
+                accept=".txt,.md,.html,.htm,text/plain,text/markdown,text/html"
+                onChange={async (event) => {
+                  const file = event.currentTarget.files?.[0];
+                  event.currentTarget.value = "";
+                  if (!file) return;
+                  setError("");
+                  try {
+                    if (file.size > HTML_SNAPSHOT_LIMIT || !/\.(txt|md|html?)$/i.test(file.name))
+                      throw new Error("unsupported_document");
+                    const content = await file.text();
+                    if (content.includes("\0")) throw new Error("unsupported_document");
+                    if (/\.html?$/i.test(file.name)) {
+                      setSnapshot({ html: content, name: file.name });
+                      setRightsConfirmed(false);
+                      return;
+                    }
+                    if (content.length > MAX_IMPORT_CHARACTERS)
+                      throw new Error("import_text_too_large");
+                    setSnapshot(null);
+                    setText(content);
+                  } catch {
+                    setError(
+                      fr
+                        ? "Ce fichier ne peut pas être lu. Utilise un fichier HTML de moins de 1 Mo ou un texte de moins de 200 000 caractères."
+                        : "This file could not be read. Use an HTML file under 1 MB or text under 200,000 characters.",
+                    );
                   }
-                  if (content.length > MAX_IMPORT_CHARACTERS)
-                    throw new Error("import_text_too_large");
-                  setSnapshot(null);
-                  setText(content);
-                } catch {
-                  setError(
-                    fr
-                      ? "Ce fichier ne peut pas être lu. Utilise un fichier HTML de moins de 1 Mo ou un texte de moins de 200 000 caractères."
-                      : "This file could not be read. Use an HTML file under 1 MB or text under 200,000 characters.",
-                  );
-                }
-              }}
-            />
-          </label>
+                }}
+              />
+            </label>
+          </details>
           {snapshot ? (
             <div className="space-y-3">
               <p className="break-all font-semibold">{snapshot.name}</p>
@@ -212,7 +256,7 @@ function ImportText() {
           ) : (
             <>
               <textarea
-                className="field min-h-72 text-lg"
+                className="field min-h-32 text-base"
                 placeholder={t("importFlow.placeholder")}
                 aria-label={t("import.textTitle")}
                 value={text}
@@ -237,7 +281,7 @@ function ImportText() {
             disabled={snapshot ? !rightsConfirmed : !text.trim()}
             onClick={go}
           >
-            {t("import.textAction")}
+            {locale === "fr" ? "Préparer mon livret" : t("import.textAction")}
           </button>
           <p className="text-center text-sm text-muted-foreground">{t("importFlow.languages")}</p>
         </div>

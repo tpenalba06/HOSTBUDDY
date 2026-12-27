@@ -38,7 +38,16 @@ describe("publication safety", () => {
       table === "guide_sections"
         ? {
             select: () => ({
-              eq: () => ({ order: async () => ({ data: [section], error: null }) }),
+              eq: () => ({
+                order: async () => ({
+                  data: ["arrival", "departure"].map((section_key) => ({
+                    ...section,
+                    section_key,
+                    content: { items: [{ text: "16 h" }] },
+                  })),
+                  error: null,
+                }),
+              }),
             }),
           }
         : {},
@@ -52,13 +61,45 @@ describe("publication safety", () => {
     expect(backend.rpc).toHaveBeenCalledExactlyOnceWith("publish_property", { _property: "p" });
     expect(backend.from.mock.calls.flat()).not.toContain("section_media");
   });
+  it.each([
+    ["", true],
+    ["Code 4567", true],
+    ["Arrivée à 16 h", false],
+  ])("refuses empty, confidential or hidden content %s", async (text, is_visible) => {
+    backend.from.mockImplementation(() => ({
+      select: () => ({
+        eq: () => ({
+          order: async () => ({
+            data: ["arrival", "departure"].map((section_key) => ({
+              ...section,
+              section_key,
+              is_visible,
+              content: { items: [{ text }] },
+            })),
+            error: null,
+          }),
+        }),
+      }),
+    }));
+    await expect(publishProperty(property, [])).rejects.toThrow("Arrivée et Départ");
+    expect(backend.rpc).not.toHaveBeenCalled();
+  });
   it("rejects failed publication and allows a subsequent retry", async () => {
     backend.rpc.mockResolvedValue({ error: new Error("RLS") });
     backend.from.mockImplementation((table) =>
       table === "guide_sections"
         ? {
             select: () => ({
-              eq: () => ({ order: async () => ({ data: [section], error: null }) }),
+              eq: () => ({
+                order: async () => ({
+                  data: ["arrival", "departure"].map((section_key) => ({
+                    ...section,
+                    section_key,
+                    content: { items: [{ text: "16 h" }] },
+                  })),
+                  error: null,
+                }),
+              }),
             }),
           }
         : {},
@@ -72,7 +113,18 @@ describe("publication safety", () => {
     async (message) => {
       backend.rpc.mockResolvedValue({ error: { message } });
       backend.from.mockImplementation(() => ({
-        select: () => ({ eq: () => ({ order: async () => ({ data: [section], error: null }) }) }),
+        select: () => ({
+          eq: () => ({
+            order: async () => ({
+              data: ["arrival", "departure"].map((section_key) => ({
+                ...section,
+                section_key,
+                content: { items: [{ text: "16 h" }] },
+              })),
+              error: null,
+            }),
+          }),
+        }),
       }));
       await expect(publishProperty(property, [])).rejects.toThrow(
         message === "hb_subscription_required"

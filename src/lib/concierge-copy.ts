@@ -258,53 +258,15 @@ export const conciergeCopy = (locale: Locale) => copy[locale];
 
 export function conciergeWelcome(
   locale: Locale,
-  property: string,
-  services: { breakfast: boolean; massage: boolean },
+  _property: string,
+  _services: { breakfast: boolean; massage: boolean },
 ) {
-  const prompts: Record<Locale, [string, string, string, string]> = {
-    fr: [
-      "Un petit-déjeuner ?",
-      "Un massage pour te détendre ?",
-      "Une question sur le logement ?",
-      "Laisse-moi t’aider, mon petit.",
-    ],
-    en: [
-      "Fancy some breakfast?",
-      "A relaxing massage?",
-      "A question about the place?",
-      "Tell me what you need — I'm here to look after you.",
-    ],
-    es: [
-      "¿Te apetece un desayuno?",
-      "¿Un masaje para relajarte?",
-      "¿Alguna pregunta sobre el alojamiento?",
-      "Cuéntame, que yo te ayudo.",
-    ],
-    de: [
-      "Lust auf ein Frühstück?",
-      "Eine entspannende Massage?",
-      "Eine Frage zur Unterkunft?",
-      "Sag mir, was du brauchst, ich bin für dich da.",
-    ],
-    it: [
-      "Ti va una colazione?",
-      "Un massaggio per rilassarti?",
-      "Una domanda sull’alloggio?",
-      "Dimmi pure, ci pensa Nona ad aiutarti.",
-    ],
-    pt: [
-      "Apetece-te um pequeno-almoço?",
-      "Uma massagem para relaxar?",
-      "Alguma dúvida sobre o alojamento?",
-      "Conta-me, estou aqui para te ajudar.",
-    ],
-  };
-  const [breakfast, massage, home, ending] = prompts[locale];
-  return [
-    conciergeCopy(locale).greeting.replace("{property}", property),
-    ...(services.breakfast ? [breakfast] : []),
-    ...(services.massage ? [massage] : []),
-    home,
-    ending,
-  ].join(" ");
+  return {
+    fr: "Bonjour ! Comment puis-je t’aider ?",
+    en: "Hello! How can I help?",
+    es: "¡Hola! ¿Cómo puedo ayudarte?",
+    de: "Hallo! Wie kann ich dir helfen?",
+    it: "Ciao! Come posso aiutarti?",
+    pt: "Olá! Como posso ajudar?",
+  }[locale];
 }

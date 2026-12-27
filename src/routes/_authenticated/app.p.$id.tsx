@@ -1,3 +1,4 @@
+import { missingGuideSteps, readyMessage } from "@/lib/data/guide-readiness";
 import { GuestStayEditor } from "@/components/app/GuestStayEditor";
 import { createFileRoute, Link, notFound, useNavigate } from "@tanstack/react-router";
 import { queryOptions, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
@@ -95,7 +96,7 @@ function PropertyPage() {
   const [mode, setMode] = useState<"guide" | "details" | "services" | "reviews">("guide");
 
   const [preview, setPreview] = useState(false);
-  const [showQr, setShowQr] = useState(false);
+  const gaps = missingGuideSteps(sections);
   const [previewServices, setPreviewServices] = useState<
     NonNullable<import("@/components/guest/guide-model").GuideViewData["services"]>
   >([]);
@@ -128,7 +129,17 @@ function PropertyPage() {
     flashSaved();
   };
 
-  const todo = useMemo(() => fields.filter((f) => f.essential && f.status !== "found"), [fields]);
+  const todo = useMemo(
+    () =>
+      fields
+        .filter((f) => f.essential && f.status !== "found")
+        .sort(
+          (a, b) =>
+            Number(!["arrival", "departure"].includes(a.key)) -
+            Number(!["arrival", "departure"].includes(b.key)),
+        ),
+    [fields],
+  );
   const remaining = fields.filter((f) => f.status !== "found" && f.essential).length;
   if (org.role === "member")
     return (
@@ -193,7 +204,14 @@ function PropertyPage() {
     return (
       <>
         {SavedBadge}
-        <CompletionFlow fields={todo} onSaved={refresh} onDone={() => setStep("ready")} />
+        <CompletionFlow
+          fields={todo}
+          onSaved={refresh}
+          onDone={() => {
+            setMode("guide");
+            setStep("review");
+          }}
+        />
       </>
     );
   }
@@ -203,9 +221,13 @@ function PropertyPage() {
       <>
         {SavedBadge}
         <ReadyScreen
+          missing={missingGuideSteps(sections)}
           property={property}
           fields={fields}
-          onEdit={() => setStep("review")}
+          onEdit={() => {
+            setMode("guide");
+            setStep("review");
+          }}
           onPublished={async (published) => {
             await Promise.all([
               qc.invalidateQueries({ queryKey: ["property", id] }),
@@ -249,25 +271,19 @@ function PropertyPage() {
               rel="noreferrer"
               className="btn btn-secondary min-h-12"
             >
-              {t("app.viewGuide")}
+              Voir en ligne
             </a>
             <button
               type="button"
               className="btn btn-secondary min-h-12"
-              aria-expanded={showQr}
-              onClick={() => setShowQr((current) => !current)}
+              onClick={() => setStep("ready")}
             >
               <QrCode className="h-5 w-5" />
-              {t("qr.title")}
+              {gaps.length ? "Publication" : "Partager"}
             </button>
           </div>
         }
       >
-        {showQr && property.status === "published" && (
-          <section className="surface mx-auto mt-6 max-w-md p-5">
-            <QrCard slug={property.slug} name={property.name} />
-          </section>
-        )}
         {mode === "guide" && (
           <div className="mt-7">
             <GuideEditor
@@ -289,11 +305,21 @@ function PropertyPage() {
         )}
         {mode === "details" && (
           <>
-            <PropertyInformationScreen
-              fields={fields}
-              onEdit={setEditing}
-              onComplete={() => setStep(remaining ? "complete" : "ready")}
-            />
+            <>
+              <PropertyInformationScreen
+                fields={fields}
+                onEdit={setEditing}
+                onComplete={() => setStep(remaining ? "complete" : "ready")}
+              />
+              <MessagingEditor
+                onSave={(enabled) => saveMessagingSetting(property.id, enabled)}
+                initial={messagingEnabled}
+                onSaved={() => {
+                  flashSaved();
+                  qc.invalidateQueries({ queryKey: ["property", id] });
+                }}
+              />
+            </>
           </>
         )}
         {mode === "services" && (
@@ -303,14 +329,6 @@ function PropertyPage() {
         )}
         {mode === "reviews" && (
           <>
-            <MessagingEditor
-              onSave={(enabled) => saveMessagingSetting(property.id, enabled)}
-              initial={messagingEnabled}
-              onSaved={() => {
-                flashSaved();
-                qc.invalidateQueries({ queryKey: ["property", id] });
-              }}
-            />
             <ReviewEditor
               onSave={(settings, links) => saveReviewConfiguration(property.id, settings, links)}
               initial={review}
@@ -355,6 +373,7 @@ function CompletionFlow({
 }
 
 function ReadyScreen({
+  missing,
   property,
   fields,
   onEdit,
@@ -365,6 +384,7 @@ function ReadyScreen({
   >[0];
   fields: PropertyField[];
   onEdit: () => void;
+  missing: string[];
   onPublished: (published: boolean) => Promise<void>;
 }) {
   const { t } = useI18n();
@@ -389,10 +409,14 @@ function ReadyScreen({
     return (
       <div className="mt-6">
         <button className="min-h-12 font-semibold text-primary" onClick={onEdit}>
-          ← Revoir les informations
+          ← Modifier le livret
         </button>
-        <h1 className="mt-2 text-3xl font-semibold">Prêt à publier {property.name} ?</h1>
-        <p className="mt-3 text-lg">{t("property.confirmed")}</p>
+        <h1 className="mt-2 text-3xl font-semibold">
+          {missing.length ? "Finaliser" : "Publier"} {property.name}
+        </h1>
+        <p className="mt-3 text-lg">
+          {missing.length ? readyMessage(missing) : t("property.confirmed")}
+        </p>
         {pending > 0 && (
           <p className="mt-3 rounded-xl bg-warning-soft p-3">
             {pending} information{pending > 1 ? "s" : ""} à vérifier ou manquante
@@ -405,7 +429,11 @@ function ReadyScreen({
             {error}
           </p>
         )}
-        <button className="btn btn-primary mt-6 w-full text-lg" disabled={busy} onClick={publish}>
+        <button
+          className="btn btn-primary mt-6 w-full text-lg"
+          disabled={busy || !!missing.length}
+          onClick={publish}
+        >
           {busy ? "…" : t("property.publish")}
         </button>
       </div>
@@ -413,12 +441,17 @@ function ReadyScreen({
   }
   return (
     <div className="mt-8 text-center">
-      <p className="text-5xl">🎉</p>
-      <h1 className="mt-2 text-3xl font-semibold sm:text-4xl">{t("property.ready")}</h1>
-      <p className="mt-2 text-muted-foreground">{t("property.readyD")}</p>
-      <div className="my-8">
-        <QrCard slug={property.slug} name={property.name} />
-      </div>
+      <h1 className="mt-2 text-3xl font-semibold">{property.name}</h1>
+      {missing.length ? (
+        <p className="my-4 rounded-xl bg-warning-soft p-4">
+          {readyMessage(missing)} La version en ligne reste consultable.
+        </p>
+      ) : (
+        <div className="my-8">
+          <p>Ce lien public ne contient pas les accès privés du séjour.</p>
+          <QrCard slug={property.slug} name={property.name} />
+        </div>
+      )}
       <div className="mx-auto grid max-w-sm gap-3">
         <a
           href={`/l/${property.slug}`}

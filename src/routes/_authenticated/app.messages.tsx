@@ -11,9 +11,9 @@ const conversationsQuery = (orgId: string) =>
 export const Route = createFileRoute("/_authenticated/app/messages")({
   head: () => ({
     meta: [
-      { title: "Messages — HostBuddy" },
+      { title: "Messages — NONA" },
       { name: "description", content: "Messages reçus depuis vos guides voyageurs." },
-      { property: "og:title", content: "Messages — HostBuddy" },
+      { property: "og:title", content: "Messages — NONA" },
       { property: "og:description", content: "Messages reçus depuis vos guides voyageurs." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

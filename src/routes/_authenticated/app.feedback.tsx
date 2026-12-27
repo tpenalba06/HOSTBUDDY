@@ -15,7 +15,7 @@ const feedbackQuery = (orgId: string) =>
 export const Route = createFileRoute("/_authenticated/app/feedback")({
   head: () => ({
     meta: [
-      { title: "Retours voyageurs — HostBuddy" },
+      { title: "Retours voyageurs — NONA" },
       { name: "description", content: "Retours privés de vos voyageurs." },
       { name: "robots", content: "noindex" },
     ],

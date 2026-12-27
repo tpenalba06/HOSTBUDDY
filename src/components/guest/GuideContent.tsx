@@ -217,20 +217,30 @@ export function DepartureTemplate({
   return (
     <>
       <div className="space-y-3">
-        {items.map((item, index) => (
-          <div key={index} className="flex gap-3 rounded-xl bg-muted p-4">
-            <Check className="mt-1 h-5 w-5 shrink-0 text-success" />
-            <div>
-              {item.label && <p className="font-bold">{item.label}</p>}
-              <p className="whitespace-pre-line">{item.text}</p>
+        {items
+          .flatMap((item) =>
+            item.text
+              .split(/(?:\r?\n|;\s+|(?<=[.!?])\s+(?=\p{Lu}))/u)
+              .map((line) => line.trim())
+              .filter(Boolean)
+              .map((text, index) => ({ text, label: index ? "" : item.label })),
+          )
+          .map((item, index) => (
+            <div key={index} className="flex gap-3 rounded-xl bg-muted p-4">
+              <Check className="mt-1 h-5 w-5 shrink-0 text-success" />
+              <div>
+                {item.label && <p className="font-bold">{item.label}</p>}
+                <p className="whitespace-pre-line">{item.text}</p>
+              </div>
             </div>
-          </div>
-        ))}
+          ))}
       </div>
-      <Button variant="outline" className="mt-6 w-full" disabled={!onFeedback} onClick={onFeedback}>
-        <Star />
-        {t("guest.privateFeedback")}
-      </Button>
+      {onFeedback && (
+        <Button variant="outline" className="mt-6 w-full" onClick={onFeedback}>
+          <Star />
+          {t("guest.privateFeedback")}
+        </Button>
+      )}
     </>
   );
 }
@@ -247,7 +257,7 @@ export function SectionMedia({
   // its height when it heads a full-width page such as Services.
   const single = count === 1;
   return (
-    <div className={`mb-5 grid gap-4 ${single ? "" : "sm:grid-cols-2"}`}>
+    <div className={`my-5 grid gap-4 ${single ? "" : "sm:grid-cols-2"}`}>
       {section.media?.map(
         (item) =>
           item.url &&
@@ -327,21 +337,25 @@ export function ServiceList({
             />
           )}
           <div className="hb-service-info p-4">
-            <div className="hb-service-description flex justify-between gap-3">
+            <div className="hb-service-description flex flex-wrap justify-between gap-2">
               <div>
                 <p className="hb-service-name font-bold">{service.name}</p>
                 <p className="hb-service-summary mt-1 text-sm text-muted-foreground">
                   {service.description}
                 </p>
               </div>
-              {!discovery && (
+              {
                 <strong className="shrink-0 text-primary">
-                  {Number(service.price).toFixed(2)} €
+                  {Number(service.price).toLocaleString(locale, {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2,
+                  })}{" "}
+                  €
                   {service.pricingType === "per_person" && (
                     <span className="block text-xs font-normal">{t("services.perPerson")}</span>
                   )}
                 </strong>
-              )}
+              }
             </div>
             <Button
               className="mt-4 w-full"

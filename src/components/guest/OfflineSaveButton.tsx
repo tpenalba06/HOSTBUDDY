@@ -102,6 +102,7 @@ const copy: Record<
 export function OfflineSaveButton({ guide, slug }: { guide: GuideViewData; slug: string }) {
   const { locale } = useI18n();
   const labels = copy[locale];
+  const [date, setDate] = useState("");
   const [saved, setSaved] = useState(false);
   const [persistent, setPersistent] = useState(true);
   const [progress, setProgress] = useState("");
@@ -114,6 +115,7 @@ export function OfflineSaveButton({ guide, slug }: { guide: GuideViewData; slug:
         if (live && value) {
           setSaved(true);
           setPersistent(value.persistent);
+          setDate(value.savedAt);
         }
       })
       .catch(() => {});
@@ -138,6 +140,7 @@ export function OfflineSaveButton({ guide, slug }: { guide: GuideViewData; slug:
       );
       setSaved(true);
       setPersistent(result.persistent);
+      setDate(new Date().toISOString());
     } catch (e) {
       setError(
         controller.signal.aborted
@@ -170,6 +173,19 @@ export function OfflineSaveButton({ guide, slug }: { guide: GuideViewData; slug:
       ) : (
         <p>{saved ? labels.saved : labels.hint}</p>
       )}
+      <p className="text-sm">
+        {date && new Date(date).toLocaleString(locale) + " · "}
+        {
+          {
+            fr: "Les accès privés nécessitent une connexion.",
+            en: "Private access requires a connection.",
+            it: "Gli accessi privati richiedono una connessione.",
+            es: "El acceso privado requiere conexión.",
+            de: "Privater Zugang erfordert eine Verbindung.",
+            pt: "O acesso privado requer ligação.",
+          }[locale]
+        }
+      </p>
       {saved && (
         <a className="hb-offline-link" href={`/offline?slug=${encodeURIComponent(slug)}`}>
           {labels.open}

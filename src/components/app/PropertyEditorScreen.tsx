@@ -31,7 +31,11 @@ export function PropertyEditorScreen({
   const { t } = useI18n();
   const tabs = [
     { id: "guide" as const, label: t("app.guide"), icon: BookOpen },
-    { id: "details" as const, label: t("app.information"), icon: Info },
+    {
+      id: "details" as const,
+      label: t("app.information") + " · " + t("section.contact"),
+      icon: Info,
+    },
     { id: "services" as const, label: t("app.services"), icon: ConciergeBell },
     { id: "reviews" as const, label: t("app.reviews"), icon: MessageSquareQuote },
   ];
@@ -164,7 +168,42 @@ export function PropertyInformationScreen({
 }) {
   const { t } = useI18n();
   const remaining = fields.filter((f) => f.essential && f.status !== "found").length;
-  const found = fields.filter((f) => f.status === "found");
+  const essentials = fields.filter((f) => f.essential);
+  const found = essentials.filter((f) => f.status === "found");
+  const rows = (list: PropertyField[]) => (
+    <ul className="mt-8 space-y-3">
+      {list.map((f) => (
+        <li key={f.id} className="surface p-4">
+          <div className="flex items-center justify-between gap-2">
+            <span className="font-semibold">
+              {f.label}
+              {f.essential && (
+                <span className="text-muted-foreground"> · {t("property.important")}</span>
+              )}
+            </span>
+            <span
+              className={`shrink-0 rounded-full px-3 py-1 text-sm font-semibold ${BADGE_CLASS[f.status]}`}
+            >
+              {t(`property.${f.status === "to_verify" ? "verify" : f.status}`)}
+            </span>
+          </div>
+          <p className="mt-2 whitespace-pre-line">
+            {f.value ?? <span className="text-muted-foreground">{t("property.none")}</span>}
+          </p>
+          <button
+            className="mt-2 min-h-12 font-semibold text-primary underline"
+            onClick={() => onEdit(f)}
+          >
+            {f.value
+              ? f.status === "to_verify"
+                ? t("property.verify")
+                : t("common.edit")
+              : t("property.add")}
+          </button>
+        </li>
+      ))}
+    </ul>
+  );
   return (
     <>
       <div className={`mt-5 rounded-2xl p-4 ${remaining ? "bg-warning-soft" : "bg-success-soft"}`}>
@@ -172,54 +211,33 @@ export function PropertyInformationScreen({
           <strong className="text-lg">
             {remaining
               ? `${remaining} info${remaining > 1 ? "s" : ""} à compléter`
-              : "Tout est prêt"}
+              : "Informations principales complétées"}
           </strong>
           <span className="text-sm font-semibold text-muted-foreground">
-            {found.length}/{fields.length}
+            {found.length}/{essentials.length}
           </span>
         </div>
         <div className="mt-3 h-2 overflow-hidden rounded-full bg-background/80">
           <div
             className="h-full rounded-full bg-primary transition-all"
-            style={{ width: `${Math.round((found.length / Math.max(fields.length, 1)) * 100)}%` }}
+            style={{
+              width: `${Math.round((found.length / Math.max(essentials.length, 1)) * 100)}%`,
+            }}
           />
         </div>
       </div>
       <button className="btn btn-primary mt-4 w-full text-lg" onClick={onComplete}>
         {remaining ? `${t("property.complete")} (${remaining})` : t("property.publishNext")}
       </button>
-      <ul className="mt-8 space-y-3">
-        {fields.map((f) => (
-          <li key={f.id} className="surface p-4">
-            <div className="flex items-center justify-between gap-2">
-              <span className="font-semibold">
-                {f.label}
-                {f.essential && (
-                  <span className="text-muted-foreground"> · {t("property.important")}</span>
-                )}
-              </span>
-              <span
-                className={`shrink-0 rounded-full px-3 py-1 text-sm font-semibold ${BADGE_CLASS[f.status]}`}
-              >
-                {t(`property.${f.status === "to_verify" ? "verify" : f.status}`)}
-              </span>
-            </div>
-            <p className="mt-2 whitespace-pre-line">
-              {f.value ?? <span className="text-muted-foreground">{t("property.none")}</span>}
-            </p>
-            <button
-              className="mt-2 min-h-12 font-semibold text-primary underline"
-              onClick={() => onEdit(f)}
-            >
-              {f.value
-                ? f.status === "to_verify"
-                  ? t("property.verify")
-                  : t("common.edit")
-                : t("property.add")}
-            </button>
-          </li>
-        ))}
-      </ul>{" "}
+      {rows(
+        [...essentials].sort((a, b) => Number(a.status === "found") - Number(b.status === "found")),
+      )}
+      <details className="mt-4">
+        <summary className="min-h-12 cursor-pointer py-3 font-semibold">
+          Informations facultatives ({fields.length - essentials.length})
+        </summary>
+        {rows(fields.filter((f) => !f.essential))}
+      </details>
     </>
   );
 }

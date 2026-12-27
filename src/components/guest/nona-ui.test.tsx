@@ -116,12 +116,12 @@ async function sendMessage(value: string) {
   });
   await click(".nona-composer button[type=submit]");
 }
-it("shows a text invitation at 3 seconds before a click without inventing a mascot or opening chat", async () => {
+it("remains unobtrusive even after 3 seconds without inventing a mascot or opening chat", async () => {
   await renderNona();
   await advance(2999);
   expect(host.querySelector(".nona-invitation")).toBeNull();
   await advance(1);
-  expect(host.querySelector(".nona-invitation")?.textContent).toContain("Hello! Any questions? 👋");
+  expect(host.querySelector(".nona-invitation")).toBeNull();
   expect(host.querySelector(".nona-launcher img")).toBeNull();
   expect(host.querySelector('[role="dialog"]')).toHaveProperty("hidden", true);
   await advance(7000);
@@ -142,19 +142,20 @@ it("waves before click for two seconds using unit-test-only injected assets and 
   );
   expect(host.querySelector('[role="dialog"]')).toHaveProperty("hidden", false);
 });
-it("keeps text invitation but never plays wave under reduced motion", async () => {
+it("avoids unsolicited text but never plays wave under reduced motion", async () => {
   reduced = true;
   nonaAssets.portrait = "/unit-test-only-portrait.png";
   nonaAssets.wave = "/unit-test-only-wave.gif";
   await renderNona();
   await advance(3000);
-  expect(host.querySelector(".nona-invitation")).not.toBeNull();
+  expect(host.querySelector(".nona-invitation")).toBeNull();
   expect(host.querySelector(".nona-launcher img")?.getAttribute("src")).toBe(nonaAssets.portrait);
 });
-it("never repeats after explicit dismissal, rerender or remount in the same session", async () => {
+it("never repeats after launcher use, rerender or remount in the same session", async () => {
   await renderNona();
   await advance(3000);
-  await click('[aria-label="Dismiss invitation"]');
+  await click(".nona-launcher");
+  await click(".nona-launcher");
   await renderNona({ ...guide, sections: [...guide.sections] });
   await advance(12000);
   expect(host.querySelector(".nona-invitation")).toBeNull();
@@ -176,13 +177,13 @@ it("does not repeat for a short visit and early launcher click cancels the invit
   await advance(5000);
   expect(host.querySelector(".nona-invitation")).toBeNull();
 });
-it("opens from invitation without unsolicited shortcuts and keeps demo disclosure", async () => {
+it("opens on request with useful shortcuts and keeps demo disclosure", async () => {
   await renderNona();
   await advance(3000);
-  await click(".nona-invitation-open");
+  await click(".nona-launcher");
   expect(host.querySelector(".nona-property")?.textContent).toBe(guide.name);
-  expect(host.textContent).toContain("Welcome to Villa Mare Exact");
-  expect(host.querySelectorAll(".nona-suggestions button")).toHaveLength(0);
+  expect(host.textContent).toContain("Hello! How can I help?");
+  expect(host.querySelectorAll(".nona-suggestions button").length).toBeGreaterThan(0);
   expect(host.querySelector(".nona-quick")).toBeNull();
   expect(host.textContent).toContain("Demo · no real order or payment");
   expect(host.querySelector("textarea")?.getAttribute("aria-label")).toBe(
@@ -235,10 +236,10 @@ it("shortcut returns published facts and long facts remain fully accessible", as
   expect(host.querySelector("details p")?.textContent).toContain(text);
   expect(host.querySelector("summary")?.textContent).toBe("View full information");
 });
-it("offers navigation and contact only after help, then hides them when the topic changes", async () => {
+it("offers contact on opening and services only after help, then hides them when the topic changes", async () => {
   await act(async () => root.render(<NonaConcierge demo guide={guide} onContact={() => {}} />));
   await click(".nona-launcher");
-  expect(host.querySelector(".nona-quick")).toBeNull();
+  expect(host.querySelectorAll(".nona-quick")).toHaveLength(1);
   await sendMessage("Bonjour Nona");
   expect(host.querySelectorAll(".nona-suggestions button")).toHaveLength(0);
   await sendMessage("Tu peux m'aider ?");

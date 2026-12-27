@@ -1,3 +1,4 @@
+import { useGuideOverlay } from "@/components/guest/useGuideOverlay";
 import { lazy, Suspense, useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
@@ -60,7 +61,7 @@ export function DemoExperience({
   const [messageOpen, setMessageOpen] = useState(false);
   const [message, setMessage] = useState("");
   const [messageSent, setMessageSent] = useState(false);
-  const [bookingId, setBookingId] = useState<string | null>(null);
+  const [bookingId, setBookingId] = useGuideOverlay<string | null>("booking", null);
   const [arrivalRequest, setArrivalRequest] = useState(0);
   useEffect(() => {
     let property = createVillaMare(locale);

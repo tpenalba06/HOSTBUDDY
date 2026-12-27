@@ -1,3 +1,4 @@
+import { guideHistoryEnabled as historyEnabled, useGuideOverlay } from "./useGuideOverlay";
 import { useEffect, useRef, useState, lazy, Suspense, type ReactNode } from "react";
 const NonaConcierge = lazy(() =>
   import("./NonaConcierge").then((module) => ({ default: module.NonaConcierge })),
@@ -199,7 +200,7 @@ export function GuideView({
   const [localKey, setLocalKey] = useState<string | null>(null);
   const [entryId, setEntryId] = useState<string | null>(null);
   const [entryCategory, setEntryCategory] = useState<string | null>(null);
-  const [menu, setMenu] = useState(false);
+  const [menu, setMenu, hideMenu] = useGuideOverlay<boolean>("search", false);
   const [query, setQuery] = useState("");
   const [copied, setCopied] = useState(false);
   const [arrivalRequest, setArrivalRequest] = useState(0);
@@ -259,15 +260,13 @@ export function GuideView({
     )
     ?.text.trim();
   const contact = sections.find((item) => sectionKind(item.key) === "contact");
-  const historyEnabled = () =>
-    typeof window !== "undefined" &&
-    window.self === window.top &&
-    /^\/(?:demo\/?$|l\/)/.test(location.pathname) &&
-    !location.hash;
   const recordPage = (key: string | null, entry: string | null) => {
     if (!historyEnabled()) return;
     const state = { ...history.state, nonaGuide: { key, entry } };
-    if ((key && !open) || entry) history.pushState(state, "");
+    if (state.nonaOverlay === "search") {
+      delete state.nonaOverlay;
+      history.replaceState(state, "");
+    } else if ((key && !open) || entry) history.pushState(state, "");
     else if (history.state?.nonaGuide) history.replaceState(state, "");
   };
   useEffect(() => {
@@ -277,16 +276,16 @@ export function GuideView({
       if (location.pathname + location.search !== path || location.hash) return;
       const page = event.state?.nonaGuide;
       const key = page?.key ?? null;
+      if (key === (open?.key ?? null) && (page?.entry ?? null) === entryId) return;
       navigationIntent.current = !key ? "index" : entryId && !page?.entry ? "list" : "start";
       setLocalKey(key);
       onSectionChange?.(key);
       setEntryId(page?.entry ?? null);
-      setMenu(false);
       setCopied(false);
     }
     window.addEventListener("popstate", restore);
     return () => window.removeEventListener("popstate", restore);
-  }, [onSectionChange, entryId]);
+  }, [onSectionChange, entryId, open?.key]);
   const timeHint = (section: PublicSection) => {
     if (!["arrival", "departure"].includes(sectionKind(section.key))) return "";
     const first =
@@ -353,7 +352,7 @@ export function GuideView({
     setEntryId(null);
     setEntryCategory(null);
     setCopied(false);
-    setMenu(false);
+    hideMenu(false);
   };
   useEffect(() => {
     const intent = navigationIntent.current;

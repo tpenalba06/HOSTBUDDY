@@ -1,3 +1,4 @@
+import { useGuideOverlay } from "@/components/guest/useGuideOverlay";
 import { GuestStayPanel } from "@/components/guest/GuestStayPanel";
 import { OfflineSaveButton } from "@/components/guest/OfflineSaveButton";
 import { createFileRoute, notFound, Link } from "@tanstack/react-router";
@@ -49,7 +50,7 @@ function GuestPage() {
   const { slug } = Route.useParams();
   const [privateStay, setPrivateStay] = useState(false);
   const [messageOpen, setMessageOpen] = useState(false);
-  const [serviceId, setServiceId] = useState<string | null>(null);
+  const [serviceId, setServiceId] = useGuideOverlay<string | null>("booking", null);
   const [feedbackOpen, setFeedbackOpen] = useState(false);
   return (
     <div className="hb-guide">

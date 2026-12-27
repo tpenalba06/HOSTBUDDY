@@ -25,7 +25,44 @@ export function missingGuideSteps(
   }
   return missing;
 }
-export function readyMessage(missing: string[]) {
+export function readyMessage(missing: string[], locale: import("../i18n").Locale = "fr") {
+  if (locale !== "fr") {
+    const [start, arrival, departure, end] = {
+      en: [
+        "Before publishing, add public instructions for ",
+        "arrival",
+        "departure",
+        ". Keep codes in private access.",
+      ],
+      es: [
+        "Antes de publicar, añade instrucciones públicas para ",
+        "la llegada",
+        "la salida",
+        ". Guarda los códigos en el acceso privado.",
+      ],
+      de: [
+        "Ergänze vor der Veröffentlichung öffentliche Hinweise für ",
+        "Anreise",
+        "Abreise",
+        ". Codes gehören in den privaten Zugang.",
+      ],
+      it: [
+        "Prima di pubblicare, aggiungi istruzioni pubbliche per ",
+        "l’arrivo",
+        "la partenza",
+        ". Lascia i codici nell’accesso privato.",
+      ],
+      pt: [
+        "Antes de publicar, adicione instruções públicas para ",
+        "a chegada",
+        "a saída",
+        ". Guarde os códigos no acesso privado.",
+      ],
+    }[locale];
+    return (
+      start + missing.map((item) => (item === "Arrivée" ? arrival : departure)).join(", ") + end
+    );
+  }
   return (
     "Avant de publier, ajoutez une indication visible dans " +
     missing.join(" et ") +

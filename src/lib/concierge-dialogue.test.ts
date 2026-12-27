@@ -101,7 +101,7 @@ describe("Nona complete conversations, guided fallback only", () => {
     expect(time.draft.requestedFor).toBe("2026-10-16T07:00:00Z");
     const done = s.send("Classique");
     expect(done.nextStep).toBe("ready");
-    expect(done.quote?.totalCents).toBe(7500);
+    expect(done.quote?.totalCents).toBe(4500);
     expect(done.text).toContain("rien n’est envoyé");
     expect(s.send("oui")).not.toHaveProperty("order");
   });
@@ -220,7 +220,7 @@ describe("Nona complete conversations, guided fallback only", () => {
       expect(s.send(count).nextStep).toBe("date");
       expect(s.send(date).nextStep).toBe("time");
       expect(s.send(time).nextStep).toBe("option");
-      expect(s.send("Classique").quote?.totalCents).toBe(7500);
+      expect(s.send("Classique").quote?.totalCents).toBe(4500);
       expect(s.send("Wi-Fi").facts[0]?.original).toBe(true);
     },
   );

@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { createFileRoute, notFound, useNavigate } from "@tanstack/react-router";
 import { queryOptions, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { FriendlyError, Loading } from "@/components/app/Friendly";
@@ -33,6 +34,12 @@ function ThreadPage() {
   const qc = useQueryClient();
   const nav = useNavigate();
   const { data } = useSuspenseQuery(threadQuery(id));
+  const loaded = !!data;
+  useEffect(() => {
+    if (!loaded) return;
+    void qc.invalidateQueries({ queryKey: ["dashboard"] });
+    void qc.invalidateQueries({ queryKey: ["conversations"] });
+  }, [id, qc, loaded]);
   if (!data) return null;
   const refresh = async () => {
     await qc.invalidateQueries({ queryKey: ["conversation", id] });

@@ -1,5 +1,6 @@
 import type { Locale } from "@/lib/i18n";
 
+export const DEMO_PRICES = { breakfast: 15, transfer: 35, late: 25 } as const;
 const localized = {
   fr: {
     host: "Conciergerie Azur",
@@ -156,7 +157,7 @@ export function getVillaMare(locale: Locale): GuideData {
       places: "/demo-guide/restaurant.webp",
       departure: "/hostbuddy-media/departure.webp",
       contact: "/hostbuddy-media/contact.webp",
-      pool: "/demo-guide/pool.webp",
+
       services: "/demo-guide/breakfast.webp",
     },
     host: d.host,
@@ -170,7 +171,7 @@ export function getVillaMare(locale: Locale): GuideData {
     services: d.services.map(([name, desc], i) => ({
       id: ["bf", "ms", "tr", "lc"][i] ?? String(i),
       name,
-      price: [25, 90, 60, 35][i] ?? 0,
+      price: [DEMO_PRICES.breakfast, 90, DEMO_PRICES.transfer, DEMO_PRICES.late][i] ?? 0,
       desc,
     })),
     departure: d.departure,

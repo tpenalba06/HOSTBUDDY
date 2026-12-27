@@ -6,6 +6,10 @@ import type { Locale } from "../../src/lib/i18n";
 // local QA only. No read/write to any Supabase project and no booking submission.
 export function localGuide(locale: Locale = "fr") {
   const guide = demoGuide(createVillaMare(locale));
+  // This private regression scenario intentionally exercises a separate €25
+  // tariff. Public Villa Mare displays the shared €15 demo catalogue.
+  const breakfast = guide.services?.find((service) => service.id === "bf");
+  if (breakfast) breakfast.price = 25;
   guide.id = "nona-local-fixture";
   guide.name += " — recette locale, données de démonstration";
   guide.services = (guide.services ?? []).map((service) =>

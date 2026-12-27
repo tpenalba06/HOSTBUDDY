@@ -36,7 +36,7 @@ export function GuestStayPanel({
 
   return token ? (
     <AuthorizedStay
-      key={token}
+      key={slug + token}
       slug={slug}
       token={token}
       onContact={onContact}

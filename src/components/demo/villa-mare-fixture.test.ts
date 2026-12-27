@@ -17,12 +17,17 @@ describe("one Villa Mare fixture across every demo surface", () => {
     expect(sectionEntries(places).map((entry) => entry.title)).toEqual(
       data.places.map((place) => place.name),
     );
-    expect(sectionEntries(places)[2]?.mediaIds).toHaveLength(3);
+    expect(sectionEntries(places)[2]?.mediaIds).toHaveLength(1);
+    expect(guide.services?.map((x) => x.price)).toEqual([15, 90, 35, 25]);
+    expect(new Set(guide.services?.map((x) => x.imagePath)).size).toBe(4);
+    expect(guide.sections.find((s) => s.key === "pool")?.media?.length ?? 0).toBe(0);
     expect(guide.services?.map((service) => service.price)).toEqual(
       data.services.map((service) => service.price),
     );
     expect(guide.services?.every((service) => !!service.imagePath)).toBe(true);
-    expect(guide.sections.every((section) => !!section.media?.length)).toBe(true);
+    expect(
+      guide.sections.filter((s) => s.key !== "pool").every((section) => !!section.media?.length),
+    ).toBe(true);
   });
   it("propagates edits and selected photos instead of rebuilding the original fixture", () => {
     const property = createVillaMare("en");

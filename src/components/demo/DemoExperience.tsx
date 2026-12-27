@@ -144,8 +144,8 @@ export function DemoExperience({
           </summary>
           {locale === "fr" && (
             <p>
-              Villa Mare illustre la demande à l’hôte. L’aperçu de l’accueil propose un autre
-              catalogue avec paiement simulé.
+              Villa Mare illustre la demande à l’hôte. Sur l’accueil, les mêmes prestations peuvent
+              aussi être testées avec un paiement simulé.
             </p>
           )}
           <p>{mode === "guest" ? ux.demoGuestHint : ux.demoManagerHint}</p>

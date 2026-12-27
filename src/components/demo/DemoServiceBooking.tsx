@@ -25,7 +25,16 @@ export function DemoServiceBooking({
     return (
       <section className="space-y-3 p-4">
         <button className="btn btn-secondary min-h-11" onClick={onClose}>
-          {locale === "fr" ? "Retour aux services" : "Back to services"}
+          {
+            {
+              fr: "Retour aux services",
+              en: "Back to services",
+              es: "Volver a los servicios",
+              de: "Zurück zu den Services",
+              it: "Torna ai servizi",
+              pt: "Voltar aos serviços",
+            }[locale]
+          }
         </button>
         <h2 className="font-display text-2xl">{service.name}</h2>
         <p>{nonaVisualCopy(locale).local}</p>
@@ -34,7 +43,16 @@ export function DemoServiceBooking({
           slug="nona-visual-demo"
           service={service}
           transport={transport}
-          submitLabel={locale === "fr" ? "Réserver" : "Book"}
+          submitLabel={
+            {
+              fr: "Réserver",
+              en: "Book",
+              es: "Reservar",
+              de: "Buchen",
+              it: "Prenota",
+              pt: "Reservar",
+            }[locale]
+          }
         />
       </section>
     );

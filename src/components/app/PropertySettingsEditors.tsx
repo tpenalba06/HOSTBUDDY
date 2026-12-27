@@ -11,6 +11,7 @@ export function MessagingEditor({
   initial: boolean;
   onSaved: () => void;
 }) {
+  const { t } = useI18n();
   const [enabled, setEnabled] = useState(initial);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -18,13 +19,13 @@ export function MessagingEditor({
     <section className="mt-8 rounded-lg border bg-card p-4 sm:p-5">
       <div className="flex min-h-14 items-center justify-between gap-4">
         <span>
-          <span className="block text-xl font-semibold">Messages voyageurs</span>
+          <span className="block text-xl font-semibold">{t("nav.messages")}</span>
           <span className="text-sm text-muted-foreground">
-            Ajoutez « Envoyer un message » dans ce guide.
+            {t("app.guide")} · {t("guest.sendMessage")}
           </span>
         </span>
         <input
-          aria-label="Activer les messages voyageurs"
+          aria-label={t("guest.sendMessage")}
           type="checkbox"
           className="h-6 w-6 shrink-0 accent-primary"
           checked={enabled}

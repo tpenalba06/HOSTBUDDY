@@ -39,25 +39,36 @@ function Manual() {
         ← {t("common.back")}
       </Link>
       <h1 className="text-3xl font-semibold">{t("import.manualTitle")}</h1>
-      <input
-        className="field mt-6 text-lg"
-        placeholder="Ex. : Villa des Oliviers"
-        value={name}
-        onChange={(e) => setName(e.target.value)}
-        autoFocus
-      />
-      {error && (
-        <p role="alert" className="mt-4 rounded-xl bg-warning-soft p-3">
-          {error}
-        </p>
-      )}
-      <button
-        className="btn btn-primary mt-4 w-full text-lg"
-        disabled={!name.trim() || busy}
-        onClick={go}
+      <form
+        onSubmit={(event) => {
+          event.preventDefault();
+          if (!busy && name.trim()) void go();
+        }}
       >
-        {t("common.continue")}
-      </button>
+        <label htmlFor="manual-name" className="mt-5 block font-semibold">
+          {t("manager.propertyName")}
+        </label>
+        <input
+          id="manual-name"
+          className="field mt-2 text-lg"
+          placeholder="Ex. : Villa des Oliviers"
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          autoFocus
+        />
+        {error && (
+          <p role="alert" className="mt-4 rounded-xl bg-warning-soft p-3">
+            {error}
+          </p>
+        )}
+        <button
+          className="btn btn-primary mt-4 w-full text-lg"
+          disabled={!name.trim() || busy}
+          type="submit"
+        >
+          {t("common.continue")}
+        </button>
+      </form>
     </div>
   );
 }

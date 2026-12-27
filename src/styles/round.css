@@ -1166,3 +1166,22 @@ body {
     max-width: 100%;
   }
 }
+
+/* Keep controls reachable with touch, keyboard and zoom. */
+.hb-guide .hb-filters button,
+.hb-guide .nona-photo-navigation > button,
+.hb-guide .nona-photo-thumbnails button,
+.nona-rename summary {
+  min-height: 44px;
+  min-width: 44px;
+}
+:where(.hb-guide, .manager-shell, .nona-phone-document, .nona-demo-page)
+  :is(a, button, summary, input, textarea, select):focus-visible {
+  outline: 3px solid var(--primary);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 3px var(--background);
+}
+.property-editor-tabs button span {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}

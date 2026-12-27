@@ -382,7 +382,9 @@ export function GuideView({
       setEntryId(null);
     }
   };
-  const toggleMenu = () => {
+  const menuOpener = useRef<HTMLElement | null>(null);
+  const toggleMenu = (event: React.MouseEvent<HTMLButtonElement>) => {
+    menuOpener.current = event.currentTarget;
     setQuery("");
     setMenu(true);
   };
@@ -833,7 +835,15 @@ export function GuideView({
         </Suspense>
       )}
       <Dialog open={menu} onOpenChange={setMenu}>
-        <DialogContent className="hb-guide hb-guide-menu" aria-describedby={undefined}>
+        <DialogContent
+          className="hb-guide hb-guide-menu"
+          aria-describedby={undefined}
+          onCloseAutoFocus={(event) => {
+            event.preventDefault();
+            if (menuOpener.current?.isConnected) menuOpener.current.focus({ preventScroll: true });
+            menuOpener.current = null;
+          }}
+        >
           <DialogTitle>
             {
               {
@@ -859,7 +869,13 @@ export function GuideView({
           </label>
           <div className="hb-menu-results">
             {matchingSections.map((section) => (
-              <button key={section.key} onClick={() => go(section.key)}>
+              <button
+                key={section.key}
+                onClick={() => {
+                  menuOpener.current = null;
+                  go(section.key);
+                }}
+              >
                 {cleanTitle(section.title)}
                 <ArrowRight size={18} />
               </button>

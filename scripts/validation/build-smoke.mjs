@@ -6,9 +6,18 @@ import worker from "../../.output/server/index.mjs";
 const response = await worker.fetch(new Request("https://localhost/"), {}, { waitUntil() {} });
 assert.equal(response.status, 200);
 const html = await response.text();
-const hero = [...html.matchAll(/<img\b[^>]*>/g)]
+// The phone is now the primary visual. Verify its actual SSR document and cover.
+const phone = html.match(/<iframe[^>]+src="(\/phone-preview\?lang=fr)"[^>]*>/)?.[1];
+assert.ok(phone);
+const frame = await worker.fetch(
+  new Request(new URL(phone, "https://localhost")),
+  {},
+  { waitUntil() {} },
+);
+assert.equal(frame.status, 200);
+const hero = [...(await frame.text()).matchAll(/<img\b[^>]*>/g)]
   .map((match) => match[0])
-  .find((tag) => tag.includes("/hostbuddy-media/arrival.webp"));
+  .find((tag) => tag.includes("/demo-guide/house.webp"));
 assert.ok(hero?.includes('fetchPriority="high"') || hero?.includes('fetchpriority="high"'));
 const assets = JSON.parse(readFileSync(".output/public/offline-assets.json", "utf8")).assets;
 const fonts = assets.filter((path) => path.startsWith("/guide-fonts/") && path.endsWith(".woff2"));

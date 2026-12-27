@@ -149,9 +149,7 @@ function OrganizationPayments({ org }: { org: ReturnType<typeof useOrg> }) {
       <h1 className="text-4xl">{t("nav.payments")}</h1>
       {(error || query.isError) && (
         <p role="alert" className="mt-4 rounded-xl bg-warning-soft p-4">
-          {query.isError && locale === "fr"
-            ? "Le statut de l’abonnement est indisponible. Les montants indiqués sont des estimations."
-            : t("payments.error")}
+          {query.isError ? t("edit.payment") : t("payments.error")}
         </p>
       )}
       {query.isLoading && (
@@ -169,11 +167,10 @@ function OrganizationPayments({ org }: { org: ReturnType<typeof useOrg> }) {
           {typeof count === "number" ? (
             <p className="mt-3">
               {t("dashboard.properties")} · {count} ·{" "}
-              {format(subscriptionQuote(count).monthlyCents)}
+              {format(subscriptionQuote(count).monthlyCents)} / {t("edit.month")}
               <br />
-              {locale === "fr" ? "Avec un logement de plus" : "With one more property"} ·{" "}
-              {format(subscriptionQuote(count + 1).monthlyCents)} /{" "}
-              {locale === "fr" ? "mois" : "month"}
+              {t("edit.next")} · {format(subscriptionQuote(count + 1).monthlyCents)} /{" "}
+              {t("edit.month")}
             </p>
           ) : (
             <p className="mt-3">

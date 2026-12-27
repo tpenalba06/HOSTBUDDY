@@ -1,3 +1,4 @@
+import { isReaderAsset } from "./download";
 import { describe, expect, it } from "vitest";
 import { offlineMediaBudget, OFFLINE_TOTAL_LIMIT } from "./download";
 const MiB = 1024 * 1024;
@@ -13,4 +14,25 @@ describe("offline storage budget", () => {
     expect(offlineMediaBudget(0, MiB, 2 * MiB)).toBe(0);
     expect(offlineMediaBudget(OFFLINE_TOTAL_LIMIT)).toBe(0);
   });
+});
+
+it("only allows reader assets, including NONA fonts and brand art", () => {
+  for (const path of [
+    "/nona/official-logo.png",
+    "/nona/official-mascot.png",
+    "/nona/fonts/nunito-sans-600-latin-ext.woff2",
+    "/assets/index-test.js",
+  ])
+    expect(isReaderAsset(path)).toBe(true);
+  for (const path of [
+    null,
+    "/app",
+    "/api/public/stay-access",
+    "/nona/private.png",
+    "/nona/fonts/other.js",
+    "/assets/../app",
+    "/nona/fonts/a.woff2?token=x",
+    "https://example.org/a.png",
+  ])
+    expect(isReaderAsset(path)).toBe(false);
 });

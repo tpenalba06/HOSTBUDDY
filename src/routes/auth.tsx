@@ -310,6 +310,9 @@ function AuthForm({ mode }: { mode: "login" | "signup" | "forgot" | "reset" | un
         </>
       )}
       {recovery && <p className="mt-3 mb-6 text-muted-foreground">{t("auth.resetHelp")}</p>}
+      {recovery && import.meta.env["VITE_SUPABASE_PROJECT_ID"] === "mhhtnqfdkyudwyqlmnce" && (
+        <p className="mb-4 text-sm">{t("edit.protected")}</p>
+      )}
       {resetSent && (
         <p role="status" className="mb-5 rounded-xl bg-secondary p-4">
           {t("auth.resetSent")}

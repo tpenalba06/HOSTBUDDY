@@ -132,6 +132,13 @@ export function ImportReview({
             </p>
           )}
           {!snapshot && (
+            <p className="mt-3 font-semibold" role="status">
+              {value.photoRightsConfirmed
+                ? t("edit.photosIncluded") + " · " + value.photos.length
+                : t("edit.photosExcluded")}
+            </p>
+          )}
+          {!snapshot && (
             <label className="mt-4 flex items-center gap-3">
               <input
                 type="checkbox"

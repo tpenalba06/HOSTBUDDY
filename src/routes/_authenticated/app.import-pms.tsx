@@ -117,7 +117,8 @@ function PmsImport() {
       <h1 className="mt-2 text-3xl">Connecter mon logiciel</h1>
       <p className="mt-3 max-w-xl text-muted-foreground">
         Import initial en lecture seule. Chaque logement sera vérifié avant de devenir un brouillon.
-        Aucune synchronisation automatique n’écrase vos modifications.
+        Les photos restent à ajouter séparément. Un nouvel import du même identifiant rouvre le
+        logement existant.
       </p>
       <label className="mt-6 block max-w-xl">
         Mon logiciel
@@ -266,11 +267,6 @@ function PmsImport() {
         ))}
       </div>
       {candidate && error && <p role="alert">{error}</p>}
-      <p className="mt-5 text-sm text-muted-foreground">
-        Les photos PMS ne sont pas copiées automatiquement par ce parcours initial. Leur transfert
-        et leurs droits restent à vérifier. Un réimport du même identifiant rouvre le logement
-        existant.
-      </p>
     </div>
   );
 }

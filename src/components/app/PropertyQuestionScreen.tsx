@@ -1,3 +1,4 @@
+import { useI18n } from "@/lib/i18n";
 import { useEffect, useState } from "react";
 import type { PropertyField } from "@/lib/data/properties";
 import { friendlyMessage } from "./Friendly";
@@ -17,6 +18,7 @@ export function QuestionScreen({
   onSkip?: () => void;
   progress?: { i: number; n: number };
 }) {
+  const { t } = useI18n();
   const [value, setValue] = useState(field.value ?? "");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -38,8 +40,8 @@ export function QuestionScreen({
   return (
     <div className="mt-6">
       {onBack && (
-        <button className="min-h-12 font-semibold text-primary" onClick={onBack}>
-          ← Retour
+        <button className="min-h-12 font-semibold text-primary" disabled={busy} onClick={onBack}>
+          ← {progress ? t("app.guide") : t("common.back")}
         </button>
       )}
       {progress && (
@@ -62,6 +64,7 @@ export function QuestionScreen({
         </p>
       )}
       <textarea
+        aria-label={field.question ?? field.label}
         className="field mt-6 min-h-40 text-lg"
         value={value}
         onChange={(e) => setValue(e.target.value)}
@@ -87,7 +90,11 @@ export function QuestionScreen({
         {busy ? "Enregistrement…" : "Valider"}
       </button>
       {onSkip && (
-        <button className="mt-2 min-h-12 w-full font-medium text-muted-foreground" onClick={onSkip}>
+        <button
+          className="mt-2 min-h-12 w-full font-medium text-muted-foreground"
+          disabled={busy}
+          onClick={onSkip}
+        >
           Je compléterai plus tard
         </button>
       )}

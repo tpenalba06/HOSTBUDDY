@@ -1,3 +1,4 @@
+import { missingGuideSteps } from "./guide-readiness";
 import { supabase } from "@/lib/service-database-client";
 import type { Json, Tables } from "@/lib/service-database";
 import { FriendlyError, listProperties, uploadSectionMedia } from "./properties";
@@ -185,7 +186,7 @@ export async function dashboardMetrics(orgId: string) {
   const [properties, conversations, orders, feedback] = await Promise.all([
     supabase
       .from("properties")
-      .select("id,status")
+      .select("id,status,guide_sections(section_key,is_visible,content)")
       .eq("organization_id", orgId)
       .neq("status", "archived"),
     supabase
@@ -211,14 +212,17 @@ export async function dashboardMetrics(orgId: string) {
   return {
     properties: properties.data?.length ?? 0,
     published: properties.data?.filter((item) => item.status === "published").length ?? 0,
+    incomplete:
+      properties.data
+        ?.filter(
+          (item) =>
+            item.status === "published" && missingGuideSteps(item.guide_sections).length > 0,
+        )
+        .map((item) => item.id) ?? [],
     unread:
-      conversations.data?.reduce(
-        (count, item) =>
-          count +
-          item.messages.filter((message) => message.sender_type === "guest" && !message.read_at)
-            .length,
-        0,
-      ) ?? 0,
+      conversations.data?.filter((item) =>
+        item.messages.some((message) => message.sender_type === "guest" && !message.read_at),
+      ).length ?? 0,
     todayOrders: orderRows.filter(
       (item) =>
         new Date(item.requested_for ?? item.created_at) >= today &&

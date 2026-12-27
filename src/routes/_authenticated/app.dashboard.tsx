@@ -43,8 +43,9 @@ function Dashboard() {
       orgName={org.name}
       data={data}
       onAdd={() => nav({ to: "/app/new" })}
-      onMessages={() => nav({ to: "/app/messages" })}
-      onOrders={() => nav({ to: "/app/orders" })}
+      onReview={(id) => nav({ to: "/app/p/$id", params: { id } })}
+      onMessages={() => nav({ to: "/app/messages", search: { filter: "unread" } })}
+      onOrders={(today) => nav({ to: "/app/orders", search: today ? { filter: "today" } : {} })}
     />
   );
 }

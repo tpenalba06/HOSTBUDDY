@@ -11,7 +11,6 @@ export const SECTION_VISUALS: Record<string, string> = {
   services: "/demo-guide/breakfast.webp",
   contact: "/hostbuddy-media/contact.webp",
   departure: "/hostbuddy-media/departure.webp",
-  pool: "/demo-guide/pool.webp",
 };
 export function sectionVisual(section: PublicSection) {
   return (

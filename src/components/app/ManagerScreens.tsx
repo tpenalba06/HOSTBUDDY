@@ -54,6 +54,7 @@ export type ManagerPropertySummary = {
 export type ManagerMetrics = {
   properties: number;
   published: number;
+  incomplete?: string[];
   unread: number;
   todayOrders: number;
   requestTotal: number;
@@ -335,7 +336,12 @@ export function ManagerPropertiesScreen({
                 </h2>
                 {!!property.missingSteps?.length && (
                   <p className="text-sm text-warning">
-                    À compléter dans le livret · {property.missingSteps.join(", ")}
+                    {t("edit.incomplete")} ·{" "}
+                    {property.missingSteps
+                      .map((item) =>
+                        t(item === "Arrivée" ? "section.arrival" : "section.departure"),
+                      )
+                      .join(", ")}
                   </p>
                 )}
                 {property.location && (
@@ -479,12 +485,14 @@ export function ManagerDashboardScreen({
   data,
   onAdd,
   onOrders,
+  onReview,
   onMessages,
 }: {
   orgName: string;
   data: ManagerMetrics;
   onAdd: () => void;
-  onOrders: () => void;
+  onReview?: (id: string) => void;
+  onOrders: (today?: boolean) => void;
   onMessages?: () => void;
 }) {
   const { t, locale } = useI18n();
@@ -519,13 +527,18 @@ export function ManagerDashboardScreen({
     <div className="py-4 @sm:py-6">
       <PageHeading eyebrow={orgName} title={t("dashboard.title")} />
       <div className="mt-4 flex flex-wrap gap-2">
+        {!!data.incomplete?.length && onReview && (
+          <Button variant="outline" onClick={() => onReview(data.incomplete![0]!)}>
+            {t("edit.incomplete")} · {data.incomplete.length}
+          </Button>
+        )}
         {data.unread > 0 && onMessages && (
           <Button onClick={onMessages}>
             {t("dashboard.unread")} · {data.unread}
           </Button>
         )}
         {data.todayOrders > 0 && (
-          <Button onClick={onOrders}>
+          <Button onClick={() => onOrders(true)}>
             {t("dashboard.activeOrders")} · {data.todayOrders}
           </Button>
         )}
@@ -545,7 +558,7 @@ export function ManagerDashboardScreen({
           {t("app.add")}
           <ArrowRight />
         </Button>
-        <Button variant="outline" className="min-h-12" onClick={onOrders}>
+        <Button variant="outline" className="min-h-12" onClick={() => onOrders()}>
           {t("dashboard.viewOrders")}
           <ArrowRight />
         </Button>
@@ -581,8 +594,12 @@ export function ManagerOrdersScreen({
   orders,
   onBack,
   onStatusChange,
+  todayOnly = false,
+  showAll,
 }: {
   orders: ManagerOrder[];
+  todayOnly?: boolean;
+  showAll?: () => void;
   onBack?: () => void;
   onStatusChange: (id: string, status: "pending" | "confirmed" | "completed" | "cancelled") => void;
 }) {
@@ -632,8 +649,15 @@ export function ManagerOrdersScreen({
         title={t("orders.title")}
         description={t("orders.desc")}
       />
-      {!orders.length && <p className="surface mt-6 p-6 text-center">{t("orders.empty")}</p>}
-      {groups
+      {todayOnly && (
+        <Button variant="outline" className="mt-4 min-h-11" onClick={showAll}>
+          {t("dashboard.viewOrders")}
+        </Button>
+      )}
+      {!(todayOnly ? groups[1]?.items.length : orders.length) && (
+        <p className="surface mt-6 p-6 text-center">{t("orders.empty")}</p>
+      )}
+      {(todayOnly ? groups.slice(1, 2) : groups)
         .filter((group) => group.items.length)
         .map((group) => (
           <section key={group.title} className="mt-7">
@@ -782,18 +806,26 @@ export function ManagerOrdersScreen({
 }
 
 export function ManagerMessagesScreen({
-  conversations,
+  conversations: allConversations,
   onBack,
   onOpen,
+  contact,
+  unreadOnly = false,
+  showAll,
 }: {
   conversations: ManagerConversation[];
+  contact?: ReactNode;
+  unreadOnly?: boolean;
+  showAll?: () => void;
   onBack?: () => void;
   onOpen: (id: string) => void;
 }) {
   const { t } = useI18n();
-  const unreadCount = conversations.filter((c) =>
+  const unreadThreads = allConversations.filter((c) =>
     c.messages.some((m) => m.sender_type === "guest" && !m.read_at),
-  ).length;
+  );
+  const unreadCount = unreadThreads.length;
+  const conversations = unreadOnly ? unreadThreads : allConversations;
 
   return (
     <div className="py-4 @sm:py-6">
@@ -805,16 +837,22 @@ export function ManagerMessagesScreen({
         </span>
       </div>
 
+      {unreadOnly && (
+        <Button variant="outline" className="mt-4 min-h-11" onClick={showAll}>
+          {t("edit.allMessages")}
+        </Button>
+      )}
       {conversations.length === 0 ? (
         <div className="mt-8 rounded-xl border border-dashed bg-card p-8 text-center">
           <MessageCircle className="mx-auto h-9 w-9 text-success" />
           <h2 className="mt-3 text-xl font-semibold">{t("messages.empty")}</h2>
           <p className="mt-2 text-muted-foreground">{t("messages.emptyDesc")}</p>
-          {onBack && (
-            <Button variant="outline" className="mt-4" onClick={onBack}>
-              {t("app.myProperties")} · {t("section.contact")}
-            </Button>
-          )}
+          {contact ??
+            (onBack && (
+              <Button variant="outline" className="mt-4" onClick={onBack}>
+                {t("app.myProperties")}
+              </Button>
+            ))}
         </div>
       ) : (
         <div className="mt-6 divide-y overflow-hidden rounded-xl border bg-card">
@@ -1028,8 +1066,7 @@ export function ManagerTeamScreen({
         description={t("demo.teamHint")}
       />
       <p className="mt-4 text-sm">
-        {t("team.admin")} · Gestion des logements et des services. {t("team.member")} · Consultation
-        des livrets et suivi des demandes. Préparer un accès ne déclenche aucun e-mail.
+        {t("team.admin")} · {t("edit.roleAdmin")} {t("team.member")} · {t("edit.roleMember")}
       </p>
       <form
         className="surface mt-6 grid gap-3 p-4 @sm:p-5 @lg:grid-cols-[minmax(0,1fr)_180px_auto]"
@@ -1082,7 +1119,11 @@ export function ManagerTeamScreen({
           {error}
         </p>
       )}
-      {notice && <p className="mt-3 rounded-xl bg-success-soft p-3 text-success">{notice}</p>}
+      {notice && (
+        <p role="status" className="mt-3 rounded-xl bg-success-soft p-3 text-success">
+          {notice}
+        </p>
+      )}
 
       <div className="mt-8">
         <h2 className="text-xl font-semibold @sm:text-2xl">{t("team.active")}</h2>

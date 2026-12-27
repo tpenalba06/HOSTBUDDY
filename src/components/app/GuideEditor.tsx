@@ -32,6 +32,7 @@ export type EditorProperty = {
   id: string;
   organization_id: string;
   status: string;
+  published_at?: string | null;
   name?: string;
   coverUrl?: string | null;
 };
@@ -121,6 +122,7 @@ export function GuideEditor({
   onPreview,
   onPublish,
   actions = realGuideEditorActions,
+  beforeLeave,
   compact = false,
 }: {
   data: EditorData;
@@ -128,6 +130,7 @@ export function GuideEditor({
   onPreview: () => void | Promise<void>;
   onPublish?: () => Promise<void>;
   actions?: GuideEditorActions;
+  beforeLeave?: React.MutableRefObject<(() => Promise<boolean>) | null>;
   compact?: boolean;
 }) {
   const { locale, t } = useI18n();
@@ -141,6 +144,13 @@ export function GuideEditor({
   latestSections.current = sections;
   const missing = missingGuideSteps(sections);
   const [changed, setChanged] = useState(false);
+  const publishedAt = data.property.published_at;
+  const newer = Boolean(
+    publishedAt &&
+    [...data.sections, ...data.fields].some(
+      (item) => Date.parse(item.updated_at) > Date.parse(publishedAt),
+    ),
+  );
   const [publishedSaved, setPublishedSaved] = useState(false);
   const [saving, setSaving] = useState(false);
   const [mediaBusy, setMediaBusy] = useState(false);
@@ -158,16 +168,26 @@ export function GuideEditor({
       .then(setSections)
       .catch((e) => setError(friendlyMessage(e)));
   }, [actions, data.fields, data.property.id, sections.length]);
+  // The tabs inside an editor do not trigger router blockers.
+  const canLeave = async () => {
+    if (mediaBusy || transfers > 0) return false;
+    try {
+      await Promise.all([...flushers.current.values()].map((flush) => flush()));
+      return true;
+    } catch (e) {
+      setError(friendlyMessage(e));
+      return false;
+    }
+  };
+  useEffect(() => {
+    if (!beforeLeave) return;
+    beforeLeave.current = canLeave;
+    return () => {
+      beforeLeave.current = null;
+    };
+  });
   useBlocker({
-    shouldBlockFn: async () => {
-      if (mediaBusy || transfers > 0) return true;
-      try {
-        await Promise.all([...flushers.current.values()].map((flush) => flush()));
-        return false;
-      } catch {
-        return true;
-      }
-    },
+    shouldBlockFn: async () => !(await canLeave()),
     enableBeforeUnload: () => saving || mediaBusy || transfers > 0,
   });
   const sorted = useMemo(
@@ -192,7 +212,7 @@ export function GuideEditor({
       if (publish) {
         const gaps = missingGuideSteps(latestSections.current);
         if (gaps.length) {
-          setError(readyMessage(gaps));
+          setError(readyMessage(gaps, locale));
           return;
         }
         await onPublish?.();
@@ -256,7 +276,7 @@ export function GuideEditor({
     <div className={`guide-editor-workspace ${compact ? "guide-editor-compact" : ""}`}>
       <nav className="guide-editor-rail" aria-label={t("manager.editContent")}>
         <label className="block text-sm font-semibold">
-          {locale === "fr" ? "Rubrique à modifier" : "Section to edit"}
+          {t("edit.section")}
           <select
             className="field mt-1 min-h-11"
             value={open ?? ""}
@@ -302,12 +322,12 @@ export function GuideEditor({
         {onPublish && (
           <p className="text-sm font-semibold" role="status">
             {missing.length
-              ? readyMessage(missing)
+              ? readyMessage(missing, locale)
               : data.property.status === "published"
-                ? changed
-                  ? "Modifications enregistrées à publier"
-                  : "Version en ligne · vérifiez les modifications dans l’aperçu"
-                : "Brouillon · vérifiez l’aperçu avant de partager"}
+                ? changed || newer
+                  ? t("edit.pending")
+                  : t("edit.live")
+                : t("edit.draft")}
           </p>
         )}
         {onPublish && (
@@ -325,7 +345,7 @@ export function GuideEditor({
         )}
         <details hidden={open !== null} className="surface p-4">
           <summary className="min-h-11 cursor-pointer py-3 font-semibold">
-            {locale === "fr" ? "Photos et vidéo" : "Photos and video"}
+            {t("edit.media")}
           </summary>
           <PropertyMediaEditor
             property={data.property}

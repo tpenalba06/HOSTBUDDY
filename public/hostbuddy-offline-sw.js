@@ -63,6 +63,9 @@ self.addEventListener("fetch", (event) => {
     );
     return;
   }
-  if (/^\/(assets|guide-fonts|hostbuddy-media|demo-guide)\//.test(url.pathname))
+  if (
+    /^\/(assets|guide-fonts|hostbuddy-media|demo-guide)\//.test(url.pathname) ||
+    /^\/nona\/(?:fonts\/[a-zA-Z0-9_-]+\.woff2|official-(?:logo|mascot)\.png)$/.test(url.pathname)
+  )
     event.respondWith((async () => (await storedShell(request)) ?? fetch(request))());
 });

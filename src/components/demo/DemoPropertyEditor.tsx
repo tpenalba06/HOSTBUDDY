@@ -2,7 +2,7 @@ import { prepareMediaUpload, preparedVideoMetadata } from "@/lib/media/prepare-u
 import { validateMediaUpload } from "@/lib/data/media-validation";
 import { GuideView } from "@/components/guest/GuideView";
 import { demoGuide } from "./villa-mare-fixture";
-import { useState, type ReactNode } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import {
   PropertyEditorScreen,
   PropertyInformationScreen,
@@ -41,6 +41,7 @@ export function DemoPropertyEditor({
   onServicesChange?: (services: DemoProperty["services"]) => void;
 }) {
   const { t } = useI18n();
+  const beforeLeave = useRef<(() => Promise<boolean>) | null>(null);
   const [mode, setMode] = useState<PropertyEditorMode>("guide");
   const [editing, setEditing] = useState<PropertyField | null>(null);
   const [preview, setPreview] = useState(initialPreview);
@@ -221,9 +222,17 @@ export function DemoPropertyEditor({
     <PropertyEditorScreen
       property={property}
       mode={mode}
-      onModeChange={setMode}
-      onBack={onBack}
-      onPreview={() => (guide ? onPreview() : setPreview(true))}
+      onModeChange={async (next) => {
+        if (!beforeLeave.current || (await beforeLeave.current())) setMode(next);
+      }}
+      onBack={async () => {
+        if (!beforeLeave.current || (await beforeLeave.current())) onBack();
+      }}
+      onPreview={async () => {
+        if (beforeLeave.current && !(await beforeLeave.current())) return;
+        if (guide) onPreview();
+        else setPreview(true);
+      }}
       onRename={async (name) => {
         onChange((current) => ({ ...current, name }));
         onRename?.(name);
@@ -239,6 +248,7 @@ export function DemoPropertyEditor({
         <div className="mt-7">
           {guide ?? (
             <GuideEditor
+              beforeLeave={beforeLeave}
               data={{
                 property: { ...property, organization_id: "demo" },
                 fields: property.fields,

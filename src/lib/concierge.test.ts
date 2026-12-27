@@ -83,7 +83,7 @@ describe("grounded concierge proposals", () => {
       optionId: "22222222-2222-4222-8222-222222222222",
       requestedFor: slot,
     });
-    expect(validateConciergeTurn(data, g, guidedProposal(data, g)).quote?.totalCents).toBe(8250);
+    expect(validateConciergeTurn(data, g, guidedProposal(data, g)).quote?.totalCents).toBe(5250);
     const excessive = request("", { ...data.draft, quantity: 15 });
     expect(validateConciergeTurn(excessive, g, guidedProposal(excessive, g)).quote).toBeNull();
     const disabled = { ...g, services: [] };

@@ -63,6 +63,15 @@ function safeMediaURL(value: string) {
     throw new Error("Un média de ce guide ne peut pas être enregistré hors connexion.");
   return url.href;
 }
+export function isReaderAsset(path: unknown): boolean {
+  return (
+    typeof path === "string" &&
+    !path.includes("..") &&
+    (/^\/(assets|guide-fonts|hostbuddy-media|demo-guide)\/[a-zA-Z0-9._/-]+$/.test(path) ||
+      /^\/nona\/(?:fonts\/[a-zA-Z0-9_-]+\.woff2|official-(?:logo|mascot)\.png)$/.test(path))
+  );
+}
+
 async function prepareShell(signal?: AbortSignal) {
   if (!navigator.serviceWorker || !window.isSecureContext || !globalThis.caches)
     throw new Error(
@@ -108,11 +117,7 @@ async function prepareShell(signal?: AbortSignal) {
     !/^[a-f0-9]{20}$/.test(manifest.version) ||
     !Array.isArray(manifest.assets) ||
     manifest.assets.length > 250 ||
-    manifest.assets.some(
-      (path) =>
-        !/^\/(assets|guide-fonts|hostbuddy-media|demo-guide)\/[a-zA-Z0-9._/-]+$/.test(path) ||
-        path.includes(".."),
-    )
+    manifest.assets.some((path: unknown) => !isReaderAsset(path))
   )
     throw new Error("Le téléchargement du guide est indisponible.");
   const name = `hb-guest-shell-${manifest.version}`;

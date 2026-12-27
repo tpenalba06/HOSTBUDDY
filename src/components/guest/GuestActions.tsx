@@ -38,8 +38,10 @@ export function MessageDrawer({ slug, onClose }: { slug: string; onClose: () => 
     if (!session) return;
     let live = true;
     const controller = new AbortController();
+    let latest = 0;
     const read = async () => {
       if (document.hidden) return;
+      const attempt = ++latest;
       try {
         const response = await fetch("/api/public/messages", {
           method: "POST",
@@ -54,17 +56,20 @@ export function MessageDrawer({ slug, onClose }: { slug: string; onClose: () => 
         });
         if (!response.ok) throw new Error("unavailable");
         const result = (await response.json()) as { thread: GuestThread };
-        if (live) {
+        if (live && latest === attempt) {
           setThread(result.thread);
           setError("");
         }
       } catch {
-        if (live) setError(t("message.failed"));
+        if (live && latest === attempt) setError(t("message.failed"));
       }
     };
     void read();
-    const timer = setInterval(() => void read(), 20_000);
+    const resume = () => void read();
+    document.addEventListener("visibilitychange", resume);
+    const timer = setInterval(resume, 20_000);
     return () => {
+      document.removeEventListener("visibilitychange", resume);
       live = false;
       controller.abort();
       clearInterval(timer);
@@ -219,6 +224,7 @@ export function ServiceBookingForm({
 }) {
   const { t, locale } = useI18n();
   const c = (key: Parameters<typeof serviceCopy>[1]) => serviceCopy(locale, key);
+  const currency = new Intl.NumberFormat(locale, { style: "currency", currency: "EUR" });
   const simulatedPaymentNotice = {
     fr: "Réservation fictive. Aucun paiement réel.",
     en: "Simulated booking. No real payment.",
@@ -406,11 +412,7 @@ export function ServiceBookingForm({
       {receipt ? (
         <div className="space-y-4" role="status">
           <h3 className="font-semibold">
-            {transport.ephemeral
-              ? locale === "fr"
-                ? "Récapitulatif de démonstration"
-                : "Demo booking summary"
-              : c("requestReceived")}
+            {transport.ephemeral ? t("edit.summary") : c("requestReceived")}
           </h3>
           <Button
             type="button"
@@ -453,14 +455,23 @@ export function ServiceBookingForm({
                   )[receipt.status as "pending"] ?? "pending",
                 )}
           </p>
-          <p>{Number(receipt.amount).toFixed(2)} €</p>
+          <p>{currency.format(Number(receipt.amount))}</p>
+          {transport.ephemeral && (
+            <p>
+              {service.name} · {quantity} · {config.options.find((o) => o.id === optionId)?.label}
+              {requestedFor &&
+                " · " +
+                  new Date(requestedFor).toLocaleString(locale, {
+                    dateStyle: "medium",
+                    timeStyle: "short",
+                  })}
+            </p>
+          )}
           {(!transport.ephemeral || receipt.paymentStatus === "paid") && (
             <p>
               {receipt.paymentStatus === "paid"
                 ? transport.ephemeral
-                  ? locale === "fr"
-                    ? "Réservation fictive confirmée — démonstration NONA"
-                    : "Simulated booking confirmed — NONA demo"
+                  ? t("edit.confirm")
                   : t("payments.success")
                 : receipt.paymentStatus === "refunded"
                   ? t("payments.refunded")
@@ -487,11 +498,7 @@ export function ServiceBookingForm({
                     void transport.simulatePayment(receipt.id).then(setReceipt);
                 }}
               >
-                {transport.ephemeral
-                  ? locale === "fr"
-                    ? "Payer en mode démo"
-                    : "Pay in demo mode"
-                  : conciergeCopy(locale).demoPay}
+                {transport.ephemeral ? t("edit.pay") : conciergeCopy(locale).demoPay}
               </Button>
             ) : (
               <a
@@ -621,7 +628,7 @@ export function ServiceBookingForm({
                   <option value="">{c("choose")}</option>
                   {config.options.map((option) => (
                     <option key={option.id} value={option.id}>
-                      {option.label} (+{(option.priceCents / 100).toFixed(2)} €)
+                      {option.label} (+{currency.format(option.priceCents / 100)})
                     </option>
                   ))}
                 </select>
@@ -742,7 +749,8 @@ export function ServiceBookingForm({
             className="sticky bottom-0 z-10 rounded-xl bg-card p-3 text-xl font-bold"
             aria-live="polite"
           >
-            {t("order.total")} : {totalCents === undefined ? "—" : (totalCents / 100).toFixed(2)} €
+            {t("order.total")} :{" "}
+            {totalCents === undefined ? "—" : currency.format(totalCents / 100)}
           </p>
           {error && (
             <p role="alert" className="rounded-lg bg-warning-soft p-3">

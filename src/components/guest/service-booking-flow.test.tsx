@@ -138,7 +138,7 @@ it("traveller booking retries the same identity, displays the server quote and r
   expect(first.optionId).toBe(option);
   expect(first.quantity).toBe(2);
   expect(first).not.toHaveProperty("price");
-  expect(container.textContent).toContain("25.00");
+  expect(container.textContent).toContain("25,00");
   expect(container.textContent).toContain("Cette demande n’est pas encore payée");
   await act(async () => button("Actualiser le suivi").click());
   expect(container.querySelector('a[href^="/pay/"]')).not.toBeNull();

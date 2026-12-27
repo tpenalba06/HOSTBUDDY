@@ -29,13 +29,16 @@ import {
 } from "@/components/app/PropertyEditorScreen";
 import { ServicesEditor } from "@/components/app/ServicesEditor";
 
-type Step = "review" | "complete" | "ready";
+type Step = "review" | "complete" | "ready" | "contact";
 const propertyQuery = (id: string) =>
   queryOptions({ queryKey: ["property", id], queryFn: () => getProperty(id) });
 
 export const Route = createFileRoute("/_authenticated/app/p/$id")({
   validateSearch: (s: Record<string, unknown>): { step?: Step } =>
-    s["step"] === "complete" || s["step"] === "ready" || s["step"] === "review"
+    s["step"] === "contact" ||
+    s["step"] === "complete" ||
+    s["step"] === "ready" ||
+    s["step"] === "review"
       ? { step: s["step"] }
       : {},
   loader: async ({ context, params }) => {
@@ -60,6 +63,7 @@ function PropertyNotFound() {
   );
 }
 
+const priority = (key: string) => (key === "arrival" ? 0 : key === "departure" ? 1 : 2);
 const BADGE_CLASS = {
   found: "bg-success-soft text-success",
   to_verify: "bg-warning-soft text-warning",
@@ -93,7 +97,16 @@ function PropertyPage() {
   const setStep = (s: Step) => nav({ search: { step: s } });
   const [saved, flashSaved] = useSaved();
   const [editing, setEditing] = useState<PropertyField | null>(null);
-  const [mode, setMode] = useState<"guide" | "details" | "services" | "reviews">("guide");
+  const beforeLeave = useRef<(() => Promise<boolean>) | null>(null);
+  const [mode, setMode] = useState<"guide" | "details" | "services" | "reviews">(
+    step === "contact" ? "details" : "guide",
+  );
+  useEffect(() => {
+    if (step === "contact") {
+      setMode("details");
+      requestAnimationFrame(() => document.getElementById("guide-messaging")?.focus());
+    }
+  }, [step, id]);
 
   const [preview, setPreview] = useState(false);
   const gaps = missingGuideSteps(sections);
@@ -126,6 +139,8 @@ function PropertyPage() {
       propertyQuery(id).queryKey,
       (old) => old && { ...old, fields: old.fields.map((x) => (x.id === f.id ? f : x)) },
     );
+    void qc.invalidateQueries({ queryKey: ["property", id] });
+    void qc.invalidateQueries({ queryKey: ["properties"] });
     flashSaved();
   };
 
@@ -133,11 +148,7 @@ function PropertyPage() {
     () =>
       fields
         .filter((f) => f.essential && f.status !== "found")
-        .sort(
-          (a, b) =>
-            Number(!["arrival", "departure"].includes(a.key)) -
-            Number(!["arrival", "departure"].includes(b.key)),
-        ),
+        .sort((a, b) => priority(a.key) - priority(b.key)),
     [fields],
   );
   const remaining = fields.filter((f) => f.status !== "found" && f.essential).length;
@@ -206,6 +217,7 @@ function PropertyPage() {
         {SavedBadge}
         <CompletionFlow
           fields={todo}
+          onExit={() => setStep("review")}
           onSaved={refresh}
           onDone={() => {
             setMode("guide");
@@ -246,7 +258,11 @@ function PropertyPage() {
       <PropertyEditorScreen
         property={property}
         mode={mode}
-        onModeChange={setMode}
+        onModeChange={async (next) => {
+          if (mode === next || (beforeLeave.current && !(await beforeLeave.current()))) return;
+          setMode(next);
+          if (step === "contact") void nav({ search: { step: "review" }, replace: true });
+        }}
         onBack={() => nav({ to: "/app" })}
         onPreview={openPreview}
         onRename={(name) => renameProperty(id, name)}
@@ -271,7 +287,7 @@ function PropertyPage() {
               rel="noreferrer"
               className="btn btn-secondary min-h-12"
             >
-              Voir en ligne
+              {t("edit.online")}
             </a>
             <button
               type="button"
@@ -279,7 +295,7 @@ function PropertyPage() {
               onClick={() => setStep("ready")}
             >
               <QrCode className="h-5 w-5" />
-              {gaps.length ? "Publication" : "Partager"}
+              {gaps.length ? t("property.publish") : t("edit.share")}
             </button>
           </div>
         }
@@ -287,6 +303,7 @@ function PropertyPage() {
         {mode === "guide" && (
           <div className="mt-7">
             <GuideEditor
+              beforeLeave={beforeLeave}
               data={{ property, fields, sections, media }}
               onChanged={() => qc.invalidateQueries({ queryKey: ["property", id] })}
               onPreview={openPreview}
@@ -311,14 +328,16 @@ function PropertyPage() {
                 onEdit={setEditing}
                 onComplete={() => setStep(remaining ? "complete" : "ready")}
               />
-              <MessagingEditor
-                onSave={(enabled) => saveMessagingSetting(property.id, enabled)}
-                initial={messagingEnabled}
-                onSaved={() => {
-                  flashSaved();
-                  qc.invalidateQueries({ queryKey: ["property", id] });
-                }}
-              />
+              <div id="guide-messaging" tabIndex={-1} className="scroll-mt-24">
+                <MessagingEditor
+                  onSave={(enabled) => saveMessagingSetting(property.id, enabled)}
+                  initial={messagingEnabled}
+                  onSaved={() => {
+                    flashSaved();
+                    qc.invalidateQueries({ queryKey: ["property", id] });
+                  }}
+                />
+              </div>
             </>
           </>
         )}
@@ -343,10 +362,12 @@ function PropertyPage() {
 }
 
 function CompletionFlow({
+  onExit,
   fields,
   onSaved,
   onDone,
 }: {
+  onExit: () => void;
   fields: PropertyField[];
   onSaved: (f: PropertyField) => void;
   onDone: () => void;
@@ -362,6 +383,8 @@ function CompletionFlow({
     <QuestionScreen
       onSave={saveFieldAnswer}
       field={field}
+      key={field.id}
+      onBack={onExit}
       progress={{ i, n: queue.length }}
       onSaved={(f) => {
         onSaved(f);

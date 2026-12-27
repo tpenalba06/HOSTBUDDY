@@ -14,6 +14,8 @@ const ordersQuery = (orgId: string) =>
   });
 
 export const Route = createFileRoute("/_authenticated/app/orders")({
+  validateSearch: (s: Record<string, unknown>): { filter?: "today" } =>
+    s["filter"] === "today" ? { filter: "today" } : {},
   head: () => ({
     meta: [
       { title: "Commandes — NONA" },
@@ -37,6 +39,7 @@ export const Route = createFileRoute("/_authenticated/app/orders")({
 function OrdersPage() {
   const org = useOrg();
   const nav = useNavigate();
+  const { filter } = Route.useSearch();
   const qc = useQueryClient();
   const { data } = useSuspenseQuery(ordersQuery(org.id));
   const mutation = useMutation({
@@ -65,6 +68,8 @@ function OrdersPage() {
       )}
       <ManagerOrdersScreen
         orders={data}
+        todayOnly={filter === "today"}
+        showAll={() => nav({ to: "/app/orders", search: {}, replace: true })}
         onBack={() => nav({ to: "/app" })}
         onStatusChange={(id, status) => mutation.mutate({ id, status })}
       />

@@ -17,7 +17,7 @@ export const Route = createFileRoute("/offline")({
       ? { slug: search["slug"] }
       : {},
   head: () => ({
-    meta: [{ title: "Guides enregistrés — HostBuddy" }, { name: "robots", content: "noindex" }],
+    meta: [{ title: "Guides enregistrés — NONA" }, { name: "robots", content: "noindex" }],
   }),
   component: OfflinePage,
 });

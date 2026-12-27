@@ -45,7 +45,7 @@ export function createVillaMare(
       mime_type: "image/webp",
       file_size: 0,
       sort_order: media.length,
-      caption: null,
+      caption: translateStatic(locale, "media.ambience"),
       alt_text: data.name,
       created_at: "",
       updated_at: "",
@@ -117,7 +117,7 @@ export function createVillaMare(
         title: place.name,
         text: place.note,
         category: categories[i],
-        mediaIds: i === 2 ? [ids[2], ids[0], ids[1]] : [ids[i]],
+        mediaIds: [ids[i]],
       }));
     } else if (data.sectionPhotos[key]) photo(key, data.sectionPhotos[key]!);
     return {
@@ -202,7 +202,12 @@ export function createVillaMare(
           : {},
       is_active: true,
       image_path:
-        index === 0 ? data.sectionPhotos["services"]! : data.gallery[index % data.gallery.length]!,
+        [
+          data.sectionPhotos["services"],
+          "/demo-guide/pool.webp",
+          data.sectionPhotos["arrival"],
+          data.sectionPhotos["departure"],
+        ][index] ?? null,
       organization_id: "demo",
       property_id: VILLA_MARE_ID,
       created_at: "",

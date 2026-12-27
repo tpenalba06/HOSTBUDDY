@@ -9,6 +9,7 @@ describe("i18n dictionaries", () => {
     expect(copy["marketing.trial"]).toMatch(/1/);
     expect(copy["marketing.priceNote"]).toMatch(/2[.,]99/);
     expect(copy["legal.draft"]).toBeTruthy();
+    expect(copy["legal.newTab"]).toBeTruthy();
   });
   it.each(LOCALES)("covers every UI key in %s", (locale) => {
     expect(missingTranslationKeys(locale)).toEqual([]);

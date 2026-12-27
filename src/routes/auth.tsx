@@ -466,8 +466,15 @@ function AuthForm({ mode }: { mode: "login" | "signup" | "forgot" | "reset" | un
           {t("auth.forgot")}
         </Link>
       )}
-      <a href="/legal" className="mt-4 inline-block min-h-12 py-3 text-sm text-primary underline">
-        {t("legal.title")}
+      <a
+        href="/legal"
+        target="_blank"
+        rel="noopener noreferrer"
+        title={t("legal.newTab")}
+        className="mt-4 inline-block min-h-12 py-3 text-sm text-primary underline"
+      >
+        {t("legal.title")} <span aria-hidden="true">↗</span>
+        <span className="sr-only"> ({t("legal.newTab")})</span>
       </a>
       {(!closed || recovery) && (
         <p className="mt-6 text-center">

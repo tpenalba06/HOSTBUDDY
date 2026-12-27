@@ -5,7 +5,7 @@ import { legalDocuments, legalRevision } from "@/lib/legal-content";
 export const Route = createFileRoute("/legal")({
   head: () => ({
     meta: [
-      { title: "Nona — documents légaux en préparation" },
+      { title: "NONA — documents légaux en préparation" },
       { name: "robots", content: "noindex" },
     ],
   }),
@@ -28,8 +28,10 @@ function LegalPreparation() {
       <div lang="fr">
         <p className="mt-3 text-sm text-muted-foreground">{legalRevision}</p>
         <nav
+          id="sommaire"
+          tabIndex={-1}
           aria-label="Sommaire des documents légaux"
-          className="mt-6 flex flex-wrap gap-x-5 gap-y-2"
+          className="mt-6 flex scroll-mt-6 flex-wrap gap-x-5 gap-y-2"
         >
           {legalDocuments.map((document) => (
             <a
@@ -45,6 +47,7 @@ function LegalPreparation() {
           <section
             key={document.id}
             id={document.id}
+            tabIndex={-1}
             aria-labelledby={`${document.id}-title`}
             className="mt-10 scroll-mt-6 border-t pt-8"
           >
@@ -62,6 +65,12 @@ function LegalPreparation() {
                 ))}
               </section>
             ))}
+            <a
+              href="#sommaire"
+              className="mt-4 inline-flex min-h-12 items-center py-3 text-primary underline"
+            >
+              ↑ Retour au sommaire
+            </a>
           </section>
         ))}
       </div>

@@ -274,8 +274,15 @@ function Landing() {
           <Link to="/integrations" className="font-semibold text-primary hover:underline">
             {t("marketing.integrations")}
           </Link>
-          <a href="/legal" className="min-h-12 py-3 text-primary underline">
-            {t("legal.title")}
+          <a
+            href="/legal"
+            target="_blank"
+            rel="noopener noreferrer"
+            title={t("legal.newTab")}
+            className="min-h-12 py-3 text-primary underline"
+          >
+            {t("legal.title")} <span aria-hidden="true">↗</span>
+            <span className="sr-only"> ({t("legal.newTab")})</span>
           </a>
           <p className="text-sm text-muted-foreground">© 2026 NONA · {t("marketing.footer")}</p>
         </div>

@@ -2955,6 +2955,7 @@ Object.assign(translations.pt, {
 });
 
 Object.assign(translations.fr, {
+  "legal.newTab": "Ouvre un nouvel onglet",
   "legal.title": "Documents légaux",
   "legal.draft":
     "Documents en préparation : informations de l’éditeur et conditions à compléter et valider avant commercialisation.",
@@ -2970,6 +2971,7 @@ Object.assign(translations.fr, {
     "À compléter : renouvellement, annulation, traitement des impayés, conditions des services et politique de remboursement.",
 });
 Object.assign(translations.en, {
+  "legal.newTab": "Opens in a new tab",
   "legal.title": "Legal documents",
   "legal.draft":
     "Draft documents: publisher details and terms must be completed and approved before commercial launch.",
@@ -2985,6 +2987,7 @@ Object.assign(translations.en, {
     "To complete: renewal, cancellation, unpaid invoices, service terms and refund policy.",
 });
 Object.assign(translations.es, {
+  "legal.newTab": "Se abre en una pestaña nueva",
   "legal.title": "Documentos legales",
   "legal.draft":
     "Documentos en preparación: completar y validar los datos del editor y las condiciones antes del lanzamiento comercial.",
@@ -3000,6 +3003,7 @@ Object.assign(translations.es, {
     "Por completar: renovación, cancelación, impagos, condiciones de servicios y reembolsos.",
 });
 Object.assign(translations.de, {
+  "legal.newTab": "Öffnet einen neuen Tab",
   "legal.title": "Rechtliche Dokumente",
   "legal.draft":
     "Entwürfe: Anbieterangaben und Bedingungen müssen vor dem kommerziellen Start ergänzt und freigegeben werden.",
@@ -3015,6 +3019,7 @@ Object.assign(translations.de, {
     "Ergänzen: Verlängerung, Kündigung, Zahlungsausfälle, Servicebedingungen und Erstattungen.",
 });
 Object.assign(translations.it, {
+  "legal.newTab": "Si apre in una nuova scheda",
   "legal.title": "Documenti legali",
   "legal.draft":
     "Bozze: completare e approvare i dati dell’editore e le condizioni prima del lancio commerciale.",
@@ -3030,6 +3035,7 @@ Object.assign(translations.it, {
     "Da completare: rinnovo, cancellazione, mancati pagamenti, condizioni dei servizi e rimborsi.",
 });
 Object.assign(translations.pt, {
+  "legal.newTab": "Abre num novo separador",
   "legal.title": "Documentos legais",
   "legal.draft":
     "Documentos em preparação: completar e validar dados do editor e condições antes do lançamento comercial.",

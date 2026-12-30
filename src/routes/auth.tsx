@@ -39,14 +39,19 @@ const signupSchema = z.object({
   password: z.string().min(8, "Le mot de passe doit contenir au moins 8 caractères").max(100),
 });
 
-function deviceRequest(action: "status" | "login" | "forget", pair?: string) {
+const directTest = import.meta.env["VITE_NONA_DIRECT_TEST"] === "1";
+function deviceRequest(action: "status" | "login" | "forget", pair?: string, pass?: string) {
   return fetch("/api/owner-device", {
     method: "POST",
     credentials: "same-origin",
     cache: "no-store",
     redirect: "error",
     headers: { "content-type": "application/json" },
-    body: JSON.stringify({ action, pair }),
+    body: JSON.stringify(
+      directTest && action === "login"
+        ? { action: "direct", alias: "NONA", pass }
+        : { action, pair },
+    ),
   });
 }
 function AuthPage() {
@@ -82,6 +87,7 @@ function AuthForm({ mode }: { mode: "login" | "signup" | "forgot" | "reset" | un
     )
       return;
     setTestLogin(true);
+    if (directTest) return;
     if (import.meta.env["VITE_NONA_DEVICE"] === "1") {
       const code = new URLSearchParams(location.hash.slice(1)).get("device");
       if (code) {
@@ -214,11 +220,12 @@ function AuthForm({ mode }: { mode: "login" | "signup" | "forgot" | "reset" | un
       return;
     }
     if (testLogin && form.email.trim().toUpperCase() === "NONA") {
-      if (form.password !== "NONA") return setError(t("auth.invalidLogin"));
+      if (!directTest && form.password !== "NONA") return setError(t("auth.invalidLogin"));
       if (!activation && import.meta.env["VITE_NONA_DEVICE"] === "1") {
         setBusy(true);
         try {
-          const response = await deviceRequest("login", pair || undefined);
+          const response = await deviceRequest("login", pair || undefined, form.password);
+          if (directTest && response.status === 403) return setError(t("auth.invalidLogin"));
           if (response.status === 403)
             return setError(
               "Ouvre le mail d’activation NONA dans ce navigateur pour autoriser cet appareil.",

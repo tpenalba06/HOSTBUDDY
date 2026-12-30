@@ -86,3 +86,31 @@ it("recognizes a paired device only until its signed expiry and keeps credential
   vi.advanceTimersByTime(91 * 86400000);
   expect((await call({ action: "login" }, cookie)).status).toBe(403);
 });
+it("limits direct login to the configured private preview account and time window", async () => {
+  const input = { action: "direct", alias: "test", pass: "sample" };
+  const digest = createHash("sha256")
+    .update(JSON.stringify([input.alias, input.pass]))
+    .digest("hex");
+  const extra = { NONA_TRUSTED_DEVICE: JSON.stringify({ ...c, direct: true, digest }) };
+  const login = vi.fn(async () =>
+    Response.json({ user: { id: c.id }, access_token: "test", refresh_token: "sample" }),
+  );
+  vi.stubGlobal("fetch", login);
+  expect((await call(input)).status).toBe(403);
+  expect((await call({ ...input, pass: "wrong" }, "", extra)).status).toBe(403);
+  expect((await call({ action: "login", pair }, "", extra)).status).toBe(403);
+  expect((await call(input, "", { ...extra, VERCEL_ENV: "production" })).status).toBe(404);
+  expect((await call(input, "", extra, "https://other.invalid")).status).toBe(403);
+  expect(
+    (
+      await call(input, "", {
+        NONA_TRUSTED_DEVICE: JSON.stringify({ ...c, direct: true, digest, until: 0 }),
+      })
+    ).status,
+  ).toBe(403);
+  expect(login).not.toHaveBeenCalled();
+  const response = await call(input, "", extra);
+  expect(response.status).toBe(200);
+  expect(response.headers.has("set-cookie")).toBe(false);
+  expect(login).toHaveBeenCalledTimes(1);
+});

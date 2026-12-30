@@ -13,6 +13,7 @@ const config = z.object({
   key: z.string().min(40),
   digest: z.string().length(64),
   until: z.number().int(),
+  direct: z.literal(true).optional(),
   sha: z.string().length(40),
 });
 const same = (a: string, b: string) =>
@@ -45,7 +46,9 @@ export async function ownerDevice(request: Request, env = process.env) {
     if (env["VERCEL_GIT_COMMIT_SHA"] !== c.sha) return fail(404);
     const input = z
       .object({
-        action: z.enum(["login", "forget", "status"]),
+        action: z.enum(["login", "forget", "status", "direct"]),
+        alias: z.string().max(32).optional(),
+        pass: z.string().max(64).optional(),
         pair: z
           .string()
           .regex(/^[A-Za-z0-9_-]{43}$/)
@@ -54,6 +57,22 @@ export async function ownerDevice(request: Request, env = process.env) {
       .strict()
       .safeParse(await readPublicJson(request, 512));
     if (!input.success) return fail(400);
+    if (c.direct || input.data.action === "direct") {
+      if (
+        !c.direct ||
+        input.data.action !== "direct" ||
+        Date.now() >= c.until ||
+        !input.data.alias ||
+        !input.data.pass ||
+        !same(
+          c.digest,
+          createHash("sha256")
+            .update(JSON.stringify([input.data.alias, input.data.pass]))
+            .digest("hex"),
+        )
+      )
+        return fail(403);
+    }
     const setCookie = (value: string, seconds: number) =>
       headers.set(
         "set-cookie",
@@ -79,6 +98,7 @@ export async function ownerDevice(request: Request, env = process.env) {
       !!match && Number(match[1]!.split(".")[0]) > Date.now() && same(match[2]!, sign(match[1]!));
     if (input.data.action === "status") return Response.json({ trusted }, { headers });
     if (
+      !c.direct &&
       !trusted &&
       (!input.data.pair ||
         Date.now() >= c.until ||
@@ -97,7 +117,7 @@ export async function ownerDevice(request: Request, env = process.env) {
     const session = await res.json();
     if (session.user?.id !== c.id || !session.access_token || !session.refresh_token)
       return fail(403);
-    if (!trusted) {
+    if (!c.direct && !trusted) {
       const payload = Date.now() + ttl * 1000 + "." + randomBytes(16).toString("hex");
       setCookie(payload + "." + sign(payload), ttl);
     }
